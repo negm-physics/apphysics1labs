@@ -1318,7 +1318,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       setup:function(){ setPart(2); setObj("block"); setAngle(30); }, src:"Part II with the wooden block at 30°" },
     c:{ name:"Task 3", short:"Height of the table from launches",
       intro:"A ball rolls along a level track and leaves the edge of a table horizontally, landing on carbon paper on the floor. Students vary the launch speed v and measure the horizontal distance R from the table edge to the landing mark. They want to determine the height h of the table from the slope of a linear graph.",
-      equip:"a meterstick, two photogates on the level track, carbon paper and white paper",
+      equip:"a meterstick, a plumb line, two photogates on the level track, carbon paper and white paper",
       rel:"R = v·√(2h/g)", target:"h", tunit:"m",
       cols:[["v","v (m/s)",3],["R","R (m)",3]], qs:["R","R2","v","v2","iv"],
       good:function(y,x){ return (y==="R"&&x==="v")?1:(y==="v"&&x==="R")?-1:0; },

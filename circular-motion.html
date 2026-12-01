@@ -213,12 +213,57 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .views .stage{height:clamp(160px,44vw,230px);border-top:1px solid var(--line)}
   .stage .live{font-size:.75rem;padding:3px 8px;gap:10px}
 }
+/* ---- dark theme (toggled from the header) ---- */
+.hdtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.themebtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;font-size:.85rem;border-radius:20px}
+.themebtn svg{width:16px;height:16px;flex:none}
+html[data-theme=dark]{
+  --ink:#0f1620; --panel:#17202b; --line:#2b3746; --text:#e6ecf3; --muted:#9aa8b9;
+  --brass:#e8a93a; --accent-ink:#f0b955; --cyan:#46b8cf; --good:#3ccf7f; --warn:#f08a6b; --soft:#1c2633;
+  color-scheme:dark;
+}
+html[data-theme=dark] .card{box-shadow:0 1px 2px rgba(0,0,0,.4)}
+html[data-theme=dark] .stage{background:#121b26}
+html[data-theme=dark] .stage .live{background:rgba(23,32,43,.92)}
+html[data-theme=dark] button{background:#223042}
+html[data-theme=dark] button:hover{border-color:#4a5a6e;background:#2b3b50}
+html[data-theme=dark] button[aria-pressed=true],html[data-theme=dark] button.primary{background:var(--brass);color:#1a1205}
+html[data-theme=dark] button[aria-pressed=true]:hover,html[data-theme=dark] button.primary:hover{background:#dc9a28}
+html[data-theme=dark] .themebtn[aria-pressed=true]{background:#223042;color:var(--text);border-color:var(--line);font-weight:500}
+html[data-theme=dark] .themebtn[aria-pressed=true]:hover{background:#2b3b50;border-color:#4a5a6e}
+html[data-theme=dark] tr.off td{color:#5f6b7b}
+html[data-theme=dark] .progress .bar,html[data-theme=dark] .rsec .chip{background:#223042}
+html[data-theme=dark] .rinfo input,html[data-theme=dark] .rfield textarea,html[data-theme=dark] .axes select,html[data-theme=dark] .axes input,html[data-theme=dark] .extbl input{background:#0f1620;border-color:#3a4757;color:var(--text)}
+html[data-theme=dark] .cap{background:#1c2633}
+html[data-theme=dark] .exscen{background:#1c2633}
+html[data-theme=dark] .excheck{background:#12303a;border-color:#1f5563}
+html[data-theme=dark] .exgraph{background:#0f1620}
+html[data-theme=dark] .ok{color:#3ccf7f}
+html[data-theme=dark] .no{color:#ff8a80}
+html[data-theme=dark] .views,html[data-theme=dark] .stage3d{background:#121b26}
+html[data-theme=dark] .vchips button{background:rgba(23,32,43,.92);border-color:#3a4757}
+html[data-theme=dark] .vtag{background:rgba(23,32,43,.85)}
+html[data-theme=dark] .meter button{background:#12303a;border-color:#1f5563;color:#9fe0ee}
+html[data-theme=dark] .meter button:disabled{color:#5f8a96}
+html[data-theme=dark] .ptable input{background:#0f1620;border-color:#3a4757}
+html[data-theme=dark] .errbox{background:#3a1714;border-color:#6b2a24;color:#ffb4a9}
+html[data-theme=dark] .v3note{background:#17202b}
+html[data-theme=dark] .bench.pinned{box-shadow:0 10px 22px rgba(0,0,0,.5)}
+html[data-theme=dark] #exSvg [stroke="#d9e2ec"]{stroke:#2b3746}
+html[data-theme=dark] #exSvg [stroke="#5b6879"]{stroke:#9aa8b9}
+html[data-theme=dark] #exSvg [fill="#5b6879"]{fill:#9aa8b9}
+html[data-theme=dark] #exSvg [fill="#18212d"]{fill:#e6ecf3}
+html[data-theme=dark] #exSvg [stroke="#0e7489"]{stroke:#46b8cf}
+html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">AP Physics 1 · Investigation 3 · Circular Motion</p>
+    <div class="hdtop">
+      <p class="eyebrow">AP Physics 1 · Investigation 3 · Circular Motion</p>
+      <button type="button" class="themebtn" id="themeBtn" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="themeIco" fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="themeTxt">Dark mode</span></button>
+    </div>
     <h1>How do you determine the period of a conical pendulum?</h1>
     <p class="sub">A toy plane on a string flies in a horizontal circle below the ceiling. Using only a meterstick, measure lengths that let you predict how long one lap takes. Then check your prediction by timing the plane.</p>
   </header>
@@ -341,6 +386,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <script>
 (function(){
   "use strict";
+  var THEME="light";
+  try{ if(localStorage.getItem("ap1-theme")==="dark") THEME="dark"; }catch(e){}
+  if(THEME==="dark") document.documentElement.setAttribute("data-theme","dark");
   var $=function(id){return document.getElementById(id);};
   var G=9.81, OFF=0.06, TAU=Math.PI*2;
   var P={text:"#5b6879",grid:"rgba(24,33,45,0.10)",line:"#0e7489",pt:"#e8a93a",ptS:"#7a4a05",bg:null};
@@ -381,6 +429,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     var ss=steady(), R=s.on?s.Rcur:0, L=ss.L, h=Math.sqrt(Math.max(L*L-R*R,0));
     return {L:L,R:R,h:h,ss:ss};
   }
+  var SC_LIGHT={grid:"rgba(14,116,137,0.07)",floor:"#d4dbe4",dash:"rgba(24,33,45,0.3)",tick:"rgba(24,33,45,0.55)",label:"rgba(24,33,45,0.8)",gate:"#0e7489",gateLit:"#1d8f50",track:"#7c8899",string:"#5b6879",cord:"#3a4350",ceil:"#e3e7ec"};
+  var SC_DARK={grid:"rgba(120,200,220,0.08)",floor:"#2a3442",dash:"rgba(230,236,244,0.35)",tick:"rgba(230,236,244,0.55)",label:"rgba(230,236,244,0.85)",gate:"#46b8cf",gateLit:"#3ccf7f",track:"#93a1b4",string:"#9aa8b9",cord:"#c3ccd8",ceil:"#1f2a37"};
+  var SC=SC_LIGHT;
   function ruler(a,b,label,col){
     cx.save(); cx.strokeStyle=col; cx.fillStyle=col; cx.lineWidth=3; cx.setLineDash([]);
     cx.beginPath(); cx.moveTo(a.x,a.y); cx.lineTo(b.x,b.y); cx.stroke();
@@ -394,12 +445,12 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     cx.clearRect(0,0,W,H);
     var V=view(), g=curGeom();
     // ceiling
-    cx.fillStyle="#e3e7ec"; cx.fillRect(0,0,W,V.py-6);
+    cx.fillStyle=SC.ceil; cx.fillRect(0,0,W,V.py-6);
     cx.strokeStyle="#9aa6b5"; cx.lineWidth=2; cx.beginPath(); cx.moveTo(0,V.py-6); cx.lineTo(W,V.py-6); cx.stroke();
     var piv=proj(V,0,0,0);
-    cx.fillStyle="#5b6879"; cx.fillRect(piv.x-6,piv.y-8,12,6);
+    cx.fillStyle=SC.string; cx.fillRect(piv.x-6,piv.y-8,12,6);
     // axis
-    cx.setLineDash([4,6]); cx.strokeStyle="rgba(24,33,45,0.3)"; cx.lineWidth=1;
+    cx.setLineDash([4,6]); cx.strokeStyle=SC.dash; cx.lineWidth=1;
     cx.beginPath(); cx.moveTo(piv.x,piv.y); cx.lineTo(piv.x,H-8); cx.stroke(); cx.setLineDash([]);
     // orbit ellipse
     var oc=proj(V,0,g.h,0);
@@ -409,14 +460,14 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     }
     // light gate at front of circle
     if(s.method==="gate"){
-      var gp=proj(V,0,g.ss.h,g.ss.R); cx.fillStyle=s.gate&&s.gate.started?"#1d8f50":"#0e7489";
+      var gp=proj(V,0,g.ss.h,g.ss.R); cx.fillStyle=s.gate&&s.gate.started?SC.gateLit:SC.gate;
       cx.fillRect(gp.x-3,gp.y+10,6,26); cx.font="10px 'IBM Plex Sans',sans-serif"; cx.textAlign="center"; cx.fillText("gate",gp.x,gp.y+48);
     }
     // plane position: phi measured from the front (towards viewer)
     var x=g.R*Math.sin(s.phi), z=g.R*Math.cos(s.phi);
     var p=proj(V,x,g.h,z), depth=1+z*0.18;
     // string
-    cx.strokeStyle="#3a4350"; cx.lineWidth=1.2; cx.beginPath(); cx.moveTo(piv.x,piv.y); cx.lineTo(p.x,p.y); cx.stroke();
+    cx.strokeStyle=SC.cord; cx.lineWidth=1.2; cx.beginPath(); cx.moveTo(piv.x,piv.y); cx.lineTo(p.x,p.y); cx.stroke();
     // plane sprite oriented along velocity
     var vx=Math.cos(s.phi), vz=-Math.sin(s.phi);
     var ang=s.on&&g.R>0.02 ? Math.atan2(vz*V.tilt, vx) : 0;
@@ -428,7 +479,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     cx.restore();
     // measurement highlight
     if(s.hl && performance.now()<s.hl.until){
-      var w=s.hl.what, col="#1d8f50";
+      var w=s.hl.what, col=SC.gateLit;
       if(w==="L") ruler(piv,{x:p.x,y:p.y+6*sc},"L",col);
       if(w==="S"){ var f=(g.L-OFF)/g.L; ruler(piv,{x:piv.x+(p.x-piv.x)*f,y:piv.y+(p.y+6*sc-piv.y)*f},"string",col); }
       if(w==="R"){ var e=proj(V,g.R,g.h,0); ruler({x:oc.x,y:oc.y+6*sc},{x:e.x,y:e.y+6*sc},"R",col); }
@@ -690,10 +741,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     build:function(T){
       var sc=T.scene, M=T.M;
       var floor=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshStandardMaterial({map:M.floorTex,roughness:0.9})); floor.rotation.x=-Math.PI/2; floor.position.y=this.FLOORY; floor.receiveShadow=true; sc.add(floor);
-      var wall=new THREE.Mesh(new THREE.PlaneGeometry(14,4),new THREE.MeshStandardMaterial({color:0xf5f6f2,roughness:1})); wall.position.set(0,-0.5,-2.2); sc.add(wall);
+      var wall=new THREE.Mesh(new THREE.PlaneGeometry(14,4),new THREE.MeshStandardMaterial({color:0xf5f6f2,roughness:1})); wall.position.set(0,-0.5,-2.2); sc.add(wall); SCENE.wallMesh=wall; SCENE.floorMesh=floor;
       var ceilTex=texCanvas(512,512,function(g,w,h){ g.fillStyle="#f4f5f2"; g.fillRect(0,0,w,h); g.strokeStyle="#c9ced6"; g.lineWidth=6; for(var i=0;i<=2;i++){ g.beginPath(); g.moveTo(i*w/2,0); g.lineTo(i*w/2,h); g.stroke(); g.beginPath(); g.moveTo(0,i*h/2); g.lineTo(w,i*h/2); g.stroke(); } });
       ceilTex.wrapS=ceilTex.wrapT=THREE.RepeatWrapping; ceilTex.repeat.set(7,7);
-      var ceil=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshStandardMaterial({map:ceilTex,roughness:1})); ceil.rotation.x=Math.PI/2; ceil.position.y=0.002; sc.add(ceil);
+      var ceil=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshStandardMaterial({map:ceilTex,roughness:1})); ceil.rotation.x=Math.PI/2; ceil.position.y=0.002; sc.add(ceil); SCENE.ceilMesh=ceil;
       var mount=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.02,20),M.dark); mount.position.y=-0.01; sc.add(mount);
       var swivel=new THREE.Mesh(new THREE.TorusGeometry(0.012,0.003,8,16),M.alu); swivel.position.y=-0.03; sc.add(swivel);
       T.sun.position.set(1.5,1.2,2.5); var shc=T.sun.shadow.camera; shc.top=1; shc.bottom=-3.5; shc.updateProjectionMatrix();
@@ -793,7 +844,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,TOUCH?1.5:2));
     canvas.addEventListener("webglcontextlost",function(ev){ ev.preventDefault(); drop3D(); },false); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     if(renderer.outputEncoding!==undefined) renderer.outputEncoding=THREE.sRGBEncoding;
-    var scene=new THREE.Scene(); scene.background=new THREE.Color(0xeef2f6);
+    var scene=new THREE.Scene(); scene.background=new THREE.Color(THEME==="dark"?0x121b26:0xeef2f6);
     var camera=new THREE.PerspectiveCamera(35,1,0.02,40);
     scene.add(new THREE.HemisphereLight(0xffffff,0xb8c2cf,0.75));
     var sun=new THREE.DirectionalLight(0xffffff,0.85); sun.position.set(1.2,3,2.2); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
@@ -807,6 +858,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       dark:new THREE.MeshStandardMaterial({color:0x2b3647,roughness:0.6})
     };
     T3={renderer:renderer,scene:scene,camera:camera,M:M,sun:sun};
+    room3D(THEME);
     SCENE.build(T3);
     canvas.addEventListener("pointerdown",function(e){ cam3.drag={x:e.clientX,az:cam3.az}; });
     window.addEventListener("pointermove",function(e){ if(!cam3.drag) return; cam3.az=Math.max(-85,Math.min(85,cam3.drag.az-(e.clientX-cam3.drag.x)*0.35)); });
@@ -955,6 +1007,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   function fbdDone(){ return FORCES.some(function(f){return R.fbd[f[0]];}); }
 
   // ---------- capture ----------
+  var NIGHT={text:"#9aa8b9",grid:"rgba(230,236,244,0.10)",line:"#46b8cf",pt:"#e8a93a",ptS:"#f5d08a",bg:null};
   var DARK=P, PRINT={text:"#2b3340",grid:"rgba(0,0,0,0.12)",line:"#1d6f8a",pt:"#d48a12",ptS:"#5a3a00",bg:"#ffffff"};
   function renderPrintPlot(){
     var c=document.createElement("canvas"), w=560, hgt=320; c.width=w*2; c.height=hgt*2;
@@ -963,6 +1016,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     return c.toDataURL("image/png");
   }
   function captureStage(){
+    var dk=THEME==="dark"; if(dk) canvasTheme("light");
+    try{ return captureStage0(); } finally { if(dk) canvasTheme("dark"); }
+  }
+  function captureStage0(){
     var w=cv.width, hgt=cv.height, sc=Math.min(1,1120/w), c=document.createElement("canvas"); c.width=Math.round(w*sc); c.height=Math.round(hgt*sc);
     var g=c.getContext("2d"); g.fillStyle="#f7f9fc"; g.fillRect(0,0,c.width,c.height); g.drawImage(cv,0,0,c.width,c.height);
     var out={img:c.toDataURL("image/png"), ratio:c.height/c.width};
@@ -1372,7 +1429,31 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   })();
   renderExam();
 
-  showMeas(); renderTable(); resize(); requestAnimationFrame(loop);
+  function room3D(t){
+    if(!T3) return; var dk=t==="dark";
+    try{ T3.scene.background.setHex(dk?0x121b26:0xeef2f6);
+      if(SCENE.wallMesh) SCENE.wallMesh.material.color.setHex(dk?0x1a2330:0xf5f6f2);
+      if(SCENE.floorMesh) SCENE.floorMesh.material.color.setHex(dk?0x3c4552:0xffffff);
+      if(SCENE.ceilMesh) SCENE.ceilMesh.material.color.setHex(dk?0x3c4552:0xffffff); }catch(e){}
+  }
+  function canvasTheme(t){
+    SC = t==="dark" ? SC_DARK : SC_LIGHT;
+    if(P!==PRINT) P = t==="dark" ? NIGHT : DARK;
+    room3D(t);
+    try{ draw(); }catch(e){}
+  }
+  function setTheme(t){
+    THEME=t; var dk=t==="dark";
+    if(dk) document.documentElement.setAttribute("data-theme","dark"); else document.documentElement.removeAttribute("data-theme");
+    canvasTheme(t); drawPlot(); if(typeof drawExamGraph==="function") drawExamGraph();
+    var b=$("themeBtn"); b.setAttribute("aria-pressed",dk); b.setAttribute("aria-label",dk?"Switch to light mode":"Switch to dark mode");
+    $("themeTxt").textContent=dk?"Light mode":"Dark mode";
+    $("themeIco").setAttribute("d",dk?"M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1":"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z");
+    $("themeIco").setAttribute("stroke",dk?"currentColor":"none"); $("themeIco").setAttribute("stroke-width",dk?"2":"0"); $("themeIco").setAttribute("stroke-linecap","round");
+    try{ localStorage.setItem("ap1-theme",t); }catch(e){}
+  }
+  $("themeBtn").addEventListener("click",function(){ setTheme(THEME==="dark"?"light":"dark"); });
+  showMeas(); renderTable(); resize(); setTheme(THEME); requestAnimationFrame(loop);
 })();
 </script>
 </body>

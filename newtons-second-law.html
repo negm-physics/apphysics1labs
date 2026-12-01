@@ -201,12 +201,54 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .views .stage{height:clamp(160px,44vw,230px);border-top:1px solid var(--line)}
   .stage .live{font-size:.75rem;padding:3px 8px;gap:10px}
 }
+/* ---- dark theme (toggled from the header) ---- */
+.hdtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.themebtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;font-size:.85rem;border-radius:20px}
+.themebtn svg{width:16px;height:16px;flex:none}
+html[data-theme=dark]{
+  --ink:#0f1620; --panel:#17202b; --line:#2b3746; --text:#e6ecf3; --muted:#9aa8b9;
+  --brass:#e8a93a; --accent-ink:#f0b955; --cyan:#46b8cf; --good:#3ccf7f; --warn:#f08a6b; --soft:#1c2633;
+  color-scheme:dark;
+}
+html[data-theme=dark] .card{box-shadow:0 1px 2px rgba(0,0,0,.4)}
+html[data-theme=dark] .stage{background:#121b26}
+html[data-theme=dark] .stage .live{background:rgba(23,32,43,.92)}
+html[data-theme=dark] button{background:#223042}
+html[data-theme=dark] button:hover{border-color:#4a5a6e;background:#2b3b50}
+html[data-theme=dark] button[aria-pressed=true],html[data-theme=dark] button.primary{background:var(--brass);color:#1a1205}
+html[data-theme=dark] button[aria-pressed=true]:hover,html[data-theme=dark] button.primary:hover{background:#dc9a28}
+html[data-theme=dark] .themebtn[aria-pressed=true]{background:#223042;color:var(--text);border-color:var(--line);font-weight:500}
+html[data-theme=dark] .themebtn[aria-pressed=true]:hover{background:#2b3b50;border-color:#4a5a6e}
+html[data-theme=dark] tr.off td{color:#5f6b7b}
+html[data-theme=dark] .progress .bar,html[data-theme=dark] .rsec .chip{background:#223042}
+html[data-theme=dark] .rinfo input,html[data-theme=dark] .rfield textarea,html[data-theme=dark] .axes select,html[data-theme=dark] .axes input,html[data-theme=dark] .extbl input{background:#0f1620;border-color:#3a4757;color:var(--text)}
+html[data-theme=dark] .cap{background:#1c2633}
+html[data-theme=dark] .exscen{background:#1c2633}
+html[data-theme=dark] .excheck{background:#12303a;border-color:#1f5563}
+html[data-theme=dark] .exgraph{background:#0f1620}
+html[data-theme=dark] .ok{color:#3ccf7f}
+html[data-theme=dark] .no{color:#ff8a80}
+html[data-theme=dark] .views,html[data-theme=dark] .stage3d{background:#121b26}
+html[data-theme=dark] .vchips button{background:rgba(23,32,43,.92);border-color:#3a4757}
+html[data-theme=dark] .vtag{background:rgba(23,32,43,.85)}
+html[data-theme=dark] .errbox{background:#3a1714;border-color:#6b2a24;color:#ffb4a9}
+html[data-theme=dark] .v3note{background:#17202b}
+html[data-theme=dark] .bench.pinned{box-shadow:0 10px 22px rgba(0,0,0,.5)}
+html[data-theme=dark] #exSvg [stroke="#d9e2ec"]{stroke:#2b3746}
+html[data-theme=dark] #exSvg [stroke="#5b6879"]{stroke:#9aa8b9}
+html[data-theme=dark] #exSvg [fill="#5b6879"]{fill:#9aa8b9}
+html[data-theme=dark] #exSvg [fill="#18212d"]{fill:#e6ecf3}
+html[data-theme=dark] #exSvg [stroke="#0e7489"]{stroke:#46b8cf}
+html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">AP Physics 1 · Investigation 2 · Newton's Second Law</p>
+    <div class="hdtop">
+      <p class="eyebrow">AP Physics 1 · Investigation 2 · Newton's Second Law</p>
+      <button type="button" class="themebtn" id="themeBtn" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="themeIco" fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="themeTxt">Dark mode</span></button>
+    </div>
     <h1>What affects the acceleration of a system?</h1>
     <p class="sub">A cart on a level track is pulled by a string that runs over a pulley to a hanging mass. Treat the cart and the hanging mass as one system. Find out how its acceleration depends on the net force and on the system's mass, then write the law your data supports.</p>
   </header>
@@ -337,6 +379,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <script>
 (function(){
   "use strict";
+  var THEME="light";
+  try{ if(localStorage.getItem("ap1-theme")==="dark") THEME="dark"; }catch(e){}
+  if(THEME==="dark") document.documentElement.setAttribute("data-theme","dark");
   var $=function(id){return document.getElementById(id);};
   var P={text:"#5b6879",grid:"rgba(24,33,45,0.10)",line:"#0e7489",pt:"#e8a93a",ptS:"#7a4a05",bg:null};
   var G=9.81, MU=0.006, MUS=0.009, IPUL=0.004, CART0=0.500, PIECE=0.010, HANGER0=0.010, NPIECE=8, BAR=0.250, FALL=0.78, X0=0.12;
@@ -377,9 +422,12 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     var left=12, floor=H-12, top=floor-0.9*ppm;
     return {ppm:ppm,left:left,floor:floor,top:top,X:function(m){return left+m*ppm;}};
   }
+  var SC_LIGHT={grid:"rgba(14,116,137,0.07)",floor:"#d4dbe4",dash:"rgba(24,33,45,0.3)",tick:"rgba(24,33,45,0.55)",label:"rgba(24,33,45,0.8)",gate:"#0e7489",gateLit:"#1d8f50",track:"#7c8899",string:"#5b6879",cord:"#3a4350",ceil:"#e3e7ec"};
+  var SC_DARK={grid:"rgba(120,200,220,0.08)",floor:"#2a3442",dash:"rgba(230,236,244,0.35)",tick:"rgba(230,236,244,0.55)",label:"rgba(230,236,244,0.85)",gate:"#46b8cf",gateLit:"#3ccf7f",track:"#93a1b4",string:"#9aa8b9",cord:"#c3ccd8",ceil:"#1f2a37"};
+  var SC=SC_LIGHT;
   function gate(l,xm,label,lit){
     var x=l.X(xm);
-    cx.strokeStyle=lit?"#1d8f50":"#0e7489"; cx.fillStyle=cx.strokeStyle; cx.lineWidth=2;
+    cx.strokeStyle=lit?SC.gateLit:SC.gate; cx.fillStyle=cx.strokeStyle; cx.lineWidth=2;
     cx.beginPath(); cx.moveTo(x,l.top); cx.lineTo(x,l.top-0.16*l.ppm); cx.stroke();
     cx.fillRect(x-5,l.top-0.16*l.ppm-7,10,7);
     cx.font="600 12px 'IBM Plex Sans',sans-serif"; cx.textAlign="center"; cx.fillText(label,x,l.top-0.16*l.ppm-11);
@@ -387,15 +435,15 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   function draw(){
     cx.clearRect(0,0,W,H);
     var l=L(), p=l.ppm;
-    cx.strokeStyle="rgba(14,116,137,0.07)"; cx.lineWidth=1;
+    cx.strokeStyle=SC.grid; cx.lineWidth=1;
     for(var gx=l.left; gx<W; gx+=p/10){ cx.beginPath(); cx.moveTo(gx,0); cx.lineTo(gx,H); cx.stroke(); }
     // floor + table
-    cx.fillStyle="#d4dbe4"; cx.fillRect(0,l.floor,W,H-l.floor); cx.fillStyle="#c9a77c";
+    cx.fillStyle=SC.floor; cx.fillRect(0,l.floor,W,H-l.floor); cx.fillStyle="#c9a77c";
     cx.fillRect(0,l.top+3,l.X(1.3),9); cx.fillRect(l.X(1.22),l.top+12,8,l.floor-l.top-12); cx.fillRect(l.X(0.05),l.top+12,8,l.floor-l.top-12);
     // track
-    cx.fillStyle="#7c8899"; cx.fillRect(l.X(0.02),l.top-3,l.X(1.28)-l.X(0.02),4);
+    cx.fillStyle=SC.track; cx.fillRect(l.X(0.02),l.top-3,l.X(1.28)-l.X(0.02),4);
     // ruler ticks along track
-    cx.strokeStyle="rgba(24,33,45,0.55)"; cx.fillStyle="rgba(24,33,45,0.8)"; cx.font="10px 'IBM Plex Sans',sans-serif"; cx.textAlign="center";
+    cx.strokeStyle=SC.tick; cx.fillStyle=SC.label; cx.font="10px 'IBM Plex Sans',sans-serif"; cx.textAlign="center";
     for(var i=0;i<=10;i++){ var tx=l.X(X0+0.17+i/10), ln=i%5===0?8:4; cx.beginPath(); cx.moveTo(tx,l.top+13); cx.lineTo(tx,l.top+13+ln); cx.stroke(); if(i%5===0) cx.fillText((i/10).toFixed(1)+" m",tx,l.top+33); }
     var sm = s.running ? Math.min(FALL, 0.5*accel()*s.tRun*s.tRun) : 0;
     // gates
@@ -404,7 +452,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     gate(l,fr0+s.D,"B",s.running&&sm>=s.D);
     // pulley
     var pr=0.03, pcx=l.X(1.3), pcy=l.top-0.06*p;
-    cx.strokeStyle="#5b6879"; cx.lineWidth=2; cx.beginPath(); cx.moveTo(l.X(1.27),l.top); cx.lineTo(pcx,pcy); cx.stroke();
+    cx.strokeStyle=SC.string; cx.lineWidth=2; cx.beginPath(); cx.moveTo(l.X(1.27),l.top); cx.lineTo(pcx,pcy); cx.stroke();
     cx.fillStyle="#3b5b84"; cx.beginPath(); cx.arc(pcx,pcy,pr*p,0,Math.PI*2); cx.fill(); cx.strokeStyle="#c9d2dc"; cx.stroke();
     var ang=sm/pr; cx.beginPath(); cx.moveTo(pcx,pcy); cx.lineTo(pcx+Math.cos(ang)*pr*p,pcy+Math.sin(ang)*pr*p); cx.stroke();
     // cart
@@ -419,16 +467,16 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     for(var k=0;k<nc;k++){ var col=k%4, rowi=Math.floor(k/4); cx.fillStyle="#97a3b2"; cx.fillRect(rear+0.02*p+col*(dw+2), cyTop-s.bars*bh-(rowi+1)*(dh+1), dw, dh); }
     // string
     var sy=cyTop+ch*0.4;
-    cx.strokeStyle="#3a4350"; cx.lineWidth=1.3;
+    cx.strokeStyle=SC.cord; cx.lineWidth=1.3;
     cx.beginPath(); cx.moveTo(rear+cw,sy); cx.lineTo(pcx,pcy-pr*p); cx.stroke();
     var hx=pcx+pr*p, hy0=pcy+0.04*p+sm*p;
     cx.beginPath(); cx.moveTo(hx,pcy); cx.lineTo(hx,hy0); cx.stroke();
     // hanger
     var hw=0.03*p, stem=0.05*p;
-    cx.strokeStyle="#5b6879"; cx.lineWidth=2; cx.beginPath(); cx.moveTo(hx,hy0); cx.lineTo(hx,hy0+stem); cx.stroke();
+    cx.strokeStyle=SC.string; cx.lineWidth=2; cx.beginPath(); cx.moveTo(hx,hy0); cx.lineTo(hx,hy0+stem); cx.stroke();
     var base=hy0+stem;
     for(var h=0;h<s.onHanger;h++){ cx.fillStyle="#97a3b2"; cx.fillRect(hx-hw/2,base-(h+1)*(dh+1),hw,dh); }
-    cx.fillStyle="#5b6879"; cx.fillRect(hx-hw/2-2,base,hw+4,3);
+    cx.fillStyle=SC.string; cx.fillRect(hx-hw/2-2,base,hw+4,3);
     $("liveT").textContent=(s.running?s.tRun:0).toFixed(3)+" s";
     $("liveS").textContent=sm.toFixed(2)+" m";
   }
@@ -647,7 +695,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     build:function(T){
       var sc=T.scene, M=T.M, HT=this.HT, TT=this.TT, WR=this.WR;
       var floor=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshStandardMaterial({map:M.floorTex,roughness:0.9})); floor.rotation.x=-Math.PI/2; floor.position.y=-HT; floor.receiveShadow=true; sc.add(floor);
-      var wall=new THREE.Mesh(new THREE.PlaneGeometry(12,5),new THREE.MeshStandardMaterial({color:0xf5f6f2,roughness:1})); wall.position.set(0,0.8,-1.4); sc.add(wall);
+      var wall=new THREE.Mesh(new THREE.PlaneGeometry(12,5),new THREE.MeshStandardMaterial({color:0xf5f6f2,roughness:1})); wall.position.set(0,0.8,-1.4); sc.add(wall); SCENE.wallMesh=wall; SCENE.floorMesh=floor;
       // table, edge at x = 1.3
       var tL=1.55, top=new THREE.Mesh(new THREE.BoxGeometry(tL,0.04,0.8),M.wood); top.position.set(1.3-tL/2,-0.02,0); top.castShadow=top.receiveShadow=true; sc.add(top);
       [[1.24,0.33],[1.24,-0.33],[1.3-tL+0.06,0.33],[1.3-tL+0.06,-0.33]].forEach(function(p){ var l=new THREE.Mesh(new THREE.BoxGeometry(0.05,HT-0.04,0.05),M.leg); l.position.set(p[0],-HT+(HT-0.04)/2,p[1]); l.castShadow=true; sc.add(l); });
@@ -739,7 +787,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,TOUCH?1.5:2));
     canvas.addEventListener("webglcontextlost",function(ev){ ev.preventDefault(); drop3D(); },false); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     if(renderer.outputEncoding!==undefined) renderer.outputEncoding=THREE.sRGBEncoding;
-    var scene=new THREE.Scene(); scene.background=new THREE.Color(0xeef2f6);
+    var scene=new THREE.Scene(); scene.background=new THREE.Color(THEME==="dark"?0x121b26:0xeef2f6);
     var camera=new THREE.PerspectiveCamera(35,1,0.02,40);
     scene.add(new THREE.HemisphereLight(0xffffff,0xb8c2cf,0.75));
     var sun=new THREE.DirectionalLight(0xffffff,0.85); sun.position.set(1.2,3,2.2); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
@@ -753,6 +801,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       dark:new THREE.MeshStandardMaterial({color:0x2b3647,roughness:0.6})
     };
     T3={renderer:renderer,scene:scene,camera:camera,M:M,sun:sun};
+    room3D(THEME);
     SCENE.build(T3);
     canvas.addEventListener("pointerdown",function(e){ cam3.drag={x:e.clientX,az:cam3.az}; });
     window.addEventListener("pointermove",function(e){ if(!cam3.drag) return; cam3.az=Math.max(-85,Math.min(85,cam3.drag.az-(e.clientX-cam3.drag.x)*0.35)); });
@@ -942,6 +991,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   }
   var DARK={text:"#5b6879",grid:"rgba(24,33,45,0.10)",line:"#0e7489",pt:"#e8a93a",ptS:"#7a4a05",bg:null};
   var PRINT={text:"#2b3340",grid:"rgba(0,0,0,0.12)",line:"#1d6f8a",pt:"#d48a12",ptS:"#5a3a00",bg:"#ffffff"};
+  var NIGHT={text:"#9aa8b9",grid:"rgba(230,236,244,0.10)",line:"#46b8cf",pt:"#e8a93a",ptS:"#f5d08a",bg:null};
   P=DARK;
   function renderPrintPlot(){
     var c=document.createElement("canvas"), w=560, hgt=320;
@@ -952,6 +1002,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     return c.toDataURL("image/png");
   }
   function captureStage(){
+    var dk=THEME==="dark"; if(dk) canvasTheme("light");
+    try{ return captureStage0(); } finally { if(dk) canvasTheme("dark"); }
+  }
+  function captureStage0(){
     var w=cv.width, hgt=cv.height, scale=Math.min(1,1120/w);
     var c=document.createElement("canvas"); c.width=Math.round(w*scale); c.height=Math.round(hgt*scale);
     var g=c.getContext("2d"); g.fillStyle="#f7f9fc"; g.fillRect(0,0,c.width,c.height); g.drawImage(cv,0,0,c.width,c.height);
@@ -1402,7 +1456,30 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   renderExam();
 
   window.addEventListener("resize",resize);
-  refreshTiles(); setAct(1); resize(); requestAnimationFrame(loop);
+  function room3D(t){
+    if(!T3) return; var dk=t==="dark";
+    try{ T3.scene.background.setHex(dk?0x121b26:0xeef2f6);
+      if(SCENE.wallMesh) SCENE.wallMesh.material.color.setHex(dk?0x1a2330:0xf5f6f2);
+      if(SCENE.floorMesh) SCENE.floorMesh.material.color.setHex(dk?0x3c4552:0xffffff); }catch(e){}
+  }
+  function canvasTheme(t){
+    SC = t==="dark" ? SC_DARK : SC_LIGHT;
+    if(P!==PRINT) P = t==="dark" ? NIGHT : DARK;
+    room3D(t);
+    try{ draw(); }catch(e){}
+  }
+  function setTheme(t){
+    THEME=t; var dk=t==="dark";
+    if(dk) document.documentElement.setAttribute("data-theme","dark"); else document.documentElement.removeAttribute("data-theme");
+    canvasTheme(t); drawPlot(); if(typeof drawExamGraph==="function") drawExamGraph();
+    var b=$("themeBtn"); b.setAttribute("aria-pressed",dk); b.setAttribute("aria-label",dk?"Switch to light mode":"Switch to dark mode");
+    $("themeTxt").textContent=dk?"Light mode":"Dark mode";
+    $("themeIco").setAttribute("d",dk?"M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1":"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z");
+    $("themeIco").setAttribute("stroke",dk?"currentColor":"none"); $("themeIco").setAttribute("stroke-width",dk?"2":"0"); $("themeIco").setAttribute("stroke-linecap","round");
+    try{ localStorage.setItem("ap1-theme",t); }catch(e){}
+  }
+  $("themeBtn").addEventListener("click",function(){ setTheme(THEME==="dark"?"light":"dark"); });
+  refreshTiles(); setAct(1); resize(); setTheme(THEME); requestAnimationFrame(loop);
 })();
 </script>
 </body>
