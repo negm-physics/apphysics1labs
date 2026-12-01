@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investigation 2 Newton's Second Law Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Lab bench with a 3D view and a 2D diagram of the same run, controls under them, then data, graph and report. Single deliberate light theme: lab-paper whites, steel-blue lines, brass accent. */
+:root{
+  --ink:#f3f5f8;
+  --panel:#ffffff;
+  --line:#d5dde7;
+  --text:#18212d;
+  --muted:#5b6879;
+  --brass:#e8a93a;
+  --accent-ink:#985c04;
+  --cyan:#0e7489;
+  --good:#1d8f50;
+  --warn:#c8502b;
+  --soft:#f6f8fb;
+  --font-display:"Reem Kufi","IBM Plex Sans",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--ink);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+header{display:grid;gap:4px}
+.eyebrow{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);margin:0}
+h1{font-family:var(--font-display);font-weight:700;font-size:1.7rem;margin:0;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:500;font-size:1.15rem;margin:0 0 10px;color:var(--accent-ink)}
+.sub{color:var(--muted);margin:0;max-width:65ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(24,33,45,.04)}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:880px){.grid{grid-template-columns:1fr 1fr}}
+.stage{position:relative;padding:0;overflow:hidden;background:#f7f9fc;height:clamp(240px,62vw,420px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage .live{position:absolute;bottom:22px;left:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{flex:1 1 260px;text-align:left;padding:10px 14px}
+.tabs button small{display:block;color:inherit;opacity:.8;font-weight:400}
+button{font:inherit;font-size:.92rem;border-radius:10px;border:1px solid var(--line);background:#eef2f7;color:var(--text);padding:8px 12px;cursor:pointer;min-height:40px}
+button:hover{border-color:#9aa8b9;background:#e6ecf3}
+button[aria-pressed=true]:hover,button.primary:hover{background:#dc9a28}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button[aria-pressed=true]{background:var(--brass);color:#1a1205;border-color:var(--brass);font-weight:600}
+button.primary{background:var(--brass);color:#1a1205;border-color:var(--brass);font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.ctrl{display:grid;gap:14px}
+.row{display:grid;gap:2px}
+.row label{display:flex;justify-content:space-between;gap:8px;font-size:.95rem}
+.row label .num{color:var(--accent-ink)}
+input[type=range]{width:100%;accent-color:var(--brass);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stepper .lbl{display:grid;font-size:.95rem}
+.stepper .lbl small{color:var(--muted);font-size:.8rem}
+.stepper .btns button{min-width:44px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid}
+.tile .k{font-size:.8rem;color:var(--muted)}
+.tile .v{font-size:1.1rem}
+.watch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.watch .face{font-size:2rem;font-variant-numeric:tabular-nums;font-weight:600;min-width:5.5ch;color:var(--cyan)}
+.watch button{min-width:110px;font-size:1rem}
+.note{font-size:.86rem;color:var(--muted);margin:0;max-width:70ch}
+.status{font-size:.92rem;min-height:1.5em;margin:0}
+.status.warn{color:var(--warn)}
+.goal{border-left:3px solid var(--cyan);padding:4px 0 4px 12px;margin:0;max-width:70ch}
+.tablewrap{overflow-x:auto;max-height:340px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{color:var(--muted);font-weight:500;position:sticky;top:0;background:var(--panel)}
+tr.off td{color:#a4afbd}
+td .del{min-height:28px;padding:2px 8px;font-size:.8rem}
+.empty td{color:var(--muted);white-space:normal}
+.plot{position:relative;width:100%;height:280px}
+.plot canvas{width:100%;height:100%;display:block}
+.result{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:.95rem}
+.result b{color:var(--good)}
+.theory{margin-top:8px;font-size:.92rem;border-top:1px solid var(--line);padding-top:8px;display:grid;gap:4px}
+ol{margin:0;padding-left:1.3em;display:grid;gap:8px;max-width:75ch}
+
+/* ---- lab report ---- */
+.labzone{display:grid;gap:16px}
+@media (max-width:760px){.labzone{gap:12px}}
+.report{display:grid;gap:12px}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end}
+.rtitle{font-size:1.3rem;margin:0 0 4px;color:var(--text)}
+.progress{display:grid;gap:4px;min-width:200px}
+.progress .bar{height:8px;border-radius:6px;background:#e8edf3;border:1px solid var(--line);overflow:hidden}
+.progress .bar span{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+.rinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rinfo label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+.rinfo input,.rfield textarea{font:inherit;font-size:16px;color:var(--text);background:#fff;border:1px solid #c5cfdb;border-radius:8px;padding:8px 10px;width:100%}
+.rinfo input:focus,.rfield textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.rsec{border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.rsec>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 14px;font-family:var(--font-display);font-size:1.05rem;color:var(--accent-ink)}
+.rsec>summary::-webkit-details-marker{display:none}
+.rsec>summary>span:first-of-type{flex:1 1 0;min-width:0}
+.rsec>summary::before{content:"▸";color:var(--muted);transition:transform .2s}
+.rsec[open]>summary::before{transform:rotate(90deg)}
+.rsec .sp{font-family:var(--font-body);font-size:.75rem;color:var(--cyan);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.rsec .chip{margin-left:auto;font-family:var(--font-body);font-size:.78rem;color:var(--muted);border-radius:20px;padding:1px 8px;background:#e8edf3}
+.rsec .chip.done{color:#fff;background:var(--good)}
+.rbody{display:grid;gap:12px;padding:0 14px 14px}
+.rfield{display:grid;gap:6px}
+.rfield label{font-size:.93rem}
+.rfield textarea{resize:vertical;min-height:70px;line-height:1.45}
+.cap{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;display:grid;gap:8px}
+.cap h4{margin:0;font-size:.95rem;color:var(--text)}
+.cap img{max-width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+.cap img.graph{background:#fff}
+.capempty{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem;color:var(--muted)}
+.fit{margin:0;padding-left:1.2em;font-size:.9rem;display:grid;gap:2px}
+.warnnote{color:var(--warn,#f08a6b)}
+.rtable th,.rtable td{padding:5px 6px}
+.rtable th{position:static}
+.rubric{display:grid;gap:8px}
+.rrow{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;border:1px solid var(--line);border-radius:10px;padding:10px}
+.rrow input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--good);margin-top:1px}
+.rexport{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.fbdgrid{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:700px){.fbdgrid{grid-template-columns:1fr 1fr}}
+.fbdset{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px;margin:0}
+.fbdset legend{font-size:.9rem;color:var(--muted);padding:0 4px}
+.fbdset .rrow{padding:8px}
+/* ---- bench: animation + action bar, pinned on phones ---- */
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bench{display:grid;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.bench .stage{border:0;border-radius:0}
+.actionbar{display:grid;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--soft)}
+.actionbar .btns{display:grid;grid-auto-flow:column;grid-template-columns:1.5fr;grid-auto-columns:1fr;gap:8px}
+.actionbar .btns button{min-width:0;padding:8px 6px;white-space:nowrap}
+.actionbar #runBtn{flex:1 1 0;min-width:0;min-height:48px;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actionbar #slowBtn,.actionbar #pinBtn,.actionbar #resetBtn{flex:0 0 auto;white-space:nowrap;padding:8px 10px;font-size:.88rem}
+.watchbar{display:flex;gap:12px;align-items:center;min-width:0}
+.watchbar #watchBtn{min-width:0}
+.wrap>*,.grid>*,.bench>*{min-width:0}
+.watchbar .face{font-size:1.7rem;font-variant-numeric:tabular-nums;font-weight:600;min-width:4.6ch;color:var(--cyan)}
+.watchbar #watchBtn{flex:1 1 auto;min-height:58px;font-size:1.15rem;font-weight:600;background:var(--cyan);border-color:var(--cyan);color:#fff}
+.watchbar #watchBtn.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.actionbar .status{font-size:.88rem;margin:0;min-height:1.4em}
+#pinBtn{display:none}
+@media (max-width:760px){
+  .wrap{padding-top:12px;gap:12px}
+  h1{font-size:1.3rem}
+  .sub{font-size:.9rem}
+  .eyebrow{font-size:.72rem}
+  .bench.pinned{position:sticky;top:0;z-index:10;box-shadow:0 10px 22px rgba(24,33,45,.16)}
+  #pinBtn{display:inline-block}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tabs button{flex:0 0 auto;min-width:150px;padding:8px 12px}
+  .plot{height:230px}
+  .card{padding:14px}
+}
+
+/* ---- exam practice ---- */
+.extabs{margin:12px 0}
+.extabs button{text-align:left}
+.exscen{background:#f4f7fb;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.exscen p{margin:0 0 6px}.exscen p:last-child{margin:0}
+.expart{border-top:1px solid var(--line);padding-top:12px;margin-top:14px;display:grid;gap:10px}
+.expart h3{margin:0;font-size:1.05rem}
+.excheck{background:#eef8fa;border:1px solid #bfe3ea;border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.excheck p{margin:0}
+.exmc{display:grid;gap:6px}
+.exgraph{border:1px solid var(--line);border-radius:10px;background:#fff;touch-action:none}
+.exgraph svg{display:block;width:100%;height:auto}
+.extbl input{font:inherit;font-size:16px;width:100%;min-width:70px;border:1px solid #c5cfdb;border-radius:6px;padding:4px 6px}
+.axes input{font:inherit;font-size:16px;border:1px solid #c5cfdb;border-radius:8px;padding:6px 8px;width:130px}
+.exscore{border:2px solid var(--cyan);border-radius:12px;padding:12px 14px}
+.exbig{font-size:2rem;font-weight:700;margin:0 0 6px}
+.exscore ul{margin:0;padding-left:0;list-style:none;display:grid;gap:4px}
+.ok{color:#17804a}.no{color:#b3261e}
+/* ---- axis choosers ---- */
+.axes{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:8px}
+.axes label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+.axes select{font:inherit;font-size:16px;color:var(--text);background:#fff;border:1px solid #c5cfdb;border-radius:8px;padding:6px 8px;min-width:150px}
+/* ---- 3D + 2D views ---- */
+.views{display:grid;grid-template-columns:1fr;background:#eef2f6}
+@media (min-width:880px){.views{grid-template-columns:1.15fr 1fr}.views .stage{border-left:1px solid var(--line)}}
+.views.no2d{grid-template-columns:1fr}
+.views.no2d .stage{display:none}
+.stage3d{position:relative;height:clamp(230px,58vw,400px);background:#eef2f6;touch-action:pan-y}
+.stage3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vchips{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:2}
+.vchips button{min-height:32px;padding:4px 10px;font-size:.8rem;background:rgba(255,255,255,.92);border-color:#c5cfdb}
+.vtag{position:absolute;top:8px;left:10px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,.85);border-radius:6px;padding:2px 6px;z-index:2}
+.errbox{margin:0 0 12px;padding:10px 12px;border:1px solid #e3b4ae;background:#fbebeb;color:#8a1f15;border-radius:10px;font-size:.92rem}
+.v3note{position:absolute;inset:auto 10px 10px 10px;margin:0;font-size:.82rem;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+@media (max-width:760px){
+  .stage3d{height:clamp(200px,54vw,300px)}
+  .views .stage{height:clamp(160px,44vw,230px);border-top:1px solid var(--line)}
+  .stage .live{font-size:.75rem;padding:3px 8px;gap:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">AP Physics 1 · Investigation 2 · Newton's Second Law</p>
+    <h1>What affects the acceleration of a system?</h1>
+    <p class="sub">A cart on a level track is pulled by a string that runs over a pulley to a hanging mass. Treat the cart and the hanging mass as one system. Find out how its acceleration depends on the net force and on the system's mass, then write the law your data supports.</p>
+  </header>
+
+  <div class="labzone">
+  <div class="tabs" role="group" aria-label="Activity">
+    <button type="button" data-act="1" aria-pressed="true">Activity 1: Vary the force<small>Keep the system mass constant</small></button>
+    <button type="button" data-act="2" aria-pressed="false">Activity 2: Vary the mass<small>Keep the net force constant</small></button>
+  </div>
+
+  <div class="bench pinned" id="bench">
+  <div class="views" id="views">
+  <section class="stage3d" id="stage3d" aria-label="3D view of the cart, pulley and hanging mass">
+    <canvas id="sim3d"></canvas>
+    <span class="vtag">3D · drag to turn</span>
+    <div class="vchips"><button type="button" id="camBtn">Camera: Angled</button><button type="button" id="toggle2d">Hide 2D</button></div>
+    <p class="v3note" id="v3note" hidden>The 3D view couldn't start on this device. The 2D diagram shows the same run.</p>
+  </section>
+  <section class="stage" id="stage" aria-label="2D diagram">
+    <canvas id="sim"></canvas>
+    <div class="live">
+      <span>t = <span class="num" id="liveT">0.000 s</span></span>
+      <span>cart moved <span class="num" id="liveS">0.00 m</span></span>
+    </div>
+  </section>
+  </div>
+    <div class="actionbar" aria-label="Run the experiment">
+      <div class="btns">
+        <button type="button" class="primary" id="runBtn">Release</button>
+        <button type="button" id="resetBtn" title="Stop and put the cart back at the start">↺ Reset</button>
+        <button type="button" id="slowBtn" aria-pressed="false">Slow-mo</button>
+        <button type="button" id="pinBtn" aria-pressed="true" title="Keep the animation at the top while you scroll">Pinned</button>
+      </div>
+      <div class="watchbar" id="watch" hidden>
+        <span class="face" id="watchFace">0.00</span>
+        <button type="button" id="watchBtn">Start</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+
+
+  <div class="grid">
+    <section class="card ctrl" aria-label="Setup">
+      <h2>Setup</h2>
+      <p class="goal" id="goal"></p>
+      <div class="stepper">
+        <span class="lbl">Slotted masses on the hanger<small>8 × 10 g pieces in total; the rest ride in the cart. Hanger alone is 10 g.</small></span>
+        <span class="btns">
+          <button type="button" id="hangDown" aria-label="Move one 10 g piece from hanger to cart">−</button>
+          <span class="num" id="hangOut">3</span>
+          <button type="button" id="hangUp" aria-label="Move one 10 g piece from cart to hanger">+</button>
+        </span>
+      </div>
+      <div class="stepper">
+        <span class="lbl">250 g bars on the cart<small>Adds mass to the system without changing the pull.</small></span>
+        <span class="btns">
+          <button type="button" id="barDown" aria-label="Remove a bar">−</button>
+          <span class="num" id="barOut">0</span>
+          <button type="button" id="barUp" aria-label="Add a bar">+</button>
+        </span>
+      </div>
+      <div class="tiles">
+        <div class="tile"><span class="k">Hanging mass m</span><span class="v num" id="tMh"></span></div>
+        <div class="tile"><span class="k">Cart + load</span><span class="v num" id="tMc"></span></div>
+        <div class="tile"><span class="k">System mass M</span><span class="v num" id="tMs"></span></div>
+        <div class="tile"><span class="k">Weight of hanging mass</span><span class="v num" id="tF"></span></div>
+      </div>
+      <div class="row">
+        <label for="dist"><span>Timing distance D (gate to gate)</span><span class="num" id="distOut">0.50 m</span></label>
+        <input type="range" id="dist" min="0.2" max="0.75" step="0.05" value="0.5">
+      </div>
+      <div class="row">
+        <span style="font-size:.95rem">Timing method</span>
+        <div class="seg" role="group" aria-label="Timing method">
+          <button type="button" data-method="gate" aria-pressed="true">Photogates</button>
+          <button type="button" data-method="watch" aria-pressed="false">Stopwatch (you tap)</button>
+        </div>
+      </div>
+      <p class="note">With the stopwatch, use the big button under the animation: tap it at the first mark and again at the second.</p>
+    </section>
+
+    <section class="card" aria-label="Data">
+      <h2>Data table</h2>
+      <p class="note" style="margin-bottom:8px">Acceleration from rest over distance D: a = 2D ÷ t².</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>m (g)</th><th>M (kg)</th><th>mg (N)</th><th>t (s)</th><th>a (m/s²)</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:8px" id="greyNote"></p>
+      <div class="btns" style="margin-top:10px">
+        <button type="button" id="sampleBtn">Fill example data</button>
+        <button type="button" id="copyBtn">Copy table</button>
+        <button type="button" id="clearBtn">Clear this activity</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" aria-label="Graph">
+    <h2 id="plotTitle"></h2>
+    <p class="note" style="margin-bottom:8px">Choose what to plot. If your model is right, the right choice gives a straight line, and its slope tells you something physical.</p>
+    <div class="axes" id="axisBox">
+      <label>Vertical axis<select id="ySel"></select></label>
+      <label>Horizontal axis<select id="xSel"></select></label>
+      <button type="button" id="fitBtn" aria-pressed="false">Check with best-fit line</button>
+    </div>
+    <div class="plot"><canvas id="plot"></canvas></div>
+    <div class="result" id="result"></div>
+    <div class="btns" style="margin-top:8px"><button type="button" class="primary" id="sendBtn">Send graph &amp; data to report</button><button type="button" id="theoryBtn" aria-expanded="false">Compare with theory</button></div>
+    <p class="status" id="sendStatus" aria-live="polite"></p>
+    <div class="theory" id="theory" hidden></div>
+  </section>
+
+  </div>
+
+  <section class="card report" id="examCard" aria-label="Exam practice">
+    <div id="exam"></div>
+  </section>
+
+  <section class="card report" id="reportCard" aria-label="Lab report">
+    <div id="report"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var P={text:"#5b6879",grid:"rgba(24,33,45,0.10)",line:"#0e7489",pt:"#e8a93a",ptS:"#7a4a05",bg:null};
+  var G=9.81, MU=0.006, MUS=0.009, IPUL=0.004, CART0=0.500, PIECE=0.010, HANGER0=0.010, NPIECE=8, BAR=0.250, FALL=0.78, X0=0.12;
+
+  var s={act:1, onHanger:3, bars:0, D:0.5, method:"gate", speed:1, ax:{1:{y:"a",x:"F"},2:{y:"a",x:"M"}}, showFit:false,
+         running:false, done:false, tRun:0, recorded:false, watchOn:false, watchStart:0};
+  var data={1:[],2:[]};
+
+  function mh(){ return HANGER0+PIECE*s.onHanger; }
+  function mcart(){ return CART0+BAR*s.bars+PIECE*(NPIECE-s.onHanger); }
+  function msys(){ return mh()+mcart(); }
+  function moves(){ return mh()*G > MUS*mcart()*G; }
+  function accel(){ return moves() ? (mh()*G - MU*mcart()*G)/(msys()+IPUL) : 0; }
+  function tD(){ return Math.sqrt(2*s.D/accel()); }
+  function tEnd(){ return Math.sqrt(2*FALL/accel()); }
+  function fmtKg(v){ return v.toFixed(3)+" kg"; }
+
+  function refreshTiles(){
+    $("hangOut").textContent=s.onHanger; $("barOut").textContent=s.bars;
+    $("tMh").textContent=(mh()*1000).toFixed(0)+" g";
+    $("tMc").textContent=fmtKg(mcart());
+    $("tMs").textContent=fmtKg(msys());
+    $("tF").textContent=(mh()*G).toFixed(3)+" N";
+    $("hangDown").disabled=s.onHanger<=0; $("hangUp").disabled=s.onHanger>=NPIECE;
+    $("barDown").disabled=s.bars<=0; $("barUp").disabled=s.bars>=4;
+  }
+
+  // ---------- drawing ----------
+  var cv=$("sim"), cx=cv.getContext("2d"), W=0,H=0,dpr=1;
+  function resize(){
+    dpr=window.devicePixelRatio||1;
+    var r=cv.getBoundingClientRect(); W=r.width; H=r.height;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cx.setTransform(dpr,0,0,dpr,0,0);
+    resizePlot(); drawPlot(); if(typeof resize3D==="function") resize3D();
+  }
+  function L(){
+    var ppm=Math.min((W-30)/1.48,(H-62)/1.0);
+    var left=12, floor=H-12, top=floor-0.9*ppm;
+    return {ppm:ppm,left:left,floor:floor,top:top,X:function(m){return left+m*ppm;}};
+  }
+  function gate(l,xm,label,lit){
+    var x=l.X(xm);
+    cx.strokeStyle=lit?"#1d8f50":"#0e7489"; cx.fillStyle=cx.strokeStyle; cx.lineWidth=2;
+    cx.beginPath(); cx.moveTo(x,l.top); cx.lineTo(x,l.top-0.16*l.ppm); cx.stroke();
+    cx.fillRect(x-5,l.top-0.16*l.ppm-7,10,7);
+    cx.font="600 12px 'IBM Plex Sans',sans-serif"; cx.textAlign="center"; cx.fillText(label,x,l.top-0.16*l.ppm-11);
+  }
+  function draw(){
+    cx.clearRect(0,0,W,H);
+    var l=L(), p=l.ppm;
+    cx.strokeStyle="rgba(14,116,137,0.07)"; cx.lineWidth=1;
+    for(var gx=l.left; gx<W; gx+=p/10){ cx.beginPath(); cx.moveTo(gx,0); cx.lineTo(gx,H); cx.stroke(); }
+    // floor + table
+    cx.fillStyle="#d4dbe4"; cx.fillRect(0,l.floor,W,H-l.floor); cx.fillStyle="#c9a77c";
+    cx.fillRect(0,l.top+3,l.X(1.3),9); cx.fillRect(l.X(1.22),l.top+12,8,l.floor-l.top-12); cx.fillRect(l.X(0.05),l.top+12,8,l.floor-l.top-12);
+    // track
+    cx.fillStyle="#7c8899"; cx.fillRect(l.X(0.02),l.top-3,l.X(1.28)-l.X(0.02),4);
+    // ruler ticks along track
+    cx.strokeStyle="rgba(24,33,45,0.55)"; cx.fillStyle="rgba(24,33,45,0.8)"; cx.font="10px 'IBM Plex Sans',sans-serif"; cx.textAlign="center";
+    for(var i=0;i<=10;i++){ var tx=l.X(X0+0.17+i/10), ln=i%5===0?8:4; cx.beginPath(); cx.moveTo(tx,l.top+13); cx.lineTo(tx,l.top+13+ln); cx.stroke(); if(i%5===0) cx.fillText((i/10).toFixed(1)+" m",tx,l.top+33); }
+    var sm = s.running ? Math.min(FALL, 0.5*accel()*s.tRun*s.tRun) : 0;
+    // gates
+    var fr0=X0+0.17;
+    gate(l,fr0,"A",s.running);
+    gate(l,fr0+s.D,"B",s.running&&sm>=s.D);
+    // pulley
+    var pr=0.03, pcx=l.X(1.3), pcy=l.top-0.06*p;
+    cx.strokeStyle="#5b6879"; cx.lineWidth=2; cx.beginPath(); cx.moveTo(l.X(1.27),l.top); cx.lineTo(pcx,pcy); cx.stroke();
+    cx.fillStyle="#3b5b84"; cx.beginPath(); cx.arc(pcx,pcy,pr*p,0,Math.PI*2); cx.fill(); cx.strokeStyle="#c9d2dc"; cx.stroke();
+    var ang=sm/pr; cx.beginPath(); cx.moveTo(pcx,pcy); cx.lineTo(pcx+Math.cos(ang)*pr*p,pcy+Math.sin(ang)*pr*p); cx.stroke();
+    // cart
+    var rear=l.X(X0+sm), cw=0.17*p, ch=0.045*p, cyTop=l.top-3-0.018*p-ch;
+    cx.fillStyle="#3c6fa8"; cx.fillRect(rear,cyTop,cw,ch);
+    cx.fillStyle="#1a2433"; [0.035,0.135].forEach(function(f){ cx.beginPath(); cx.arc(rear+f*p,l.top-3-0.012*p,0.012*p,0,Math.PI*2); cx.fill(); });
+    // bars
+    var bh=0.016*p;
+    for(var b=0;b<s.bars;b++){ cx.fillStyle="#b7852b"; cx.fillRect(rear+0.02*p,cyTop-(b+1)*bh,0.13*p,bh-1); }
+    // cart pieces
+    var nc=NPIECE-s.onHanger, dw=0.022*p, dh=Math.max(3,0.008*p);
+    for(var k=0;k<nc;k++){ var col=k%4, rowi=Math.floor(k/4); cx.fillStyle="#97a3b2"; cx.fillRect(rear+0.02*p+col*(dw+2), cyTop-s.bars*bh-(rowi+1)*(dh+1), dw, dh); }
+    // string
+    var sy=cyTop+ch*0.4;
+    cx.strokeStyle="#3a4350"; cx.lineWidth=1.3;
+    cx.beginPath(); cx.moveTo(rear+cw,sy); cx.lineTo(pcx,pcy-pr*p); cx.stroke();
+    var hx=pcx+pr*p, hy0=pcy+0.04*p+sm*p;
+    cx.beginPath(); cx.moveTo(hx,pcy); cx.lineTo(hx,hy0); cx.stroke();
+    // hanger
+    var hw=0.03*p, stem=0.05*p;
+    cx.strokeStyle="#5b6879"; cx.lineWidth=2; cx.beginPath(); cx.moveTo(hx,hy0); cx.lineTo(hx,hy0+stem); cx.stroke();
+    var base=hy0+stem;
+    for(var h=0;h<s.onHanger;h++){ cx.fillStyle="#97a3b2"; cx.fillRect(hx-hw/2,base-(h+1)*(dh+1),hw,dh); }
+    cx.fillStyle="#5b6879"; cx.fillRect(hx-hw/2-2,base,hw+4,3);
+    $("liveT").textContent=(s.running?s.tRun:0).toFixed(3)+" s";
+    $("liveS").textContent=sm.toFixed(2)+" m";
+  }
+
+  // ---------- run ----------
+  var prev=null;
+  function step(now){
+    if(prev===null) prev=now;
+    var dt=Math.min(0.05,(now-prev)/1000); prev=now;
+    if(s.running && !s.done){
+      s.tRun+=dt*s.speed;
+      if(s.method==="gate" && !s.recorded && s.tRun>=tD()){
+        s.recorded=true; var t=tD()+(Math.random()-0.5)*0.001; addRow(t,"gate");
+      }
+      if(s.tRun>=tEnd()){ s.tRun=tEnd(); s.done=true; $("runBtn").disabled=false; $("runBtn").textContent="Release"; }
+    }
+    if(s.watchOn) $("watchFace").textContent=((performance.now()-s.watchStart)/1000).toFixed(2);
+    draw(); safe3d();
+  }
+  function stopRun(){ s.running=false; s.done=false; s.tRun=0; $("runBtn").disabled=false; $("runBtn").textContent="Release"; }
+  $("runBtn").addEventListener("click",function(){
+    if(!moves()){ stopRun(); setStatus("The cart doesn't move. The hanging weight is smaller than the friction holding the cart. Add mass to the hanger or remove bars.", true); return; }
+    s.running=true; s.done=false; s.recorded=false; s.tRun=0; this.disabled=true;
+    setStatus(s.method==="watch" ? "Tap the stopwatch at gate A and again at gate B." : "Running…");
+  });
+  function toggleWatch(){
+    if(s.method!=="watch") return;
+    if(!s.watchOn){ s.watchOn=true; s.watchStart=performance.now(); $("watchBtn").textContent="Stop"; $("watchBtn").classList.add("on"); }
+    else{
+      s.watchOn=false; var v=(performance.now()-s.watchStart)/1000;
+      $("watchFace").textContent=v.toFixed(2); $("watchBtn").textContent="Start"; $("watchBtn").classList.remove("on");
+      if(s.running) addRow(v,"stopwatch"); else setStatus("Release the cart first, then time it.");
+    }
+  }
+  $("watchBtn").addEventListener("pointerdown", function(e){ e.preventDefault(); toggleWatch(); });
+  $("watchBtn").addEventListener("click", function(e){ if(e.detail===0) toggleWatch(); });
+  $("resetBtn").addEventListener("click", function(){
+    stopRun();
+    s.watchOn=false; $("watchFace").textContent="0.00"; $("watchBtn").textContent="Start"; $("watchBtn").classList.remove("on");
+    if("pendingT" in s) s.pendingT=null;
+    setStatus("Reset. The cart is back at the start.");
+  });
+  $("pinBtn").addEventListener("click", function(){ var on=this.getAttribute("aria-pressed")!=="true"; this.setAttribute("aria-pressed",on); this.textContent=on?"Pinned":"Pin"; $("bench").classList.toggle("pinned",on); });
+  document.addEventListener("keydown",function(e){ if(e.code==="Space" && s.method==="watch" && e.target.tagName!=="BUTTON" && e.target.tagName!=="INPUT"){ e.preventDefault(); toggleWatch(); } });
+  function setStatus(t,warn){ var el=$("status"); el.textContent=t; el.className="status"+(warn?" warn":""); }
+
+  // ---------- controls ----------
+  var goals={
+    1:"Activity 1. Keep the total system mass the same and change the net force. To do that, move 10 g pieces between the cart and the hanger, then release and time the cart. Record at least five forces.",
+    2:"Activity 2. Keep the hanging mass the same and change the system's mass by adding bars to the cart. Record at least five masses."
+  };
+  function changed(){ stopRun(); refreshTiles(); renderTable(); drawPlot(); refreshTheory(); }
+  $("hangUp").addEventListener("click",function(){ if(s.onHanger<NPIECE){ s.onHanger++; changed(); } });
+  $("hangDown").addEventListener("click",function(){ if(s.onHanger>0){ s.onHanger--; changed(); } });
+  $("barUp").addEventListener("click",function(){ if(s.bars<4){ s.bars++; changed(); } });
+  $("barDown").addEventListener("click",function(){ if(s.bars>0){ s.bars--; changed(); } });
+  $("dist").addEventListener("input",function(){ s.D=+this.value; $("distOut").textContent=s.D.toFixed(2)+" m"; stopRun(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-method]"),function(b){
+    b.addEventListener("click",function(){
+      s.method=b.dataset.method;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-method]"),function(x){x.setAttribute("aria-pressed",x===b);});
+      $("watch").hidden=s.method!=="watch";
+      if(s.method==="watch"){ s.speed=1; $("slowBtn").setAttribute("aria-pressed","false"); $("slowBtn").disabled=true; } else $("slowBtn").disabled=false;
+      stopRun();
+    });
+  });
+  $("slowBtn").addEventListener("click",function(){ var on=this.getAttribute("aria-pressed")!=="true"; this.setAttribute("aria-pressed",on); s.speed=on?0.25:1; });
+  function setAct(a){
+    s.act=a; stopRun();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-act]"),function(b){ b.setAttribute("aria-pressed", +b.dataset.act===a); });
+    $("goal").textContent=goals[a];
+    buildAxisSelects();
+    $("plotTitle").textContent = a===1 ? "Graph: constant system mass" : "Graph: constant hanging mass";
+    $("greyNote").textContent = a===1 ? "Grey rows have a different system mass from the current setup and are left off the graph." : "Grey rows have a different hanging mass from the current setup and are left off the graph.";
+    $("theory").hidden=true; $("theoryBtn").setAttribute("aria-expanded","false"); $("theoryBtn").textContent="Compare with theory";
+    setStatus(""); renderTable(); drawPlot();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-act]"),function(b){ b.addEventListener("click",function(){ setAct(+b.dataset.act); }); });
+
+  // ---------- data ----------
+  function addRow(t,method){
+    var a=2*s.D/(t*t);
+    data[s.act].push({mh:mh(),M:msys(),D:s.D,t:t,a:a,method:method});
+    renderTable(); drawPlot(); refreshTheory();
+    setStatus("Recorded: t = "+t.toFixed(method==="gate"?3:2)+" s over "+s.D.toFixed(2)+" m, so a = "+a.toFixed(3)+" m/s².");
+  }
+  function near(a,b){ return Math.abs(a-b)<1e-9; }
+  function matches(r){ return s.act===1 ? near(r.M,msys()) : near(r.mh,mh()); }
+  function rows(){ return data[s.act].filter(matches); }
+  function renderTable(){
+    if(typeof examDataChanged==="function") setTimeout(examDataChanged,0);
+    var tb=$("tbody"), list=data[s.act]; tb.innerHTML="";
+    if(!list.length){ tb.innerHTML='<tr class="empty"><td colspan="7">No data yet. Set up the masses, release the cart, and record a trial.</td></tr>'; return; }
+    list.forEach(function(r,i){
+      var tr=document.createElement("tr"); if(!matches(r)) tr.className="off";
+      tr.innerHTML='<td class="num">'+(i+1)+'</td><td class="num">'+(r.mh*1000).toFixed(0)+'</td><td class="num">'+r.M.toFixed(3)+'</td><td class="num">'+(r.mh*G).toFixed(3)+'</td><td class="num">'+r.t.toFixed(r.method==="gate"?3:2)+'</td><td class="num">'+r.a.toFixed(3)+'</td><td><button type="button" class="del" data-i="'+i+'" aria-label="Delete row '+(i+1)+'">Delete</button></td>';
+      tb.appendChild(tr);
+    });
+  }
+  $("tbody").addEventListener("click",function(e){ var b=e.target.closest(".del"); if(!b) return; data[s.act].splice(+b.dataset.i,1); renderTable(); drawPlot(); refreshTheory(); });
+  $("clearBtn").addEventListener("click",function(){ data[s.act]=[]; renderTable(); drawPlot(); refreshTheory(); setStatus(""); });
+  $("sampleBtn").addEventListener("click",function(){
+    var keep={h:s.onHanger,b:s.bars}; data[s.act]=[];
+    var noise=function(){ return s.method==="gate" ? (Math.random()-0.5)*0.002 : (Math.random()-0.5)*0.24; };
+    var push=function(){ if(!moves()) return; var t=Math.max(0.1,tD()+noise()); data[s.act].push({mh:mh(),M:msys(),D:s.D,t:t,a:2*s.D/(t*t),method:s.method}); };
+    if(s.act===1){ for(var n=1;n<=7;n++){ s.onHanger=n; push(); } }
+    else { for(var b=0;b<=4;b++){ s.bars=b; push(); } }
+    s.onHanger=keep.h; s.bars=keep.b;
+    if(s.act===1){ /* keep system mass equal to the example's */ }
+    refreshTiles(); renderTable(); drawPlot(); refreshTheory();
+    setStatus("Example data with "+(s.method==="gate"?"photogate":"stopwatch")+"-sized timing errors.");
+  });
+  $("copyBtn").addEventListener("click",function(){
+    var txt="m (kg)\tM (kg)\tmg (N)\tD (m)\tt (s)\ta (m/s^2)\tmethod\n"+data[s.act].map(function(r){ return [r.mh.toFixed(3),r.M.toFixed(3),(r.mh*G).toFixed(3),r.D.toFixed(2),r.t.toFixed(3),r.a.toFixed(3),r.method].join("\t"); }).join("\n");
+    try{ navigator.clipboard.writeText(txt).then(function(){setStatus("Table copied. Paste it into a spreadsheet.");},function(){setStatus("Your browser blocked copying. Select the table and copy it by hand.");}); }
+    catch(err){ setStatus("Your browser blocked copying. Select the table and copy it by hand."); }
+  });
+
+  // ---------- fits + plot ----------
+  function linfit(xs,ys){
+    var n=xs.length,mx=0,my=0; for(var i=0;i<n;i++){mx+=xs[i];my+=ys[i];} mx/=n; my/=n;
+    var sxy=0,sxx=0,syy=0; for(i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx);syy+=(ys[i]-my)*(ys[i]-my);}
+    var m=sxx?sxy/sxx:0; return {m:m,b:my-m*mx,r2:(sxx&&syy)?sxy*sxy/(sxx*syy):1};
+  }
+  var pc=$("plot"), px=pc.getContext("2d"), PW=0, PH=0;
+  function resizePlot(){ var r=pc.getBoundingClientRect(); PW=r.width; PH=r.height; pc.width=Math.round(PW*dpr); pc.height=Math.round(PH*dpr); px.setTransform(dpr,0,0,dpr,0,0); }
+  function nice(v){ if(v<=0) return 1; var p=Math.pow(10,Math.floor(Math.log10(v))); var f=[1,1.2,1.5,2,2.5,3,4,5,6,8,10]; for(var i=0;i<f.length;i++) if(f[i]*p>=v) return f[i]*p; return 10*p; }
+  function fmt(v){ return (+v.toPrecision(3)).toString(); }
+  var QTY={
+    a:{lab:"a",u:"m/s²",f:function(r){return r.a;}}, ia:{lab:"1/a",u:"s²/m",f:function(r){return 1/r.a;}},
+    F:{lab:"F = mg",u:"N",f:function(r){return r.mh*G;}}, m:{lab:"m",u:"kg",f:function(r){return r.mh;}},
+    M:{lab:"M",u:"kg",f:function(r){return r.M;}}, iM:{lab:"1/M",u:"1/kg",f:function(r){return 1/r.M;}},
+    t:{lab:"t",u:"s",f:function(r){return r.t;}}
+  };
+  var QOPTS={1:["a","ia","F","m","t"],2:["a","ia","M","iM","t"]};
+  function qName(k){ return QTY[k].lab+" ("+QTY[k].u+")"; }
+  function buildAxisSelects(){
+    var o=QOPTS[s.act], a=s.ax[s.act];
+    $("ySel").innerHTML=o.map(function(k){return '<option value="'+k+'"'+(k===a.y?' selected':'')+'>'+qName(k)+'</option>';}).join("");
+    $("xSel").innerHTML=o.map(function(k){return '<option value="'+k+'"'+(k===a.x?' selected':'')+'>'+qName(k)+'</option>';}).join("");
+  }
+  $("ySel").addEventListener("change",function(){ s.ax[s.act].y=this.value; drawPlot(); });
+  $("xSel").addEventListener("change",function(){ s.ax[s.act].x=this.value; drawPlot(); });
+  $("fitBtn").addEventListener("click",function(){ s.showFit=!s.showFit; this.setAttribute("aria-pressed",s.showFit); this.textContent=s.showFit?"Hide best-fit line":"Check with best-fit line"; drawPlot(); });
+  function slopeUnit(a){ var uy=QTY[a.y].u, ux=QTY[a.x].u; return (uy.indexOf("/")>=0?"("+uy+")":uy)+"/"+(ux.indexOf("/")>=0?"("+ux+")":ux); }
+  function plotRows(){ var a=s.ax[s.act]; return rows().filter(function(r){ var x=QTY[a.x].f(r), y=QTY[a.y].f(r); return x!=null && y!=null && isFinite(x) && isFinite(y); }); }
+  function drawPlot(){
+    if(!PW) return;
+    px.clearRect(0,0,PW,PH);
+    if(P.bg){ px.fillStyle=P.bg; px.fillRect(0,0,PW,PH); }
+    var a=s.ax[s.act], list=plotRows();
+    var xs=list.map(QTY[a.x].f), ys=list.map(QTY[a.y].f);
+    var m={l:54,r:16,t:12,b:38};
+    var xmax=nice((xs.length?Math.max.apply(null,xs):1)*1.12), ymax=nice((ys.length?Math.max.apply(null,ys):1.2)*1.1);
+    var X=function(v){return m.l+v/xmax*(PW-m.l-m.r);}, Y=function(v){return PH-m.b-v/ymax*(PH-m.t-m.b);};
+    px.font="11px 'IBM Plex Sans',sans-serif"; px.fillStyle=P.text; px.strokeStyle=P.grid; px.lineWidth=1;
+    for(var i=0;i<=5;i++){
+      var yv=ymax*i/5, yy=Y(yv); px.beginPath(); px.moveTo(m.l,yy); px.lineTo(PW-m.r,yy); px.stroke(); px.textAlign="right"; px.fillText(fmt(yv),m.l-6,yy+4);
+      var xv=xmax*i/5, xx=X(xv); px.beginPath(); px.moveTo(xx,m.t); px.lineTo(xx,PH-m.b); px.stroke(); px.textAlign="center"; px.fillText(fmt(xv),xx,PH-m.b+15);
+    }
+    px.textAlign="center"; px.fillText(qName(a.x),(m.l+PW-m.r)/2,PH-4);
+    px.save(); px.translate(13,(m.t+PH-m.b)/2); px.rotate(-Math.PI/2); px.fillText(qName(a.y),0,0); px.restore();
+    var res=$("result");
+    if(a.x===a.y){ res.innerHTML='<span class="note">Choose two different quantities.</span>'; plotPts(xs,ys,X,Y); return; }
+    if(list.length<2){ res.innerHTML='<span class="note">Record at least two trials with the current '+(s.act===1?"system mass":"hanging mass")+' to see a graph.</span>'; plotPts(xs,ys,X,Y); return; }
+    if(s.showFit){
+      var f=linfit(xs,ys);
+      px.strokeStyle=P.line; px.lineWidth=2; px.beginPath(); px.moveTo(X(0),Y(f.b)); px.lineTo(X(xmax),Y(f.b+f.m*xmax)); px.stroke();
+      res.innerHTML='<span>Slope = <b class="num">'+fmt(f.m)+' '+slopeUnit(a)+'</b></span><span>Intercept = <span class="num">'+fmt(f.b)+' '+QTY[a.y].u+'</span></span><span>R² = <span class="num">'+f.r2.toFixed(4)+'</span></span>'+(isCurved(xs,ys)?'<span class="note">These points curve, so this pair of axes does not give a straight line. Try another.</span>':'');
+    } else res.innerHTML='<span class="note">Does it look like a straight line? Decide first, then tap "Check with best-fit line". What does the slope stand for?</span>';
+    plotPts(xs,ys,X,Y);
+  }
+  function isCurved(xs,ys){
+    var n=xs.length; if(n<4) return false;
+    var f=linfit(xs,ys), sl=0; for(var i=0;i<n;i++){ var e=ys[i]-(f.m*xs[i]+f.b); sl+=e*e; }
+    var S=[0,0,0,0,0], T3=[0,0,0]; for(i=0;i<n;i++){ var x=xs[i],p=1; for(var k=0;k<5;k++){ S[k]+=p; if(k<3) T3[k]+=p*ys[i]; p*=x; } }
+    var M=[[S[0],S[1],S[2],T3[0]],[S[1],S[2],S[3],T3[1]],[S[2],S[3],S[4],T3[2]]];
+    for(var c=0;c<3;c++){ var piv=c; for(var r=c+1;r<3;r++) if(Math.abs(M[r][c])>Math.abs(M[piv][c])) piv=r; var tmp=M[c];M[c]=M[piv];M[piv]=tmp; if(Math.abs(M[c][c])<1e-15) return false;
+      for(r=0;r<3;r++) if(r!==c){ var q=M[r][c]/M[c][c]; for(k=c;k<4;k++) M[r][k]-=q*M[c][k]; } }
+    var co=[M[0][3]/M[0][0],M[1][3]/M[1][1],M[2][3]/M[2][2]], sq=0;
+    for(i=0;i<n;i++){ var e2=ys[i]-(co[0]+co[1]*xs[i]+co[2]*xs[i]*xs[i]); sq+=e2*e2; }
+    return f.r2<0.998 && sl/(sq+1e-15)>5;
+  }
+  function plotPts(xs,ys,X,Y){
+    for(var i=0;i<xs.length;i++){ px.fillStyle=P.pt; px.beginPath(); px.arc(X(xs[i]),Y(ys[i]),5,0,Math.PI*2); px.fill(); px.strokeStyle=P.ptS; px.lineWidth=1.5; px.stroke(); }
+  }
+
+  // ---------- theory ----------
+  function refreshTheory(){
+    var box=$("theory"); if(box.hidden) return;
+    var list=rows(), html="";
+    if(s.act===1){
+      html+='<span>Ideal (no friction): a = mg ÷ M, so the slope of a vs F should be 1/M = <b class="num">'+(1/msys()).toFixed(3)+' kg⁻¹</b> for M = '+msys().toFixed(3)+' kg.</span>';
+      if(list.length>=2){
+        var f=linfit(list.map(function(r){return r.mh*G;}),list.map(function(r){return r.a;}));
+        html+='<span>Your slope gives k = slope × M = <b class="num">'+(f.m*msys()).toFixed(2)+'</b>. Newton\'s second law says k = 1.</span>';
+        html+='<span>Your line crosses a = 0 at F ≈ <span class="num">'+(-f.b/f.m).toFixed(3)+' N</span>. That is roughly the friction force on the cart (about <span class="num">'+(MU*mcart()*G).toFixed(3)+' N</span> here).</span>';
+      }
+    } else {
+      html+='<span>Ideal (no friction): a = mg × (1/M), so the slope of a vs 1/M should be the net force mg = <b class="num">'+(mh()*G).toFixed(3)+' N</b>.</span>';
+      if(list.length>=2){
+        var f2=linfit(list.map(function(r){return 1/r.M;}),list.map(function(r){return r.a;}));
+        html+='<span>Your slope is <span class="num">'+f2.m.toFixed(3)+' N</span>, so k = slope ÷ mg = <b class="num">'+(f2.m/(mh()*G)).toFixed(2)+'</b>. Friction grows with the cart\'s mass, which lowers the heavier points.</span>';
+      }
+    }
+    html+='<span class="note">The pulley also has to be spun up, which acts like a few extra grams of system mass.</span>';
+    box.innerHTML=html;
+  }
+  $("theoryBtn").addEventListener("click",function(){ var box=$("theory"), open=box.hidden; box.hidden=!open; this.setAttribute("aria-expanded",open); this.textContent=open?"Hide theory":"Compare with theory"; refreshTheory(); });
+
+  var SCENE={
+    cams:{angled:{az:26,el:16}, side:{az:0,el:3}, top:{az:0,el:70}, follow:{az:30,el:18}},
+    followName:"Follow cart", followDist:0.75,
+    HT:0.9, TT:0.015, WR:0.012,
+    sm:function(){ return s.running ? Math.min(FALL, 0.5*accel()*s.tRun*s.tRun) : 0; },
+    build:function(T){
+      var sc=T.scene, M=T.M, HT=this.HT, TT=this.TT, WR=this.WR;
+      var floor=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshStandardMaterial({map:M.floorTex,roughness:0.9})); floor.rotation.x=-Math.PI/2; floor.position.y=-HT; floor.receiveShadow=true; sc.add(floor);
+      var wall=new THREE.Mesh(new THREE.PlaneGeometry(12,5),new THREE.MeshStandardMaterial({color:0xf5f6f2,roughness:1})); wall.position.set(0,0.8,-1.4); sc.add(wall);
+      // table, edge at x = 1.3
+      var tL=1.55, top=new THREE.Mesh(new THREE.BoxGeometry(tL,0.04,0.8),M.wood); top.position.set(1.3-tL/2,-0.02,0); top.castShadow=top.receiveShadow=true; sc.add(top);
+      [[1.24,0.33],[1.24,-0.33],[1.3-tL+0.06,0.33],[1.3-tL+0.06,-0.33]].forEach(function(p){ var l=new THREE.Mesh(new THREE.BoxGeometry(0.05,HT-0.04,0.05),M.leg); l.position.set(p[0],-HT+(HT-0.04)/2,p[1]); l.castShadow=true; sc.add(l); });
+      // dynamics track
+      var track=new THREE.Mesh(new THREE.BoxGeometry(1.26,TT,0.12),M.alu); track.position.set(0.65,TT/2,0); track.castShadow=track.receiveShadow=true; sc.add(track);
+      [-0.045,0.045].forEach(function(z){ var r=new THREE.Mesh(new THREE.BoxGeometry(1.26,0.004,0.006),M.dark); r.position.set(0.65,TT+0.002,z); sc.add(r); });
+      var stick=new THREE.Mesh(new THREE.PlaneGeometry(1.0,0.026),new THREE.MeshStandardMaterial({map:rulerTex(1.0,false),roughness:0.8})); stick.rotation.x=-Math.PI/2; stick.position.set(X0+0.17+0.5,TT+0.001,0.075); sc.add(stick);
+      // pulley clamped at the table edge
+      var clamp=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.07,0.05),M.dark); clamp.position.set(1.29,0.025,0); sc.add(clamp);
+      var arm=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.07,0.012),M.leg); arm.position.set(1.3,0.06,-0.02); sc.add(arm);
+      var pul=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.012,32),new THREE.MeshStandardMaterial({color:0x3b5b84,roughness:0.4,metalness:0.3})); pul.rotation.x=Math.PI/2; pul.position.set(1.3,0.06,0); pul.castShadow=true; sc.add(pul);
+      var spoke=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.004,0.014),M.alu); pul.add(spoke);
+      // cart
+      var cart=new THREE.Group(); sc.add(cart);
+      var body=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.04,0.085),new THREE.MeshStandardMaterial({color:0x2f6aa8,roughness:0.45,metalness:0.1})); body.position.set(0.085,WR*2+0.02,0); body.castShadow=true; cart.add(body);
+      var wheels=[]; [[0.035,0.045],[0.035,-0.045],[0.135,0.045],[0.135,-0.045]].forEach(function(p){ var w=new THREE.Mesh(new THREE.CylinderGeometry(WR,WR,0.01,18),M.dark); w.rotation.x=Math.PI/2; w.position.set(p[0],WR,p[1]); cart.add(w); wheels.push(w); });
+      var bars=[]; for(var i=0;i<4;i++){ var b=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.016,0.06),new THREE.MeshStandardMaterial({color:0xb7862e,metalness:0.6,roughness:0.35})); b.position.set(0.085,WR*2+0.04+0.008+i*0.0165,0); b.castShadow=true; cart.add(b); bars.push(b); }
+      var discG=new THREE.CylinderGeometry(0.011,0.011,0.007,20), discM=new THREE.MeshStandardMaterial({color:0xc4ccd6,metalness:0.7,roughness:0.3});
+      var cartPieces=[]; for(var k=0;k<8;k++){ var d=new THREE.Mesh(discG,discM); d.castShadow=true; cart.add(d); cartPieces.push(d); }
+      // string + hanger
+      var strM=new THREE.MeshBasicMaterial({color:0x3a4350}), strG=new THREE.CylinderGeometry(0.0012,0.0012,1,5);
+      var s1=new THREE.Mesh(strG,strM), s2=new THREE.Mesh(strG,strM); sc.add(s1,s2);
+      var hanger=new THREE.Group(); sc.add(hanger);
+      var rod=new THREE.Mesh(new THREE.CylinderGeometry(0.003,0.003,0.07,8),M.alu); rod.position.y=-0.035; hanger.add(rod);
+      var hook=new THREE.Mesh(new THREE.TorusGeometry(0.008,0.0018,6,14,Math.PI*1.4),M.alu); hook.position.y=0.006; hanger.add(hook);
+      var base=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.005,24),M.alu); base.position.y=-0.07; base.castShadow=true; hanger.add(base);
+      var hp=[]; var hDiscG=new THREE.CylinderGeometry(0.02,0.02,0.007,24);
+      for(var j=0;j<8;j++){ var dd=new THREE.Mesh(hDiscG,discM); dd.position.y=-0.0675+0.0035+j*0.0075; dd.castShadow=true; hanger.add(dd); hp.push(dd); }
+      // gates
+      var gA=makeGate(0.14,0.12), gB=makeGate(0.14,0.12), lA=labelSprite("A","#0e7489"), lB=labelSprite("B","#0e7489"); sc.add(gA,gB,lA,lB);
+      T.o={cart:cart,wheels:wheels,bars:bars,cartPieces:cartPieces,s1:s1,s2:s2,hanger:hanger,hp:hp,pul:pul,gA:gA,gB:gB,lA:lA,lB:lB};
+    },
+    update:function(T){
+      var o=T.o, sm=this.sm(), WR=this.WR, TT=this.TT;
+      o.cart.position.set(X0+sm,TT,0);
+      o.wheels.forEach(function(w){ w.rotation.y=-sm/WR; });
+      o.bars.forEach(function(b,i){ b.visible=i<s.bars; });
+      var nc=NPIECE-s.onHanger, topY=WR*2+0.04+s.bars*0.0165+0.0035;
+      o.cartPieces.forEach(function(d,k){ d.visible=k<nc; d.position.set(0.035+(k%4)*0.033,topY+Math.floor(k/4)*0.0075,0); });
+      o.hp.forEach(function(d,j){ d.visible=j<s.onHanger; });
+      o.pul.rotation.y=-sm/0.03;
+      var front=new THREE.Vector3(X0+sm+0.17,TT+WR*2+0.02,0), ptop=new THREE.Vector3(1.3,0.09,0);
+      stretch(o.s1,front,ptop);
+      var hy=0.06-0.04-sm, hx=1.33;
+      stretch(o.s2,new THREE.Vector3(hx,0.06,0),new THREE.Vector3(hx,hy+0.012,0));
+      o.hanger.position.set(hx,hy,0);
+      var fr0=X0+0.17;
+      o.gA.position.set(fr0,TT,0); o.gB.position.set(fr0+s.D,TT,0); setLit(o.gA,s.running); setLit(o.gB,s.running&&sm>=s.D);
+      o.lA.position.set(fr0,TT+0.17,0); o.lB.position.set(fr0+s.D,TT+0.17,0);
+    },
+    frame:function(){ return {target:new THREE.Vector3(0.78,-0.25,0), needW:2.2, needH:1.2}; },
+    follow:function(T){ var c=T.o.cart.position; return new THREE.Vector3(c.x+0.12,c.y+0.04,0); }
+  };
+
+  // =====================================================================
+  // 3D VIEW (three.js), driven by the same simulation state as the 2D diagram
+  // =====================================================================
+  var T3=null, cam3={mode:"angled", az:SCENE.cams.angled.az, el:SCENE.cams.angled.el, drag:null};
+  function texCanvas(w,h,fn){ var c=document.createElement("canvas"); c.width=w; c.height=h; fn(c.getContext("2d"),w,h); var t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; }
+  function rulerTex(len,reverse){
+    return texCanvas(2048,64,function(g,w,h){
+      g.fillStyle="#f2d27a"; g.fillRect(0,0,w,h); g.fillStyle="#1b2533"; g.strokeStyle="#1b2533";
+      var n=Math.round(len*100);
+      for(var i=0;i<=n;i++){ var x=i/n*w, l=i%10===0?h*0.55:i%5===0?h*0.38:h*0.22; g.lineWidth=i%10===0?3:1.5; g.beginPath(); g.moveTo(x,0); g.lineTo(x,l); g.stroke();
+        if(i%10===0&&i>0&&i<n){ g.font="bold 22px sans-serif"; g.textAlign="center"; var v=reverse?(n-i)/100:i/100; g.fillText(v.toFixed(1),x,h-6); } }
+    });
+  }
+  function labelSprite(text,col,size){
+    var t=texCanvas(128,128,function(g){ g.fillStyle=col; g.beginPath(); g.arc(64,64,52,0,Math.PI*2); g.fill(); g.fillStyle="#fff"; g.font="bold "+(text.length>1?44:64)+"px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(text,64,68); });
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false})); var k=size||0.05; sp.scale.set(k,k,1); return sp;
+  }
+  function makeGate(width,height){
+    width=width||0.11; height=height||0.11;
+    var grp=new THREE.Group(), m=new THREE.MeshStandardMaterial({color:0x2b3a4f,roughness:0.6});
+    var postG=new THREE.BoxGeometry(0.012,height,0.012);
+    var p1=new THREE.Mesh(postG,m), p2=new THREE.Mesh(postG,m); p1.position.set(0,height/2,-width/2); p2.position.set(0,height/2,width/2);
+    var bar=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.02,width+0.012),m); bar.position.set(0,height,0);
+    var led=new THREE.Mesh(new THREE.SphereGeometry(0.007,12,8),new THREE.MeshStandardMaterial({color:0x0e7489,emissive:0x0e7489,emissiveIntensity:0.6})); led.position.set(0,height+0.015,0);
+    var beam=new THREE.Mesh(new THREE.CylinderGeometry(0.0015,0.0015,width-0.01,6),new THREE.MeshBasicMaterial({color:0xc8502b,transparent:true,opacity:0.55})); beam.rotation.x=Math.PI/2; beam.position.set(0,height*0.35,0);
+    [p1,p2,bar].forEach(function(o){ o.castShadow=true; }); grp.add(p1,p2,bar,led,beam); grp.userData={led:led}; return grp;
+  }
+  function setLit(g,lit){ g.userData.led.material.color.setHex(lit?0x1d8f50:0x0e7489); g.userData.led.material.emissive.setHex(lit?0x1d8f50:0x0e7489); }
+  function stretch(mesh,a,b){ var d=new THREE.Vector3().subVectors(b,a), len=d.length(); mesh.position.copy(a).addScaledVector(d,0.5); mesh.scale.set(1,Math.max(len,1e-4),1); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); }
+  var TOUCH=(navigator.maxTouchPoints||0)>1||/iPad|iPhone|iPod|Android/i.test(navigator.userAgent);
+  function init3D(){
+    var canvas=$("sim3d"); if(!window.THREE||!canvas) return;
+    var renderer;
+    try{ renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:!TOUCH,powerPreference:"low-power"}); }catch(e){ fail3D(); return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,TOUCH?1.5:2));
+    canvas.addEventListener("webglcontextlost",function(ev){ ev.preventDefault(); drop3D(); },false); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    if(renderer.outputEncoding!==undefined) renderer.outputEncoding=THREE.sRGBEncoding;
+    var scene=new THREE.Scene(); scene.background=new THREE.Color(0xeef2f6);
+    var camera=new THREE.PerspectiveCamera(35,1,0.02,40);
+    scene.add(new THREE.HemisphereLight(0xffffff,0xb8c2cf,0.75));
+    var sun=new THREE.DirectionalLight(0xffffff,0.85); sun.position.set(1.2,3,2.2); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+    var sc=sun.shadow.camera; sc.left=-3; sc.right=3; sc.top=3; sc.bottom=-3; sc.near=0.3; sc.far=10; scene.add(sun);
+    var M={
+      floorTex:(function(){ var t=texCanvas(512,512,function(g,w,h){ g.fillStyle="#d9dee5"; g.fillRect(0,0,w,h); g.strokeStyle="#c6ccd5"; g.lineWidth=3; for(var i=0;i<=4;i++){ g.beginPath(); g.moveTo(i*w/4,0); g.lineTo(i*w/4,h); g.stroke(); g.beginPath(); g.moveTo(0,i*h/4); g.lineTo(w,i*h/4); g.stroke(); } }); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(6,6); return t; })(),
+      wood:new THREE.MeshStandardMaterial({color:0xa98256,roughness:0.75}),
+      leg:new THREE.MeshStandardMaterial({color:0x6c7684,roughness:0.5,metalness:0.4}),
+      alu:new THREE.MeshStandardMaterial({color:0xb9c2cc,metalness:0.75,roughness:0.32}),
+      steel:new THREE.MeshStandardMaterial({color:0xd7dde4,metalness:0.95,roughness:0.18}),
+      dark:new THREE.MeshStandardMaterial({color:0x2b3647,roughness:0.6})
+    };
+    T3={renderer:renderer,scene:scene,camera:camera,M:M,sun:sun};
+    SCENE.build(T3);
+    canvas.addEventListener("pointerdown",function(e){ cam3.drag={x:e.clientX,az:cam3.az}; });
+    window.addEventListener("pointermove",function(e){ if(!cam3.drag) return; cam3.az=Math.max(-85,Math.min(85,cam3.drag.az-(e.clientX-cam3.drag.x)*0.35)); });
+    window.addEventListener("pointerup",function(){ cam3.drag=null; }); window.addEventListener("pointercancel",function(){ cam3.drag=null; });
+    resize3D();
+  }
+  function loop(now){
+    requestAnimationFrame(loop);
+    try{ step(now); }catch(e){ showErr(e); }
+  }
+  function safe3d(){ if(!T3) return; try{ draw3d(); }catch(e){ drop3D(e); } }
+  function drop3D(e){ try{ if(T3&&T3.renderer) T3.renderer.dispose(); }catch(x){} T3=null; var c=$("sim3d"); if(c) c.style.visibility="hidden"; fail3D(); if(e) console.warn("3D view stopped:",e); }
+  var errShown=false;
+  function showErr(e){ if(errShown) return; errShown=true; var b=document.createElement("p"); b.className="errbox"; b.setAttribute("role","alert");
+    b.textContent="Something went wrong in the simulation: "+((e&&e.message)||e)+". Please reload the page. If it happens again, send this message to your teacher.";
+    var bench=$("bench"); (bench&&bench.parentNode?bench.parentNode:document.body).insertBefore(b,bench||document.body.firstChild); }
+  window.addEventListener("error",function(ev){ showErr(ev.error||ev.message); });
+  function fail3D(){ var n=$("v3note"); if(n) n.hidden=false; }
+  function resize3D(){ if(!T3) return; var r=$("sim3d").getBoundingClientRect(); if(!r.width||!r.height) return; T3.renderer.setSize(r.width,r.height,false); T3.camera.aspect=r.width/r.height; T3.camera.updateProjectionMatrix(); }
+  var CAMNAME={angled:"Angled",side:"Side",top:"From above",follow:SCENE.followName||"Follow"};
+  function draw3d(){
+    if(!T3) return;
+    SCENE.update(T3);
+    var target, dist;
+    if(cam3.mode==="follow"){ target=SCENE.follow(T3); dist=SCENE.followDist||0.6; }
+    else { var f=SCENE.frame(T3), asp=T3.camera.aspect||1.6, tf=Math.tan(T3.camera.fov*Math.PI/360); target=f.target; dist=Math.max(f.needW/(2*tf*asp), f.needH/(2*tf)); }
+    var az=cam3.az*Math.PI/180, el=cam3.el*Math.PI/180;
+    T3.camera.position.set(target.x+dist*Math.cos(el)*Math.sin(az), target.y+dist*Math.sin(el), target.z+dist*Math.cos(el)*Math.cos(az));
+    T3.camera.lookAt(target);
+    T3.renderer.render(T3.scene,T3.camera);
+  }
+  $("camBtn").addEventListener("click",function(){
+    var order=["angled","side","top","follow"], i=(order.indexOf(cam3.mode)+1)%order.length; cam3.mode=order[i];
+    cam3.az=SCENE.cams[cam3.mode].az; cam3.el=SCENE.cams[cam3.mode].el; this.textContent="Camera: "+CAMNAME[cam3.mode];
+  });
+  $("toggle2d").addEventListener("click",function(){
+    var v=$("views"), hide=!v.classList.contains("no2d"); v.classList.toggle("no2d",hide);
+    this.textContent=hide?"Show 2D":"Hide 2D"; setTimeout(function(){ resize(); },30);
+  });
+  (function load3D(){
+    if(window.THREE){ try{ init3D(); }catch(e){ drop3D(e); } return; }
+    var sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+    sc.onload=function(){ try{ init3D(); }catch(e){ drop3D(e); } }; sc.onerror=fail3D; document.head.appendChild(sc);
+  })();
+
+  // =====================================================================
+  // LAB REPORT: pulls data, graphs and setup from the animation
+  // =====================================================================
+  var ACTNAME={1:"Activity 1: Constant system mass, varying net force",2:"Activity 2: Constant net force, varying system mass"};
+  var SECTIONS=[
+    {id:"rq", title:"1. Research question", fields:[
+      {key:"rq", label:"Research question", def:"What factors affect the acceleration of a system?", rows:2}]},
+    {id:"pred", title:"2. Predictions", sp:"SP 2.D", fields:[
+      {key:"p1", label:"What will a graph of the cart's velocity against time look like after the system is released from rest?"},
+      {key:"p2", label:"How will the velocity–time graph change if you increase the cart's mass? If you increase the hanging mass?"},
+      {key:"p3", label:"What happens to the velocity–time graph if you double both the cart's mass and the hanging mass?"},
+      {key:"p4", label:"What if the cart is given a brief push away from the pulley at the start? What would change on the velocity–time graph?"}]},
+    {id:"obs", title:"3. Observations and forces", sp:"SP 1.A", auto:"fbd", fields:[
+      {key:"o1", label:"What do you observe when the system is released?", rows:2},
+      {key:"o2", label:"What quantities can you measure, and what quantities can you change?", rows:3},
+      {key:"o3", label:"Using your free-body diagrams, what is the net external force on the cart-plus-hanger system? Explain which forces cancel.", rows:3}]},
+    {id:"design", title:"4. Experimental design", sp:"SP 3.A", auto:"design", fields:[
+      {key:"v1", label:"Activity 1 variables: independent, dependent, and controlled. Justify why each matters.", rows:3},
+      {key:"v2", label:"Activity 2 variables: independent, dependent, and controlled. Justify why each matters.", rows:3},
+      {key:"sys", label:"Why must the slotted masses not on the hanger ride in the cart? What is your system?", rows:2},
+      {key:"proc", label:"Procedure: the steps you followed and the equipment you chose, in order, so another group could repeat your experiment.", rows:5},
+      {key:"acc", label:"How did you find the acceleration from your measurements? Which equation did you use, and why is it valid here?", rows:3}]},
+    {id:"data", title:"5. Data", sp:"SP 3.A", auto:"data", fields:[]},
+    {id:"analysis", title:"6. Analysis", sp:"SP 1.C, 2.A, 2.B", auto:"analysis", fields:[
+      {key:"a1", part:1, label:"Activity 1: How does your graph show whether acceleration is proportional to net force? What does the slope represent? Why doesn't the line pass through the origin?", rows:4},
+      {key:"a2", part:2, label:"Activity 2: Which pair of axes gave a straight line, and why does the model predict that? How does the graph show whether acceleration is inversely proportional to mass? What does the slope represent?", rows:4}]},
+    {id:"eval", title:"7. Evaluating the evidence", sp:"SP 3.B", auto:"eval", fields:[
+      {key:"e1", label:"Write the algebraic relationship your data supports for each activity, then combine them into one equation a = k·ΣF/M. What value of k does your data give, and what does that tell you?", rows:4},
+      {key:"e2", label:"Compare one measured acceleration with the value predicted from your free-body diagrams. Explain any difference.", rows:3}]},
+    {id:"unc", title:"8. Uncertainty", sp:"SP 3.A, 3.B", auto:"unc", fields:[
+      {key:"u", label:"What were your main sources of uncertainty (time, length, mass, friction, the pulley)? Estimate their size and explain how you reduced them.", rows:4}]},
+    {id:"concl", title:"9. Conclusion: claim, evidence, reasoning", sp:"SP 3.C", fields:[
+      {key:"c1", label:"How does the acceleration of the system depend on the net force?", def:"Claim:\nEvidence:\nReasoning:", rows:5},
+      {key:"c2", label:"How does the acceleration of the system depend on its mass?", def:"Claim:\nEvidence:\nReasoning:", rows:5},
+      {key:"c3", label:"State Newton's second law in the cause-and-effect form your data supports.", def:"Claim:\nEvidence:\nReasoning:", rows:5}]},
+    {id:"post", title:"10. Postlab questions", fields:[
+      {key:"q1", label:"A classmate says a cart needs a steady force just to keep moving at constant velocity. Use your results to respond."},
+      {key:"q2", label:"Why is a = ΣF/M a better way to write the law than ΣF = ma when you think about cause and effect?"},
+      {key:"q3", label:"With 4 bars on the cart and an empty hanger, the cart doesn't move. Explain using forces."},
+      {key:"q4", label:"How would the pulley's mass and the friction in its axle affect your results? When can you ignore them?"},
+      {key:"q5", label:"Use units (dimensional analysis) to show that the slope of a vs F has units of 1/kg and the slope of a vs 1/M has units of newtons."}]},
+    {id:"self", title:"11. Self-check against the AP Physics 1 science practices", auto:"rubric", fields:[]}
+  ];
+  var RUBRIC=[
+    ["1.A","Free-body diagrams","Labelled free-body diagrams of the cart and the hanger, showing only real forces exerted by named objects."],
+    ["1.C","Graphs","Each graph has the quantity and unit on both axes, linear scales, and a best-fit line. The a–M data is linearized so it gives a straight line."],
+    ["2.A","Relationships","Shows from a = ΣF/M what each slope equals (1/M for a against F, mg for a against 1/M)."],
+    ["2.B","Calculations","Calculates the system mass, the net force and k from slopes of best-fit lines, with units."],
+    ["2.D","Predictions","Predicts how the acceleration changes when the force or the mass changes, then checks it against the data."],
+    ["3.A","Procedure","A procedure another group could follow: what is measured, with what equipment, the controlled variables, and how uncertainty is reduced."],
+    ["3.B","Using evidence","Uses the shape of each graph and the value of k to judge the model, and explains differences from the prediction (friction, the pulley)."],
+    ["3.C","Claims","Each conclusion states a claim, cites a graph or data as evidence, and explains the physics that links them."]
+  ];
+  var INFO=[["name","Student name"],["partners","Lab partner(s)"],["klass","Class / period"],["teacher","Teacher"],["date","Date"]];
+  var FORCES={
+    cart:[["Fg","Weight","Earth on cart","down",72],["FN","Normal force","track on cart","up",72],["FT","Tension","string on cart","right",64],["f","Friction","track on cart","left",26],["Fm","\"Force of motion\"","cart's own motion","right",48]],
+    hanger:[["Fg","Weight","Earth on hanger","down",72],["FT","Tension","string on hanger","up",56],["Fm","\"Force of motion\"","hanger's own motion","down",44]]
+  };
+
+  var R={fields:{}, checks:{}, caps:{}, fbd:{cart:{},hanger:{}}};
+  var STORE="ap1-inv2-report-v1";
+  try{ var saved=JSON.parse(localStorage.getItem(STORE)||"null"); if(saved&&saved.fields){ R=saved; R.fbd=R.fbd||{cart:{},hanger:{}}; } }catch(e){}
+  if(!R.fields.date) R.fields.date=new Date().toISOString().slice(0,10);
+
+  var saveTimer=null;
+  function persist(){
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(function(){
+      var el=$("saveState");
+      try{ localStorage.setItem(STORE,JSON.stringify(R)); if(el) el.textContent="Saved on this device"; }
+      catch(e){ if(el) el.textContent="Not saved: this browser blocks storage. Download your report before closing."; }
+      updateProgress();
+    },400);
+  }
+  function esc(t){ return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
+  function val(key,def){ var v=R.fields[key]; return (v===undefined||v===null)?(def||""):v; }
+  function answered(f){ var v=val(f.key,f.def).trim(); if(f.key==="rq") return v!==""; return v!=="" && v!==(f.def||"").trim(); }
+  function pctDiff(a,b){ return Math.abs(a-b)/((a+b)/2)*100; }
+
+  // ---------- free-body diagrams ----------
+  function drawFBD(){
+    var c=document.createElement("canvas"), W2=560, H2=285; c.width=W2*2; c.height=H2*2;
+    var g=c.getContext("2d"); g.setTransform(2,0,0,2,0,0);
+    g.fillStyle="#fff"; g.fillRect(0,0,W2,H2);
+    function arrow(x,y,dir,len,label){
+      var dx={up:0,down:0,left:-1,right:1}[dir], dy={up:-1,down:1,left:0,right:0}[dir];
+      var ex=x+dx*len, ey=y+dy*len;
+      g.strokeStyle="#1d3b5c"; g.fillStyle="#1d3b5c"; g.lineWidth=2.4;
+      g.beginPath(); g.moveTo(x,y); g.lineTo(ex,ey); g.stroke();
+      g.beginPath(); g.moveTo(ex,ey); g.lineTo(ex-dx*10-dy*5,ey-dy*10-dx*5); g.lineTo(ex-dx*10+dy*5,ey-dy*10+dx*5); g.closePath(); g.fill();
+      var lx=ex+dx*8+(dy?10:0), ly=ey+dy*14+(dx?-8:4);
+      g.font="italic 15px Georgia,serif"; g.textAlign=dx<0?"right":"left";
+      var main=label.charAt(0), sub=label.slice(1);
+      g.fillText(main,lx,ly); var w=g.measureText(main).width;
+      if(sub){ g.font="italic 11px Georgia,serif"; g.fillText(sub, dx<0? lx+0 : lx+w, ly+4); }
+    }
+    function body(cx,cy,name,list,sel){
+      g.fillStyle="#2b3340"; g.font="600 13px 'IBM Plex Sans',sans-serif"; g.textAlign="center"; g.fillText(name,cx,22);
+      g.fillStyle="#dfe7f1"; g.strokeStyle="#2b3340"; g.lineWidth=1.5; g.fillRect(cx-16,cy-16,32,32); g.strokeRect(cx-16,cy-16,32,32);
+      var any=false;
+      list.forEach(function(f){ if(!sel[f[0]]) return; any=true;
+        var off={up:[0,-16],down:[0,16],left:[-16,0],right:[16,0]}[f[3]];
+        var shift = (f[0]==="Fm") ? (f[3]==="down"||f[3]==="up" ? [12,0] : [0,10]) : [0,0];
+        arrow(cx+off[0]+shift[0],cy+off[1]+shift[1],f[3],f[4],f[0]);
+      });
+      if(!any){ g.fillStyle="#8a94a3"; g.font="12px 'IBM Plex Sans',sans-serif"; g.fillText("no forces chosen yet",cx,cy+60); }
+    }
+    body(150,152,"Cart",FORCES.cart,R.fbd.cart||{});
+    body(410,152,"Hanger + slotted masses",FORCES.hanger,R.fbd.hanger||{});
+    g.strokeStyle="#d5dbe3"; g.beginPath(); g.moveTo(280,30); g.lineTo(280,H2-12); g.stroke();
+    return c.toDataURL("image/png");
+  }
+  function fbdChosen(){
+    var out=[];
+    ["cart","hanger"].forEach(function(b){
+      var names=FORCES[b].filter(function(f){return (R.fbd[b]||{})[f[0]];}).map(function(f){return f[0]+" ("+f[1].replace(/"/g,"")+", "+f[2]+", "+f[3]+")";});
+      out.push((b==="cart"?"Cart":"Hanger")+": "+(names.length?names.join("; "):"none chosen"));
+    });
+    return out;
+  }
+  function fbdDone(){ return Object.keys(R.fbd.cart||{}).some(function(k){return R.fbd.cart[k];}) && Object.keys(R.fbd.hanger||{}).some(function(k){return R.fbd.hanger[k];}); }
+
+  // ---------- capture from the animation ----------
+  function fitInfo(act,list,ax){
+    var out={lines:[],k:null,r2:1,curved:false};
+    if(list.length<2) return out;
+    var gx=list.map(QTY[ax.x].f), gy=list.map(QTY[ax.y].f), gf=linfit(gx,gy);
+    out.r2=gf.r2; out.curved=isCurved(gx,gy);
+    out.graph=["Graph: "+qName(ax.y)+" against "+qName(ax.x),"Best-fit line: "+QTY[ax.y].lab+" = "+fmt(gf.m)+"·"+QTY[ax.x].lab+" "+(gf.b<0?"− ":"+ ")+fmt(Math.abs(gf.b)),"Slope = "+fmt(gf.m)+" "+slopeUnit(ax),"Intercept = "+fmt(gf.b)+" "+QTY[ax.y].u,"R² = "+gf.r2.toFixed(4)];
+    if(act===1){
+      var f=linfit(list.map(function(r){return r.mh*G;}),list.map(function(r){return r.a;}));
+      var M=list[0].M, k=f.m*M, fr=-f.b/f.m;
+      out.k=k;
+      out.lines=out.graph.concat(["From a against F: a = "+f.m.toFixed(3)+"·F "+(f.b<0?"− ":"+ ")+Math.abs(f.b).toFixed(3)+" (a in m/s², F in N)","Slope = "+f.m.toFixed(3)+" kg⁻¹  →  1/slope = "+(1/f.m).toFixed(3)+" kg (system mass M = "+M.toFixed(3)+" kg)","Intercept = "+f.b.toFixed(3)+" m/s²; the line reaches a = 0 at F ≈ "+fr.toFixed(3)+" N","R² = "+f.r2.toFixed(4)]);
+    } else {
+      var f2=linfit(list.map(function(r){return 1/r.M;}),list.map(function(r){return r.a;}));
+      var F=list[0].mh*G, k2=f2.m/F;
+      out.k=k2;
+      out.lines=out.graph.concat(["From a against 1/M: a = "+f2.m.toFixed(3)+"·(1/M) "+(f2.b<0?"− ":"+ ")+Math.abs(f2.b).toFixed(3)+" (a in m/s², M in kg)","Slope = "+f2.m.toFixed(3)+" N (weight of hanging mass mg = "+F.toFixed(3)+" N)","Intercept = "+f2.b.toFixed(3)+" m/s²","R² = "+f2.r2.toFixed(4)]);
+    }
+    return out;
+  }
+  var DARK={text:"#5b6879",grid:"rgba(24,33,45,0.10)",line:"#0e7489",pt:"#e8a93a",ptS:"#7a4a05",bg:null};
+  var PRINT={text:"#2b3340",grid:"rgba(0,0,0,0.12)",line:"#1d6f8a",pt:"#d48a12",ptS:"#5a3a00",bg:"#ffffff"};
+  P=DARK;
+  function renderPrintPlot(){
+    var c=document.createElement("canvas"), w=560, hgt=320;
+    c.width=w*2; c.height=hgt*2;
+    var keep={px:px,PW:PW,PH:PH,P:P};
+    px=c.getContext("2d"); px.setTransform(2,0,0,2,0,0); PW=w; PH=hgt; P=PRINT; var sf=s.showFit; s.showFit=true;
+    try{ drawPlot(); } finally { s.showFit=sf; px=keep.px; PW=keep.PW; PH=keep.PH; P=keep.P; drawPlot(); }
+    return c.toDataURL("image/png");
+  }
+  function captureStage(){
+    var w=cv.width, hgt=cv.height, scale=Math.min(1,1120/w);
+    var c=document.createElement("canvas"); c.width=Math.round(w*scale); c.height=Math.round(hgt*scale);
+    var g=c.getContext("2d"); g.fillStyle="#f7f9fc"; g.fillRect(0,0,c.width,c.height); g.drawImage(cv,0,0,c.width,c.height);
+    var out={img:c.toDataURL("image/png"), ratio:c.height/c.width};
+    if(T3){ try{ draw3d(); var c3=$("sim3d"), s3=Math.min(1,1120/c3.width), d=document.createElement("canvas"); d.width=Math.round(c3.width*s3); d.height=Math.round(c3.height*s3);
+      d.getContext("2d").drawImage(c3,0,0,d.width,d.height); out.img3d=d.toDataURL("image/jpeg",0.85); out.ratio3d=d.height/d.width; }catch(e){} }
+    return out;
+  }
+  $("sendBtn").addEventListener("click",function(){
+    var list=plotRows();
+    if(list.length<2){ $("sendStatus").textContent="Record at least two trials with the current setup first."; return; }
+    var act=s.act, ax={x:s.ax[act].x,y:s.ax[act].y}, view=ax.y+"-"+ax.x, st=captureStage();
+    R.caps[act]={
+      at:new Date().toISOString(), view:view, ax:ax,
+      rows:list.map(function(r){ return {mh:r.mh,M:r.M,D:r.D,t:r.t,a:r.a,method:r.method}; }),
+      setup:{onHanger:s.onHanger,bars:s.bars,D:s.D,method:s.method,mh:mh(),M:msys(),mcart:mcart()},
+      fit:fitInfo(act,list,ax), graph:renderPrintPlot(), stage:st.img, stageRatio:st.ratio, stage3d:st.img3d||null, stage3dRatio:st.ratio3d||null
+    };
+    persist(); buildReport();
+    $("sendStatus").textContent="Sent "+ACTNAME[act].split(":")[0]+": "+list.length+" trials, your "+QTY[ax.y].lab+"–"+QTY[ax.x].lab+" graph and a setup picture."+(R.caps[act].fit.curved?" This graph curves; a straight-line graph makes stronger evidence.":"")+" Scroll down to the report.";
+  });
+
+  // ---------- auto content ----------
+  function setupLine(act,c){
+    var su=c.setup, m=(su.method==="gate"?"photogates":"a hand stopwatch");
+    if(act===1) return "System mass kept at "+su.M.toFixed(3)+" kg. Net force changed by moving 10 g pieces between the cart and the hanger. Cart released from rest and timed over D = "+su.D.toFixed(2)+" m with "+m+".";
+    return "Hanging mass kept at "+(su.mh*1000).toFixed(0)+" g (mg = "+(su.mh*G).toFixed(3)+" N). System mass changed by adding 250 g bars to the cart. Cart released from rest and timed over D = "+su.D.toFixed(2)+" m with "+m+".";
+  }
+  function tableFor(act,c){
+    var head=["#","m (g)","M (kg)","F = mg (N)","D (m)","t (s)","a = 2D/t² (m/s²)"];
+    if(act===2) head.splice(3,0,"1/M (1/kg)");
+    return {head:head, body:c.rows.map(function(r,i){
+      var row=[i+1,(r.mh*1000).toFixed(0),r.M.toFixed(3),(r.mh*G).toFixed(3),r.D.toFixed(2),r.t.toFixed(r.method==="gate"?3:2),r.a.toFixed(3)];
+      if(act===2) row.splice(3,0,(1/r.M).toFixed(3));
+      return row; })};
+  }
+  function evalLines(){
+    var out=[], ks=[];
+    [1,2].forEach(function(a){ var c=R.caps[a]; if(!c||c.fit.k===null) return; ks.push(c.fit.k);
+      out.push(a===1 ? "Activity 1: k = slope × M = "+c.fit.k.toFixed(3) : "Activity 2: k = slope ÷ mg = "+c.fit.k.toFixed(3)); });
+    if(ks.length===2) out.push("Mean k = "+((ks[0]+ks[1])/2).toFixed(3)+". Newton's second law predicts k = 1.");
+    [1,2].forEach(function(a){ var c=R.caps[a]; if(!c) return; var r=c.rows[0], th=r.mh*G/r.M;
+      out.push(ACTNAME[a].split(":")[0]+", trial 1: predicted a = mg/M = "+th.toFixed(3)+" m/s² (no friction); measured a = "+r.a.toFixed(3)+" m/s²; percent difference = "+pctDiff(th,r.a).toFixed(1)+"%."); });
+    if(!out.length) out.push("Send both activities' data to the report to see k and the percent differences here.");
+    return out;
+  }
+  function uncLines(){
+    var out=[];
+    [1,2].forEach(function(a){
+      var c=R.caps[a]; if(!c) return; var tag=ACTNAME[a].split(":")[0];
+      var ts=c.rows.map(function(r){return r.t;}), min=Math.min.apply(null,ts), max=Math.max.apply(null,ts);
+      if(c.setup.method==="watch") out.push(tag+": hand stopwatch. A 0.2 s reaction time is "+(0.2/min*100).toFixed(0)+"% of your shortest time ("+min.toFixed(2)+" s) and "+(0.2/max*100).toFixed(0)+"% of your longest ("+max.toFixed(2)+" s). Because a = 2D/t², a timing error doubles in the acceleration.");
+      else out.push(tag+": photogates, resolution about 0.001 s, under 1% of your shortest time ("+min.toFixed(3)+" s).");
+      var groups={}; c.rows.forEach(function(r){ var k=(a===1?(r.mh*1000).toFixed(0)+" g hanging":r.M.toFixed(3)+" kg system"); (groups[k]=groups[k]||[]).push(r.a); });
+      Object.keys(groups).forEach(function(k){ var g=groups[k]; if(g.length<2) return;
+        var mean=g.reduce(function(x,y){return x+y;},0)/g.length, sd=Math.sqrt(g.reduce(function(x,y){return x+(y-mean)*(y-mean);},0)/(g.length-1));
+        out.push(tag+", "+g.length+" trials at "+k+": mean a = "+mean.toFixed(3)+" m/s², standard deviation "+sd.toFixed(3)+" m/s² ("+(sd/mean*100).toFixed(1)+"%)."); });
+      if(a===1 && c.rows.length>=2){ var f=linfit(c.rows.map(function(r){return r.mh*G;}),c.rows.map(function(r){return r.a;})); out.push("Activity 1: the line reaches a = 0 at F ≈ "+(-f.b/f.m).toFixed(3)+" N. That force is an estimate of friction on the cart."); }
+    });
+    if(!out.length) out.push("Send at least one activity's data to the report to see your timing uncertainty here.");
+    return out;
+  }
+
+  // ---------- build the report UI ----------
+  function fieldHTML(f){
+    return '<div class="rfield"><label for="f_'+f.key+'">'+esc(f.label)+'</label><textarea id="f_'+f.key+'" data-key="'+f.key+'" rows="'+(f.rows||3)+'" placeholder="Type your answer">'+esc(val(f.key,f.def))+'</textarea></div>';
+  }
+  function capBox(act,what){
+    var c=R.caps[act];
+    if(!c) return '<div class="capempty">'+esc(ACTNAME[act])+': nothing sent yet. Go to '+ACTNAME[act].split(":")[0]+', record your trials, then tap <b>Send graph &amp; data to report</b> under the graph.</div>';
+    var h='<div class="cap"><h4>'+esc(ACTNAME[act])+'</h4>';
+    if(what==="design") h+=(c.stage3d?'<img alt="3D view of the setup for '+esc(ACTNAME[act])+'" src="'+c.stage3d+'">':'')+'<img alt="Setup for '+esc(ACTNAME[act])+'" src="'+c.stage+'"><p class="note">'+esc(setupLine(act,c))+'</p>';
+    if(what==="data"){
+      var t=tableFor(act,c);
+      h+='<div class="tablewrap"><table class="rtable"><thead><tr>'+t.head.map(function(x){return '<th>'+esc(x)+'</th>';}).join("")+'</tr></thead><tbody>'+t.body.map(function(r){return '<tr>'+r.map(function(x){return '<td class="num">'+esc(x)+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table></div>';
+      h+='<p class="note">'+c.rows.length+' trials, timed with '+(c.setup.method==="gate"?"photogates":"a hand stopwatch")+'. g = 9.81 m/s².</p>';
+    }
+    if(what==="analysis"){
+      h+='<img class="graph" alt="Graph for '+esc(ACTNAME[act])+'" src="'+c.graph+'">';
+      h+='<ul class="fit">'+c.fit.lines.map(function(l){return '<li>'+esc(l)+'</li>';}).join("")+'</ul>';
+      if(c.fit && c.fit.curved) h+='<p class="note warnnote">This graph curves. A straight-line graph makes stronger evidence: choose other axes and send it again.</p>';
+    }
+    return h+'</div>';
+  }
+  function fbdHTML(){
+    var h='<div class="cap"><h4>Free-body diagrams</h4><p class="note">Tick every force that acts on each object. Your diagram updates as you choose. Not every option is a real force.</p><div class="fbdgrid">';
+    ["cart","hanger"].forEach(function(b){
+      h+='<fieldset class="fbdset"><legend>'+(b==="cart"?"Forces on the cart":"Forces on the hanger + slotted masses")+'</legend>';
+      FORCES[b].forEach(function(f){ var id="fbd_"+b+"_"+f[0];
+        h+='<label class="rrow"><input type="checkbox" id="'+id+'" data-fbd="'+b+'" data-force="'+f[0]+'"'+((R.fbd[b]||{})[f[0]]?" checked":"")+'><span><b>'+esc(f[1])+'</b> ('+esc(f[2])+'), '+esc(f[3])+'</span></label>'; });
+      h+='</fieldset>';
+    });
+    return h+'</div><img class="graph" id="fbdImg" alt="Your free-body diagrams" src="'+drawFBD()+'"></div>';
+  }
+  function buildReport(){
+    var h='<div class="rhead"><div><p class="eyebrow">Lab report</p><h2 class="rtitle">Investigation 2: Newton\'s Second Law</h2>'+
+      '<p class="note">Your data, graphs and setup pictures come from the animation when you tap <b>Send graph &amp; data to report</b>. Your writing saves on this device as you type.</p></div>'+
+      '<div class="progress"><div class="bar"><span id="progBar"></span></div><span class="note" id="progText"></span></div></div>';
+    h+='<div class="rinfo">'+INFO.map(function(i){ return '<label>'+esc(i[1])+'<input type="'+(i[0]==="date"?"date":"text")+'" id="f_'+i[0]+'" data-key="'+i[0]+'" value="'+esc(val(i[0]))+'"></label>'; }).join("")+'</div>';
+    SECTIONS.forEach(function(sec){
+      h+='<details class="rsec" id="sec_'+sec.id+'" open><summary><span>'+esc(sec.title)+'</span>'+(sec.sp?'<span class="sp">'+esc(sec.sp)+'</span>':'')+'<span class="chip" id="chip_'+sec.id+'"></span></summary><div class="rbody">';
+      if(sec.auto==="fbd") h+=fbdHTML();
+      if(sec.auto==="design"){
+        h+='<p class="note"><b>Apparatus (virtual):</b> low-friction cart (500 g) on a level track, light pulley at the end of the table, string, 10 g hanger with eight 10 g slotted masses, four 250 g bars, meterstick scale, photogates or hand stopwatch.</p>'+[1,2].map(function(a){return capBox(a,"design");}).join("");
+      }
+      if(sec.auto==="data") h+=[1,2].map(function(a){return capBox(a,"data");}).join("");
+      if(sec.auto==="analysis"){ sec.fields.forEach(function(f){ h+=capBox(f.part,"analysis")+fieldHTML(f); }); }
+      else if(sec.auto==="eval"){ h+='<div class="cap"><h4>Calculated from your data</h4><ul class="fit">'+evalLines().map(function(l){return '<li>'+esc(l)+'</li>';}).join("")+'</ul><p class="note">Percent difference = |E₁ − E₂| ÷ mean × 100.</p></div>'; sec.fields.forEach(function(f){ h+=fieldHTML(f); }); }
+      else if(sec.auto==="unc"){ h+='<div class="cap"><h4>Calculated from your data</h4><ul class="fit">'+uncLines().map(function(l){return '<li>'+esc(l)+'</li>';}).join("")+'</ul></div>'; sec.fields.forEach(function(f){ h+=fieldHTML(f); }); }
+      else if(sec.auto==="rubric"){
+        h+='<p class="note">These descriptions summarize what "Proficient" means in the College Board rubric for this investigation. Tick each one your report shows.</p><div class="rubric">'+
+          RUBRIC.map(function(r){ return '<label class="rrow"><input type="checkbox" id="chk_'+r[0].replace(".","_")+'" data-check="'+r[0]+'"'+(R.checks[r[0]]?" checked":"")+'><span><b>SP '+r[0]+' '+esc(r[1])+'.</b> '+esc(r[2])+'</span></label>'; }).join("")+'</div>';
+      } else sec.fields.forEach(function(f){ h+=fieldHTML(f); });
+      h+='</div></details>';
+    });
+    h+='<div class="rexport"><div class="btns"><button type="button" class="primary" id="dlDocx" hidden>Download report (Word)</button><button type="button" id="copyReport">Copy report as text</button><button type="button" id="clearReport">Clear report</button></div><p class="status" id="exportStatus" aria-live="polite"></p><p class="note" id="saveState"></p></div>';
+    $("report").innerHTML=h;
+    Array.prototype.forEach.call(document.querySelectorAll("#report [data-key]"),function(el){ autoGrow(el); el.addEventListener("input",function(){ R.fields[el.dataset.key]=el.value; autoGrow(el); persist(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("#report [data-check]"),function(el){ el.addEventListener("change",function(){ R.checks[el.dataset.check]=el.checked; persist(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("#report [data-fbd]"),function(el){ el.addEventListener("change",function(){ var b=el.dataset.fbd; R.fbd[b]=R.fbd[b]||{}; R.fbd[b][el.dataset.force]=el.checked; $("fbdImg").src=drawFBD(); persist(); }); });
+    $("copyReport").addEventListener("click",copyReport);
+    var armed=false;
+    $("clearReport").addEventListener("click",function(){ var b=this;
+      if(!armed){ armed=true; b.textContent="Tap again to clear everything"; setTimeout(function(){ armed=false; b.textContent="Clear report"; },3500); return; }
+      R={fields:{date:new Date().toISOString().slice(0,10)},checks:{},caps:{},fbd:{cart:{},hanger:{}}}; persist(); buildReport(); $("exportStatus").textContent="Report cleared."; });
+    if(downloadsNS){ $("dlDocx").hidden=false; $("dlDocx").onclick=downloadDocx; }
+    updateProgress();
+  }
+  function autoGrow(el){ if(el.tagName!=="TEXTAREA") return; el.style.height="auto"; el.style.height=(el.scrollHeight+2)+"px"; }
+  function updateProgress(){
+    var total=0, done=0;
+    SECTIONS.forEach(function(sec){
+      var t=0,d=0;
+      sec.fields.forEach(function(f){ t++; if(answered(f)) d++; });
+      if(sec.auto==="fbd"){ t++; if(fbdDone()) d++; }
+      if(sec.auto==="data"||sec.auto==="design"||sec.auto==="analysis"){ [1,2].forEach(function(a){ t++; if(R.caps[a]) d++; }); }
+      if(sec.auto==="rubric"){ RUBRIC.forEach(function(r){ t++; if(R.checks[r[0]]) d++; }); }
+      total+=t; done+=d;
+      var chip=$("chip_"+sec.id); if(chip){ chip.textContent=d+"/"+t; chip.className="chip"+(d===t?" done":""); }
+    });
+    if($("progBar")){ $("progBar").style.width=(done/total*100)+"%"; $("progText").textContent=done+" of "+total+" items complete"; }
+  }
+
+  // ---------- export ----------
+  function plainReport(){
+    var L=["AP Physics 1 Investigation 2: Newton's Second Law — Lab Report",""];
+    INFO.forEach(function(i){ L.push(i[1]+": "+val(i[0])); });
+    SECTIONS.forEach(function(sec){
+      L.push("",sec.title.toUpperCase()+(sec.sp?" ("+sec.sp+")":""));
+      if(sec.auto==="fbd"){ L.push("Free-body diagrams:"); fbdChosen().forEach(function(l){ L.push("• "+l); }); }
+      if(sec.auto==="design"||sec.auto==="data"){
+        [1,2].forEach(function(a){ var c=R.caps[a]; if(!c){ L.push(ACTNAME[a]+": not sent yet."); return; }
+          if(sec.auto==="design") L.push(ACTNAME[a]+": "+setupLine(a,c));
+          else { var t=tableFor(a,c); L.push(ACTNAME[a]); L.push(t.head.join("\t")); t.body.forEach(function(r){ L.push(r.join("\t")); }); } });
+      }
+      if(sec.auto==="eval") evalLines().forEach(function(l){ L.push("• "+l); });
+      if(sec.auto==="unc") uncLines().forEach(function(l){ L.push("• "+l); });
+      sec.fields.forEach(function(f){
+        if(sec.auto==="analysis"){ var c=R.caps[f.part]; L.push("",ACTNAME[f.part]); if(c) c.fit.lines.forEach(function(l){ L.push("• "+l); }); else L.push("(graph not sent yet)"); }
+        L.push("Q: "+f.label, val(f.key,f.def).trim()||"(no answer)");
+      });
+      if(sec.auto==="rubric") RUBRIC.forEach(function(r){ L.push("["+(R.checks[r[0]]?"x":" ")+"] SP "+r[0]+" "+r[1]+": "+r[2]); });
+    });
+    return L.join("\n");
+  }
+  function copyReport(){
+    var txt=plainReport();
+    try{ navigator.clipboard.writeText(txt).then(function(){ $("exportStatus").textContent="Report copied as text. Paste it into a document or an email. Graphs and diagrams are only in the Word download."; },function(){ $("exportStatus").textContent="Your browser blocked copying."; }); }
+    catch(e){ $("exportStatus").textContent="Your browser blocked copying."; }
+  }
+  var downloadsNS=null, dlAsked=false;
+  // outside Claude (a normal website), save the Word file with an ordinary browser download
+  var BROWSER_DL={save:function(o){ return new Promise(function(res,rej){ try{ var url=URL.createObjectURL(o.data), a=document.createElement("a"); a.href=url; a.download=o.filename; a.rel="noopener"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },4000); res({status:"downloaded"}); }catch(e){ rej(e); } }); }};
+  function initDownloads(){
+    if(dlAsked) return;
+    try{ if(!(window.claude && window.claude.use)){ if(!downloadsNS){ downloadsNS=BROWSER_DL; if($("dlDocx")){ $("dlDocx").hidden=false; $("dlDocx").onclick=downloadDocx; } } return; } dlAsked=true;
+      window.claude.use("downloads").then(function(ns){ downloadsNS=ns; if(ns && $("dlDocx")){ $("dlDocx").hidden=false; $("dlDocx").onclick=downloadDocx; } }).catch(function(){}); }catch(e){}
+  }
+  initDownloads(); window.addEventListener("load",initDownloads); setTimeout(initDownloads,1500);
+  function loadDocx(){
+    return new Promise(function(res,rej){
+      if(window.docx) return res(window.docx);
+      var sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js";
+      sc.onload=function(){ window.docx?res(window.docx):rej(new Error("no docx")); }; sc.onerror=function(){ rej(new Error("load failed")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function b64bytes(dataUrl){ var b=atob(dataUrl.split(",")[1]), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+  function buildDocx(D){
+    var C=[];
+    var Pp=function(text,opt){ opt=opt||{}; return new D.Paragraph({children:[new D.TextRun({text:text,bold:!!opt.bold,italics:!!opt.it,color:opt.color})],heading:opt.h,spacing:{after:opt.after===undefined?120:opt.after}}); };
+    var cell=function(t,bold){ return new D.TableCell({children:[new D.Paragraph({children:[new D.TextRun({text:String(t),bold:!!bold})]})]}); };
+    var table=function(head,body){ return new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:[new D.TableRow({tableHeader:true,children:head.map(function(x){return cell(x,true);})})].concat(body.map(function(r){ return new D.TableRow({children:r.map(function(x){return cell(x);})}); }))}); };
+    var img=function(url,w,hgt){ return new D.Paragraph({children:[new D.ImageRun({data:b64bytes(url),transformation:{width:w,height:hgt}})]}); };
+    var bullet=function(t){ return new D.Paragraph({text:t,bullet:{level:0}}); };
+    C.push(Pp("AP Physics 1 Investigation 2: Newton's Second Law",{h:D.HeadingLevel.TITLE}));
+    C.push(Pp("Lab report",{it:true}));
+    C.push(table(["Item","Details"],INFO.map(function(i){ return [i[1],val(i[0])]; })));
+    SECTIONS.forEach(function(sec){
+      C.push(Pp(sec.title+(sec.sp?"  ("+sec.sp+")":""),{h:D.HeadingLevel.HEADING_1}));
+      if(sec.auto==="fbd"){ C.push(Pp("Free-body diagrams",{h:D.HeadingLevel.HEADING_2})); C.push(img(drawFBD(),560,285)); fbdChosen().forEach(function(l){ C.push(bullet(l)); }); }
+      if(sec.auto==="design"){
+        C.push(Pp("Apparatus (virtual): low-friction cart (500 g) on a level track, light pulley at the end of the table, string, 10 g hanger with eight 10 g slotted masses, four 250 g bars, meterstick scale, photogates or hand stopwatch."));
+        [1,2].forEach(function(a){ var c=R.caps[a]; C.push(Pp(ACTNAME[a],{h:D.HeadingLevel.HEADING_2})); if(!c){ C.push(Pp("Not sent from the animation yet.",{it:true})); return; } if(c.stage3d) C.push(img(c.stage3d,560,Math.round(560*c.stage3dRatio))); C.push(img(c.stage,560,Math.round(560*c.stageRatio))); C.push(Pp(setupLine(a,c))); });
+      }
+      if(sec.auto==="data"){
+        [1,2].forEach(function(a){ var c=R.caps[a]; C.push(Pp(ACTNAME[a],{h:D.HeadingLevel.HEADING_2})); if(!c){ C.push(Pp("Not sent from the animation yet.",{it:true})); return; } var t=tableFor(a,c); C.push(table(t.head,t.body)); C.push(Pp(c.rows.length+" trials, timed with "+(c.setup.method==="gate"?"photogates":"a hand stopwatch")+". g = 9.81 m/s².",{it:true})); });
+      }
+      if(sec.auto==="eval"){ evalLines().forEach(function(l){ C.push(bullet(l)); }); C.push(Pp("Percent difference = |E1 − E2| ÷ mean × 100.",{it:true})); }
+      if(sec.auto==="unc") uncLines().forEach(function(l){ C.push(bullet(l)); });
+      sec.fields.forEach(function(f){
+        if(sec.auto==="analysis"){ var c=R.caps[f.part]; C.push(Pp(ACTNAME[f.part],{h:D.HeadingLevel.HEADING_2}));
+          if(c){ C.push(img(c.graph,560,320)); c.fit.lines.forEach(function(l){ C.push(bullet(l)); }); } else C.push(Pp("Graph not sent from the animation yet.",{it:true})); }
+        C.push(Pp(f.label,{bold:true,after:60}));
+        var a=val(f.key,f.def).trim();
+        if(a) a.split("\n").forEach(function(l){ C.push(Pp(l,{after:40})); }); else C.push(Pp("(no answer)",{it:true,color:"888888"}));
+      });
+      if(sec.auto==="rubric") C.push(table(["Science practice","Proficient looks like","Shown in my report?"],RUBRIC.map(function(r){ return ["SP "+r[0]+" "+r[1],r[2],R.checks[r[0]]?"Yes":"Not yet"]; })));
+    });
+    return new D.Document({creator:val("name")||"Student",title:"Investigation 2 lab report",styles:{default:{document:{run:{font:"Calibri",size:22}}}},sections:[{children:C}]});
+  }
+  function downloadDocx(){
+    var st=$("exportStatus"); st.textContent="Building your Word file…";
+    loadDocx().then(function(D){ return D.Packer.toBlob(buildDocx(D)); }).then(function(blob){
+      var nm=(val("name")||"student").trim().replace(/[^\w\- ]+/g,"").replace(/\s+/g,"-")||"student";
+      return downloadsNS.save({filename:"Investigation-2-Newtons-Second-Law-"+nm+".docx",data:blob});
+    }).then(function(r){ st.textContent = r && r.status==="delivered" ? "Report sent." : "Report downloaded. Open it in Word or Google Docs."; })
+    .catch(function(e){ var code=e&&e.code;
+      st.textContent = code==="declined" ? "Download cancelled." : code==="host_unavailable" ? "This app can't save files. Open the lab in a web browser to download." : code==="rate_limited" ? "A download is already waiting for your answer." : "Couldn't build the Word file here. Use Copy report as text instead."; });
+  }
+  buildReport();
+
+  // =====================================================================
+  // EXAM PRACTICE: AP Physics 1 Experimental Design and Analysis format
+  // =====================================================================
+  function gauss(){ return (Math.random()+Math.random()+Math.random()-1.5)*2; }
+  var EXQ={
+    a:{lab:"a",u:"m/s²",f:function(r){return r.a;}}, ia:{lab:"1/a",u:"s²/m",f:function(r){return 1/r.a;}},
+    m:{lab:"m",u:"kg",f:function(r){return r.m;}}, F:{lab:"mg",u:"N",f:function(r){return r.m*G;}},
+    M:{lab:"M",u:"kg",f:function(r){return r.M;}}, iM:{lab:"1/M",u:"1/kg",f:function(r){return 1/r.M;}},
+    r:{lab:"m/M",u:"no unit",f:function(r){return r.m/r.M;}}
+  };
+  var UNITS=["m/s²","s²/m","kg","1/kg","N","no unit","m/s","s"];
+  var MTOT=CART0+HANGER0+PIECE*NPIECE;
+  var TASKS={
+    a:{ name:"Task 1", short:"Mass of the system from a vs force",
+      intro:"A cart on a level track is connected by a string over a pulley to a hanging mass m. Students move slotted masses from the cart to the hanger, so the total mass M of the cart-and-hanger system stays the same while the hanging mass changes. For each m they measure the acceleration a of the system. They want to determine the total mass M of the system from the slope of a linear graph.",
+      equip:"slotted 10 g masses, a meterstick, and a motion detector that gives the acceleration",
+      rel:"a = (mg) ÷ M, where mg is the weight of the hanging mass", target:"M", tunit:"kg",
+      cols:[["m","m (kg)",3],["a","a (m/s²)",3]], qs:["a","ia","m","F"],
+      good:function(y,x){ return (y==="a"&&x==="F")?1:(y==="F"&&x==="a")?-1:(y==="a"&&x==="m")?2:(y==="m"&&x==="a")?-2:0; },
+      mc:["M = slope","M = 1 ÷ slope","M = g ÷ slope","M = g × slope"], mcOk:{"1":1,"-1":0,"2":2,"-2":3},
+      calc:function(sl,o){ return o===1?1/sl:o===-1?sl:o===2?G/sl:G*sl; },
+      truth:function(){ return MTOT; }, tol:0.08,
+      exA1:"Keep all the slotted masses in the system. Start with one 10 g mass on the hanger and the rest in the cart. Release the cart from rest and record the acceleration a from the motion detector. Move one more mass from the cart to the hanger and repeat, for at least five values of m.",
+      exA2:"Repeat each release three times and average a, and keep the track level so friction and gravity along the track stay the same.",
+      exB:"Plot a on the vertical axis against mg on the horizontal axis. Because a = mg ÷ M with M constant, the slope equals 1/M, so M = 1 ÷ slope.",
+      setup:function(){ setAct(1); }, src:"Activity 1 (constant system mass)" },
+    b:{ name:"Task 2", short:"Hanging mass from a vs system mass",
+      intro:"The hanging mass m is kept the same. Students add 250 g bars to the cart to change the total mass M of the system, and measure the acceleration a each time. They want to determine the hanging mass m from the slope of a linear graph.",
+      equip:"an electronic balance, 250 g bars, a meterstick, and a stopwatch",
+      rel:"a = (mg) ÷ M", target:"m", tunit:"kg",
+      cols:[["M","M (kg)",3],["a","a (m/s²)",3]], qs:["a","ia","M","iM"],
+      good:function(y,x){ return (y==="a"&&x==="iM")?1:(y==="iM"&&x==="a")?-1:(y==="ia"&&x==="M")?2:(y==="M"&&x==="ia")?-2:0; },
+      mc:["m = slope ÷ g","m = 1 ÷ (g × slope)","m = g ÷ slope","m = slope"], mcOk:{"1":0,"-1":1,"2":1,"-2":0},
+      calc:function(sl,o){ return (o===1||o===-2)?sl/G:1/(G*sl); },
+      truth:function(){ return HANGER0+3*PIECE; }, tol:0.08,
+      exA1:"Measure the cart and hanger masses with the balance. Release the cart from rest and time it over a measured distance D with the stopwatch, then find a = 2D ÷ t². Add one 250 g bar to the cart and repeat, for at least five values of M.",
+      exA2:"Time each run three times and average, and use the longest distance the track allows so reaction time is a smaller part of t.",
+      exB:"Plot a on the vertical axis against 1/M on the horizontal axis. Because a = mg × (1/M), the slope equals mg, so m = slope ÷ g.",
+      setup:function(){ s.onHanger=3; setAct(2); changed(); }, src:"Activity 2 with 3 pieces on the hanger" },
+    c:{ name:"Task 3", short:"Gravitational field g from the cart",
+      intro:"With the total system mass M fixed, students change the hanging mass m and measure the acceleration a. They want to determine the gravitational field strength g from the slope of a linear graph.",
+      equip:"an electronic balance, slotted masses, and a motion detector",
+      rel:"a = g × (m ÷ M)", target:"g", tunit:"m/s²",
+      cols:[["m","m (kg)",3],["M","M (kg)",3],["a","a (m/s²)",3]], qs:["a","ia","m","r"],
+      good:function(y,x){ return (y==="a"&&x==="r")?1:(y==="r"&&x==="a")?-1:(y==="a"&&x==="m")?2:(y==="m"&&x==="a")?-2:0; },
+      mc:["g = slope","g = 1 ÷ slope","g = slope × M","g = slope ÷ M","g = M ÷ slope"], mcOk:{"1":0,"-1":1,"2":2,"-2":4},
+      calc:function(sl,o){ var M=exRows().length?exRows()[0].M:MTOT; return o===1?sl:o===-1?1/sl:o===2?sl*M:M/sl; },
+      truth:function(){ return G; }, tol:0.05,
+      exA1:"Measure the total mass M of the cart, hanger and all slotted masses with the balance. Move masses one at a time from the cart to the hanger, and for each hanging mass m release the system from rest and record a from the motion detector. Collect at least five values of m.",
+      exA2:"Repeat each release three times and average a, and check that the track is level.",
+      exB:"Plot a on the vertical axis against m/M on the horizontal axis. Because a = g(m/M), the slope equals g.",
+      setup:function(){ setAct(1); }, src:"Activity 1 (constant system mass)" }
+  };
+  var EX={task:"a", data:{a:[],b:[],c:[]}, ans:{a:{},b:{},c:{}}};
+  var EXSTORE="ap1-inv2-exam-v1";
+  try{ var ev=JSON.parse(localStorage.getItem(EXSTORE)||"null"); if(ev&&ev.ans) EX=ev; }catch(e){}
+  function exSave(){ try{ localStorage.setItem(EXSTORE,JSON.stringify(EX)); }catch(e){} }
+  function T(){ return TASKS[EX.task]; }
+  function A(){ return EX.ans[EX.task]; }
+  function exRows(){ return EX.data[EX.task]; }
+  function labRows(k){
+    if(k==="b"){ var d2=data[2]; if(!d2.length) return []; var mh0=d2[d2.length-1].mh; return d2.filter(function(r){return near(r.mh,mh0);}).map(function(r){return {M:r.M,a:r.a};}); }
+    var d1=data[1]; if(!d1.length) return []; var M0=d1[d1.length-1].M; return d1.filter(function(r){return near(r.M,M0);}).map(function(r){return {m:r.mh,M:r.M,a:r.a};});
+  }
+  function realA(m,M,mc){ return (m*G-MU*mc*G)/(M+IPUL); }
+  function genRows(k){
+    if(k==="b"){ var m=HANGER0+3*PIECE; return [0,1,2,3,4].map(function(b){ var M=CART0+BAR*b+PIECE*NPIECE+HANGER0, mc=M-m; return {M:M,a:Math.round(realA(m,M,mc)*(1+gauss()*0.012)*1000)/1000}; }); }
+    return [1,2,3,4,5,6].map(function(n){ var m=HANGER0+PIECE*n; return {m:m,M:MTOT,a:Math.round(realA(m,MTOT,MTOT-m)*(1+gauss()*0.012)*1000)/1000}; });
+  }
+  function examDataChanged(){ if($("exTask")) renderExamDataNote(); }
+  function num(v){ var x=parseFloat(String(v).replace(",",".")); return isFinite(x)?x:null; }
+  function close(a,b,tol){ return a!=null && b!=null && Math.abs(a-b)<=Math.abs(b)*tol+1e-9; }
+  function orient(){ var a=A(); return a.by&&a.bx ? T().good(a.by,a.bx) : 0; }
+
+  // ---------- scoring ----------
+  function plotted(){ var a=A(); return (a.tbl||[]).map(function(p){return [num(p[0]),num(p[1])];}).filter(function(p){return p[0]!=null&&p[1]!=null;}); }
+  function lineSlope(){ var a=A(); if(!a.h1||!a.h2||a.h2[0]===a.h1[0]) return null; return (a.h2[1]-a.h1[1])/(a.h2[0]-a.h1[0]); }
+  function score(){
+    var a=A(), t=T(), o=orient(), rs=exRows(), pts={};
+    pts.A1=a.sA1?1:0; pts.A2=a.sA2?1:0;
+    pts.B1=o!==0?1:0;
+    pts.B2=(o!==0 && a.bmc!=null && +a.bmc===t.mcOk[String(o)])?1:0;
+    var yq=a.cy||a.by, okQ = yq && yq===a.by && a.cu===EXQ[yq].u;
+    pts.C1=(a.by && okQ)?1:0;
+    var pp=plotted();
+    var xs=pp.map(function(p){return p[0];}), ys=pp.map(function(p){return p[1];});
+    var xm=num(a.xmax), ym=num(a.ymax);
+    pts.C2=(xm&&ym&&pp.length && Math.max.apply(null,xs)<=xm && Math.max.apply(null,ys)<=ym && Math.max.apply(null,xs)>=xm*0.35 && Math.max.apply(null,ys)>=ym*0.35)?1:0;
+    var okVals=a.by&&a.bx&&rs.length&&pp.length===rs.length&&!a.assisted&&rs.every(function(r,i){ return close(pp[i][0],EXQ[a.bx].f(r),0.025)&&close(pp[i][1],EXQ[a.by].f(r),0.025); });
+    pts.C3=okVals?1:0;
+    var ls=lineSlope(), lf=pp.length>1?linfit(xs,ys):null, okLine=false;
+    if(ls!=null && lf){ var b0=a.h1[1]-ls*a.h1[0], res=pp.reduce(function(s2,p){return s2+Math.abs(p[1]-(ls*p[0]+b0));},0)/pp.length, span=Math.max.apply(null,ys)-Math.min.apply(null,ys)||1; okLine=close(ls,lf.m,0.12) && res<=0.08*span; }
+    pts.C4=okLine?1:0;
+    var sd=num(a.dslope), dv=num(a.dval);
+    pts.D1=(o!==0 && ls!=null && close(sd,ls,0.05) && dv!=null && close(dv,t.calc(sd,o),0.03))?1:0;
+    var tr=t.truth(rs);
+    pts.D2=(dv!=null && (t.tolAbs!=null ? Math.abs(dv-tr)<=t.tolAbs : Math.abs(dv-tr)<=tr*t.tol))?1:0;
+    return pts;
+  }
+  var PTNAME={A1:"Procedure: what is measured and how",A2:"A way to reduce uncertainty",B1:"Axes that give a straight line",B2:"How the slope gives the answer",C1:"Vertical axis labelled with quantity and unit",C2:"Linear scales that fit the data",C3:"Points calculated and plotted correctly",C4:"A best-fit line that follows the trend",D1:"Slope from your line, used in the right relationship",D2:"Final value in the accepted range"};
+
+  // ---------- UI ----------
+  function esc2(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
+  function renderExamDataNote(){
+    var n=labRows(EX.task).length, el=$("exLabNote"); if(!el) return;
+    el.textContent = n>=4 ? "Your lab has "+n+" usable trials for this task ("+T().src+")." : "Your lab has "+n+" usable trials for this task. Collect at least 4 in "+T().src+", or generate a practice set.";
+  }
+  function qOpts(sel){ return '<option value="">choose…</option>'+T().qs.map(function(k){ return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+EXQ[k].lab+'</option>'; }).join(""); }
+  function renderExam(){
+    var t=T(), a=A(), rs=exRows(), o=orient();
+    var h='<div class="exhead"><div><p class="eyebrow">Exam practice · AP Physics 1 Experimental Design and Analysis</p><h2 class="rtitle">Practise the lab question the way it is scored</h2>'+
+      '<p class="note">Each task follows the four parts of the free-response lab question and is scored out of 10 points, the way the College Board scores it. Write your answers before you check them.</p></div></div>';
+    h+='<div class="seg extabs" id="exTask" role="group" aria-label="Task">'+Object.keys(TASKS).map(function(k){ return '<button type="button" data-ex="'+k+'" aria-pressed="'+(k===EX.task)+'">'+TASKS[k].name+': '+TASKS[k].short+'</button>'; }).join("")+'</div>';
+    h+='<div class="exscen"><p>'+esc2(t.intro)+'</p><p><b>Equipment available:</b> '+esc2(t.equip)+'.</p></div>';
+    // Part A
+    h+='<div class="expart"><h3>Part A</h3><div class="rfield"><label for="exA1">i. Describe an experimental procedure to collect the data needed to determine '+t.target+' using a linear graph. Name the quantities you measure and how you measure them.</label><textarea id="exA1" data-a="A1t" rows="4">'+esc2(a.A1t)+'</textarea></div>'+
+      '<div class="rfield"><label for="exA2">ii. Describe one way to reduce experimental uncertainty.</label><textarea id="exA2" data-a="A2t" rows="2">'+esc2(a.A2t)+'</textarea></div>'+
+      '<button type="button" class="exbtn" data-xa="checkA">Check part A</button>'+
+      (a.showA?'<div class="excheck"><p><b>Point A1</b> is earned for a procedure that measures the quantities needed for the graph, with the equipment listed. <b>Point A2</b> is earned for a reasonable way to reduce uncertainty, such as repeating and averaging.</p><p class="note"><b>Example response:</b> '+esc2(t.exA1)+' '+esc2(t.exA2)+'</p><label class="rrow"><input type="checkbox" data-self="sA1"'+(a.sA1?" checked":"")+'><span>My procedure earns A1</span></label><label class="rrow"><input type="checkbox" data-self="sA2"'+(a.sA2?" checked":"")+'><span>My answer earns A2</span></label></div>':'')+'</div>';
+    // Table 1
+    h+='<div class="expart"><h3>Data</h3><p class="note">The students’ data, Table 1. Use data you collected in the lab, or generate a practice set.</p><div class="btns"><button type="button" class="exbtn" data-xa="useLab">Use my lab data</button><button type="button" class="exbtn" data-xa="setup">Set up the lab for this task</button><button type="button" class="exbtn" data-xa="gen">Generate a practice data set</button></div><p class="note" id="exLabNote"></p>';
+    if(rs.length){ h+='<div class="tablewrap"><table class="rtable"><thead><tr><th>Trial</th>'+t.cols.map(function(c){return '<th>'+c[1]+'</th>';}).join("")+'</tr></thead><tbody>'+rs.map(function(r,i){ return '<tr><td>'+(i+1)+'</td>'+t.cols.map(function(c){return '<td class="num">'+r[c[0]].toFixed(c[2])+'</td>';}).join("")+'</tr>'; }).join("")+'</tbody></table></div>'; }
+    h+='</div>';
+    // Part B
+    h+='<div class="expart"><h3>Part B</h3><p class="note">The students correctly determine that '+esc2(t.rel)+'.</p>'+
+      '<div class="axes"><label>i. Vertical axis<select data-a="by">'+qOpts(a.by)+'</select></label><label>Horizontal axis<select data-a="bx">'+qOpts(a.bx)+'</select></label></div>'+
+      '<div class="rfield"><label for="exBt">ii. Describe how the slope of your graph is related to '+t.target+'.</label><textarea id="exBt" data-a="Bt" rows="2">'+esc2(a.Bt)+'</textarea></div>'+
+      '<p class="note">Then choose the relationship that matches your axes:</p><div class="exmc">'+t.mc.map(function(m,i){ return '<label class="rrow"><input type="radio" name="exmc" data-mc="'+i+'"'+(+a.bmc===i&&a.bmc!=null?" checked":"")+'><span>'+esc2(m)+'</span></label>'; }).join("")+'</div>'+
+      '<button type="button" class="exbtn" data-xa="checkB">Check part B</button>'+
+      (a.showB?'<div class="excheck"><p>'+(o!==0?'<b class="ok">B1 earned.</b> These axes give a straight line.':'<b class="no">B1 not earned.</b> With these axes the graph would curve. Look at the relationship: which quantity is proportional to which?')+' '+(score().B2?'<b class="ok">B2 earned.</b>':'<b class="no">B2 not earned.</b> '+(o===0?'It depends on choosing straight-line axes first.':'For your axes, work out what the slope equals from the relationship.'))+'</p><p class="note"><b>Example response:</b> '+esc2(t.exB)+'</p></div>':'')+'</div>';
+    // Part C
+    var ycand=a.cy||a.by||"";
+    h+='<div class="expart"><h3>Part C</h3><p class="note">Create the graph. Label the vertical axis with the quantity and its unit, choose linear scales, calculate the values to plot (Table 2), plot them, and drag the two handles to draw your best-fit line.</p>'+
+      '<div class="axes"><label>Vertical axis quantity<select data-a="cy">'+qOpts(ycand)+'</select></label><label>Unit<select data-a="cu"><option value="">choose…</option>'+UNITS.map(function(u){return '<option'+(u===a.cu?' selected':'')+'>'+u+'</option>';}).join("")+'</select></label>'+
+      '<label>Vertical axis maximum<input type="text" inputmode="decimal" data-a="ymax" value="'+esc2(a.ymax)+'"></label><label>Horizontal axis maximum<input type="text" inputmode="decimal" data-a="xmax" value="'+esc2(a.xmax)+'"></label></div>';
+    if(rs.length && a.by && a.bx){
+      a.tbl=a.tbl&&a.tbl.length===rs.length?a.tbl:rs.map(function(){return ["",""];});
+      h+='<p class="note"><b>Table 2.</b> Calculate '+EXQ[a.bx].lab+' and '+EXQ[a.by].lab+' for each trial.</p><div class="tablewrap"><table class="rtable extbl"><thead><tr><th>Trial</th><th>'+EXQ[a.bx].lab+' ('+EXQ[a.bx].u+')</th><th>'+EXQ[a.by].lab+' ('+EXQ[a.by].u+')</th></tr></thead><tbody>'+
+        a.tbl.map(function(p,i){ return '<tr><td>'+(i+1)+'</td><td><input type="text" inputmode="decimal" data-tb="'+i+'" data-c="0" value="'+esc2(p[0])+'"></td><td><input type="text" inputmode="decimal" data-tb="'+i+'" data-c="1" value="'+esc2(p[1])+'"></td></tr>'; }).join("")+'</tbody></table></div>'+
+        '<div class="btns"><button type="button" class="exbtn primary" data-xa="plot">Plot my points</button><button type="button" class="exbtn" data-xa="assist">Calculate Table 2 for me (no credit for C3)</button></div>';
+    } else h+='<p class="note">Choose the axes in Part B and load data to fill in Table 2.</p>';
+    h+='<div class="exgraph"><svg id="exSvg" viewBox="0 0 560 390" role="img" aria-label="Your graph"></svg></div></div>';
+    // Part D
+    var ls=lineSlope();
+    h+='<div class="expart"><h3>Part D</h3><p class="note">Using your best-fit line, calculate an experimental value for '+t.target+'. Take the slope from two points on your line, not from data points.'+(ls!=null?' Your line passes through ('+fmt(a.h1[0])+', '+fmt(a.h1[1])+') and ('+fmt(a.h2[0])+', '+fmt(a.h2[1])+').':'')+'</p>'+
+      '<div class="axes"><label>Slope of your line<input type="text" inputmode="decimal" data-a="dslope" value="'+esc2(a.dslope)+'"></label><label>'+t.target+(t.tunit?' ('+t.tunit+')':'')+'<input type="text" inputmode="decimal" data-a="dval" value="'+esc2(a.dval)+'"></label></div>'+
+      '<div class="btns"><button type="button" class="exbtn primary" data-xa="score">Score my answer</button><button type="button" class="exbtn" data-xa="model">Show the model answer</button><button type="button" class="exbtn" data-xa="reset">Start this task again</button></div>';
+    if(a.showScore){ var sc=score(), tot=0; Object.keys(sc).forEach(function(k){tot+=sc[k];});
+      h+='<div class="exscore"><p class="exbig">'+tot+' / 10</p><ul>'+Object.keys(PTNAME).map(function(k){ return '<li class="'+(sc[k]?'ok':'no')+'"><b>'+k+'</b> '+(sc[k]?'✓':'✗')+' '+PTNAME[k]+((k==="A1"||k==="A2")?' (self-checked)':'')+(k==="C3"&&a.assisted?' (Table 2 was calculated for you)':'')+'</li>'; }).join("")+'</ul>'+
+        '<p class="note">The accepted range for '+t.target+' is '+(t.tolAbs!=null?fmt(t.truth(rs)-t.tolAbs)+' to '+fmt(t.truth(rs)+t.tolAbs):fmt(t.truth(rs)*(1-t.tol))+' to '+fmt(t.truth(rs)*(1+t.tol))+' '+t.tunit)+', set the way the scoring guidelines set a range.</p></div>'; }
+    if(a.showModel && rs.length){ var oo=1, xk=Object.keys(EXQ).filter(function(k){return t.good(k,"x")===1;}); var best=bestAxes(); var xs2=rs.map(EXQ[best.x].f), ys2=rs.map(EXQ[best.y].f), f=linfit(xs2,ys2);
+      h+='<div class="excheck"><p><b>Model answer</b></p><p class="note">'+esc2(t.exA1)+' '+esc2(t.exA2)+'</p><p class="note">'+esc2(t.exB)+'</p><p class="note">With this data, the best-fit slope is about '+fmt(f.m)+' '+EXQ[best.y].u+'/'+EXQ[best.x].u+', so '+t.target+' ≈ '+fmt(t.calc(f.m,1))+(t.tunit?' '+t.tunit:'')+'.</p></div>'; }
+    h+='</div>';
+    $("exam").innerHTML=h; renderExamDataNote(); drawExamGraph(); wireExam();
+  }
+  function bestAxes(){ var t=T(); for(var i=0;i<t.qs.length;i++) for(var j=0;j<t.qs.length;j++) if(t.good(t.qs[i],t.qs[j])===1) return {y:t.qs[i],x:t.qs[j]}; return {y:t.qs[0],x:t.qs[1]}; }
+  function wireExam(){
+    var root=$("exam"), a=A();
+    Array.prototype.forEach.call(root.querySelectorAll("[data-ex]"),function(b){ b.onclick=function(){ EX.task=b.dataset.ex; exSave(); renderExam(); }; });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-a]"),function(el){
+      var ev=el.tagName==="SELECT"?"change":"input";
+      el.addEventListener(ev,function(){ a[el.dataset.a]=el.value; if(el.dataset.a==="by"||el.dataset.a==="bx"){ a.tbl=null; a.assisted=false; if(el.dataset.a==="by") a.cy=el.value; } exSave(); if(el.tagName==="SELECT"||el.dataset.a==="ymax"||el.dataset.a==="xmax"){ if(el.tagName==="SELECT") renderExam(); else drawExamGraph(); } });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-tb]"),function(el){ el.addEventListener("input",function(){ a.tbl[+el.dataset.tb][+el.dataset.c]=el.value; a.assisted=false; exSave(); }); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-self]"),function(el){ el.addEventListener("change",function(){ a[el.dataset.self]=el.checked; exSave(); }); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-mc]"),function(el){ el.addEventListener("change",function(){ a.bmc=+el.dataset.mc; exSave(); }); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-xa]"),function(b){ b.onclick=function(){ exAct(b.dataset.xa); }; });
+  }
+  function exAct(act){
+    var a=A(), t=T();
+    if(act==="checkA"){ a.showA=true; }
+    if(act==="checkB"){ a.showB=true; }
+    if(act==="useLab"){ var lr=labRows(EX.task); if(lr.length<4){ renderExamDataNote(); $("exLabNote").textContent+=" Not enough yet."; return; } EX.data[EX.task]=lr; a.tbl=null; a.assisted=false; }
+    if(act==="gen"){ EX.data[EX.task]=genRows(EX.task); a.tbl=null; a.assisted=false; }
+    if(act==="setup"){ t.setup(); exSave(); $("bench").scrollIntoView({behavior:"smooth",block:"start"}); setStatus("Set up for "+t.name+". Record at least 5 trials, then come back to Exam practice and tap \"Use my lab data\"."); return; }
+    if(act==="assist"){ var rs=exRows(); a.tbl=rs.map(function(r){ return [fmt(EXQ[a.bx].f(r)),fmt(EXQ[a.by].f(r))]; }); a.assisted=true; a.plotted=true; }
+    if(act==="plot"){ a.plotted=true; if(!a.h1){ var xm=num(a.xmax)||1, ym=num(a.ymax)||1; a.h1=[xm*0.1,ym*0.15]; a.h2=[xm*0.9,ym*0.75]; } }
+    if(act==="score"){ a.showScore=true; }
+    if(act==="model"){ a.showModel=true; }
+    if(act==="reset"){ EX.ans[EX.task]={}; }
+    exSave(); renderExam();
+  }
+  function drawExamGraph(){
+    var svg=$("exSvg"); if(!svg) return;
+    var a=A(), L=64, R0=540, T0=20, B=330, xm=num(a.xmax), ym=num(a.ymax);
+    var NS="http://www.w3.org/2000/svg", out=[];
+    for(var i=0;i<=10;i++){ var gx=L+(R0-L)*i/10, gy=B-(B-T0)*i/10;
+      out.push('<line x1="'+gx+'" x2="'+gx+'" y1="'+T0+'" y2="'+B+'" stroke="#d9e2ec"/>','<line x1="'+L+'" x2="'+R0+'" y1="'+gy+'" y2="'+gy+'" stroke="#d9e2ec"/>');
+      if(xm) out.push('<text x="'+gx+'" y="'+(B+16)+'" font-size="11" text-anchor="middle" fill="#5b6879">'+fmt(xm*i/10)+'</text>');
+      if(ym) out.push('<text x="'+(L-6)+'" y="'+(gy+4)+'" font-size="11" text-anchor="end" fill="#5b6879">'+fmt(ym*i/10)+'</text>'); }
+    out.push('<line x1="'+L+'" x2="'+R0+'" y1="'+B+'" y2="'+B+'" stroke="#5b6879"/>','<line x1="'+L+'" x2="'+L+'" y1="'+T0+'" y2="'+B+'" stroke="#5b6879"/>');
+    var yq=a.cy, xl=a.bx?EXQ[a.bx].lab+" ("+EXQ[a.bx].u+")":"horizontal axis";
+    out.push('<text x="'+((L+R0)/2)+'" y="'+(B+38)+'" font-size="13" text-anchor="middle" fill="#18212d">'+esc2(xl)+'</text>');
+    out.push('<text transform="rotate(-90 16 '+((T0+B)/2)+')" x="16" y="'+((T0+B)/2)+'" font-size="13" text-anchor="middle" fill="#18212d">'+esc2(yq?EXQ[yq].lab+(a.cu?" ("+a.cu+")":""):"vertical axis: label it")+'</text>');
+    var ok=xm&&ym;
+    if(ok && a.plotted){
+      var X=function(v){return L+v/xm*(R0-L);}, Y=function(v){return B-v/ym*(B-T0);};
+      plotted().forEach(function(p){ if(p[0]<=xm&&p[1]<=ym&&p[0]>=0&&p[1]>=0) out.push('<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" fill="#e8a93a" stroke="#7a4a05" stroke-width="1.2"/>'); });
+      if(a.h1&&a.h2){ var sl=(a.h2[1]-a.h1[1])/((a.h2[0]-a.h1[0])||1e-9), b0=a.h1[1]-sl*a.h1[0];
+        var xa=0, ya=b0, xb=xm, yb=b0+sl*xm;
+        out.push('<line x1="'+X(xa)+'" y1="'+Y(ya)+'" x2="'+X(xb)+'" y2="'+Y(yb)+'" stroke="#0e7489" stroke-width="2" clip-path="url(#exclip)"/>');
+        out.push('<circle data-h="1" cx="'+X(a.h1[0])+'" cy="'+Y(a.h1[1])+'" r="11" fill="#0e7489" fill-opacity="0.25" stroke="#0e7489" stroke-width="2" style="cursor:grab"/>');
+        out.push('<circle data-h="2" cx="'+X(a.h2[0])+'" cy="'+Y(a.h2[1])+'" r="11" fill="#0e7489" fill-opacity="0.25" stroke="#0e7489" stroke-width="2" style="cursor:grab"/>'); }
+    } else out.push('<text x="'+((L+R0)/2)+'" y="'+((T0+B)/2)+'" font-size="13" text-anchor="middle" fill="#5b6879">'+(ok?'Fill in Table 2 and tap "Plot my points".':'Set both axis maximums to draw the scales.')+'</text>');
+    svg.innerHTML='<defs><clipPath id="exclip"><rect x="'+L+'" y="'+T0+'" width="'+(R0-L)+'" height="'+(B-T0)+'"/></clipPath></defs>'+out.join("");
+  }
+  (function dragHandles(){
+    var drag=null;
+    document.addEventListener("pointerdown",function(e){ var h=e.target.closest&&e.target.closest("#exSvg [data-h]"); if(!h) return; e.preventDefault(); drag=h.getAttribute("data-h"); });
+    document.addEventListener("pointermove",function(e){ if(!drag) return; var svg=$("exSvg"), a=A(), xm=num(a.xmax), ym=num(a.ymax); if(!svg||!xm||!ym) return;
+      var pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; var p=pt.matrixTransform(svg.getScreenCTM().inverse());
+      var x=Math.max(0,Math.min(xm,(p.x-64)/(540-64)*xm)), y=Math.max(0,Math.min(ym,(330-p.y)/(330-20)*ym));
+      a[drag==="1"?"h1":"h2"]=[+x.toPrecision(3),+y.toPrecision(3)]; drawExamGraph(); });
+    document.addEventListener("pointerup",function(){ if(drag){ drag=null; exSave(); renderExam(); } });
+  })();
+  renderExam();
+
+  window.addEventListener("resize",resize);
+  refreshTiles(); setAct(1); resize(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

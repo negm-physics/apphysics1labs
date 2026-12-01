@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investigation 3 Circular Motion Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Lab bench with a 3D view and a 2D diagram of the same run, controls under them, then data, graph and report. Single deliberate light theme: lab-paper whites, steel-blue lines, brass accent. */
+:root{
+  --ink:#f3f5f8;
+  --panel:#ffffff;
+  --line:#d5dde7;
+  --text:#18212d;
+  --muted:#5b6879;
+  --brass:#e8a93a;
+  --accent-ink:#985c04;
+  --cyan:#0e7489;
+  --good:#1d8f50;
+  --warn:#c8502b;
+  --soft:#f6f8fb;
+  --font-display:"Reem Kufi","IBM Plex Sans",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--ink);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+header{display:grid;gap:4px}
+.eyebrow{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);margin:0}
+h1{font-family:var(--font-display);font-weight:700;font-size:1.7rem;margin:0;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:500;font-size:1.15rem;margin:0 0 10px;color:var(--accent-ink)}
+.sub{color:var(--muted);margin:0;max-width:65ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(24,33,45,.04)}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:880px){.grid{grid-template-columns:1fr 1fr}}
+.stage{position:relative;padding:0;overflow:hidden;background:#f7f9fc;height:clamp(260px,68vw,460px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage .live{position:absolute;bottom:22px;left:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{flex:1 1 260px;text-align:left;padding:10px 14px}
+.tabs button small{display:block;color:inherit;opacity:.8;font-weight:400}
+button{font:inherit;font-size:.92rem;border-radius:10px;border:1px solid var(--line);background:#eef2f7;color:var(--text);padding:8px 12px;cursor:pointer;min-height:40px}
+button:hover{border-color:#9aa8b9;background:#e6ecf3}
+button[aria-pressed=true]:hover,button.primary:hover{background:#dc9a28}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button[aria-pressed=true]{background:var(--brass);color:#1a1205;border-color:var(--brass);font-weight:600}
+button.primary{background:var(--brass);color:#1a1205;border-color:var(--brass);font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.ctrl{display:grid;gap:14px}
+.row{display:grid;gap:2px}
+.row label{display:flex;justify-content:space-between;gap:8px;font-size:.95rem}
+.row label .num{color:var(--accent-ink)}
+input[type=range]{width:100%;accent-color:var(--brass);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stepper .lbl{display:grid;font-size:.95rem}
+.stepper .lbl small{color:var(--muted);font-size:.8rem}
+.stepper .btns button{min-width:44px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid}
+.tile .k{font-size:.8rem;color:var(--muted)}
+.tile .v{font-size:1.1rem}
+.watch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.watch .face{font-size:2rem;font-variant-numeric:tabular-nums;font-weight:600;min-width:5.5ch;color:var(--cyan)}
+.watch button{min-width:110px;font-size:1rem}
+.note{font-size:.86rem;color:var(--muted);margin:0;max-width:70ch}
+.status{font-size:.92rem;min-height:1.5em;margin:0}
+.status.warn{color:var(--warn)}
+.goal{border-left:3px solid var(--cyan);padding:4px 0 4px 12px;margin:0;max-width:70ch}
+.tablewrap{overflow-x:auto;max-height:340px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{color:var(--muted);font-weight:500;position:sticky;top:0;background:var(--panel)}
+tr.off td{color:#a4afbd}
+td .del{min-height:28px;padding:2px 8px;font-size:.8rem}
+.empty td{color:var(--muted);white-space:normal}
+.plot{position:relative;width:100%;height:280px}
+.plot canvas{width:100%;height:100%;display:block}
+.result{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:.95rem}
+.result b{color:var(--good)}
+.theory{margin-top:8px;font-size:.92rem;border-top:1px solid var(--line);padding-top:8px;display:grid;gap:4px}
+ol{margin:0;padding-left:1.3em;display:grid;gap:8px;max-width:75ch}
+
+/* ---- lab report ---- */
+.labzone{display:grid;gap:16px}
+@media (max-width:760px){.labzone{gap:12px}}
+.report{display:grid;gap:12px}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end}
+.rtitle{font-size:1.3rem;margin:0 0 4px;color:var(--text)}
+.progress{display:grid;gap:4px;min-width:200px}
+.progress .bar{height:8px;border-radius:6px;background:#e8edf3;border:1px solid var(--line);overflow:hidden}
+.progress .bar span{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+.rinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rinfo label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+.rinfo input,.rfield textarea{font:inherit;font-size:16px;color:var(--text);background:#fff;border:1px solid #c5cfdb;border-radius:8px;padding:8px 10px;width:100%}
+.rinfo input:focus,.rfield textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.rsec{border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.rsec>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 14px;font-family:var(--font-display);font-size:1.05rem;color:var(--accent-ink)}
+.rsec>summary::-webkit-details-marker{display:none}
+.rsec>summary>span:first-of-type{flex:1 1 0;min-width:0}
+.rsec>summary::before{content:"▸";color:var(--muted);transition:transform .2s}
+.rsec[open]>summary::before{transform:rotate(90deg)}
+.rsec .sp{font-family:var(--font-body);font-size:.75rem;color:var(--cyan);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.rsec .chip{margin-left:auto;font-family:var(--font-body);font-size:.78rem;color:var(--muted);border-radius:20px;padding:1px 8px;background:#e8edf3}
+.rsec .chip.done{color:#fff;background:var(--good)}
+.rbody{display:grid;gap:12px;padding:0 14px 14px}
+.rfield{display:grid;gap:6px}
+.rfield label{font-size:.93rem}
+.rfield textarea{resize:vertical;min-height:70px;line-height:1.45}
+.cap{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;display:grid;gap:8px}
+.cap h4{margin:0;font-size:.95rem;color:var(--text)}
+.cap img{max-width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+.cap img.graph{background:#fff}
+.capempty{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem;color:var(--muted)}
+.fit{margin:0;padding-left:1.2em;font-size:.9rem;display:grid;gap:2px}
+.warnnote{color:var(--warn,#f08a6b)}
+.rtable th,.rtable td{padding:5px 6px}
+.rtable th{position:static}
+.rubric{display:grid;gap:8px}
+.rrow{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;border:1px solid var(--line);border-radius:10px;padding:10px}
+.rrow input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--good);margin-top:1px}
+.rexport{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.fbdgrid{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:700px){.fbdgrid{grid-template-columns:1fr 1fr}}
+.fbdset{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px;margin:0}
+.fbdset legend{font-size:.9rem;color:var(--muted);padding:0 4px}
+.fbdset .rrow{padding:8px}
+/* ---- bench: animation + action bar, pinned on phones ---- */
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bench{display:grid;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.bench .stage{border:0;border-radius:0}
+.actionbar{display:grid;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--soft)}
+.actionbar .btns{display:grid;grid-auto-flow:column;grid-template-columns:1.5fr;grid-auto-columns:1fr;gap:8px}
+.actionbar .btns button{min-width:0;padding:8px 6px;white-space:nowrap}
+.actionbar #runBtn{flex:1 1 0;min-width:0;min-height:48px;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actionbar #slowBtn,.actionbar #pinBtn,.actionbar #resetBtn{flex:0 0 auto;white-space:nowrap;padding:8px 10px;font-size:.88rem}
+.watchbar{display:flex;gap:12px;align-items:center;min-width:0}
+.watchbar #watchBtn{min-width:0}
+.wrap>*,.grid>*,.bench>*{min-width:0}
+.watchbar .face{font-size:1.7rem;font-variant-numeric:tabular-nums;font-weight:600;min-width:4.6ch;color:var(--cyan)}
+.watchbar #watchBtn{flex:1 1 auto;min-height:58px;font-size:1.15rem;font-weight:600;background:var(--cyan);border-color:var(--cyan);color:#fff}
+.watchbar #watchBtn.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.actionbar .status{font-size:.88rem;margin:0;min-height:1.4em}
+#pinBtn{display:none}
+@media (max-width:760px){
+  .wrap{padding-top:12px;gap:12px}
+  h1{font-size:1.3rem}
+  .sub{font-size:.9rem}
+  .eyebrow{font-size:.72rem}
+  .bench.pinned{position:sticky;top:0;z-index:10;box-shadow:0 10px 22px rgba(24,33,45,.16)}
+  #pinBtn{display:inline-block}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tabs button{flex:0 0 auto;min-width:150px;padding:8px 12px}
+  .plot{height:230px}
+  .card{padding:14px}
+}
+
+.meter{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.meter .mlabel{font-size:.85rem;color:var(--muted);margin-right:2px}
+.meter button{min-height:36px;padding:6px 10px;font-size:.85rem;background:#e3eef5;border-color:#9cc3d3;color:#0b4d5c}
+.tapbtn{flex:1 1 auto;min-height:44px}
+.okchip,.nochip{font-size:.75rem;border-radius:12px;padding:1px 6px;font-weight:600}
+.okchip{background:var(--good);color:#fff}
+.nochip{background:var(--warn);color:#fff}
+.ptable input{width:5.5em;font:inherit;font-size:16px;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.ptable input:focus{outline:2px solid var(--cyan)}
+.stage .live{top:auto;bottom:6px;left:8px;right:8px;max-width:none;font-size:.76rem;padding:3px 8px;gap:4px 12px;background:rgba(255,255,255,.9)}
+@media (max-width:760px){.meter button{padding:6px 8px;font-size:.8rem}}
+
+/* ---- exam practice ---- */
+.extabs{margin:12px 0}
+.extabs button{text-align:left}
+.exscen{background:#f4f7fb;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.exscen p{margin:0 0 6px}.exscen p:last-child{margin:0}
+.expart{border-top:1px solid var(--line);padding-top:12px;margin-top:14px;display:grid;gap:10px}
+.expart h3{margin:0;font-size:1.05rem}
+.excheck{background:#eef8fa;border:1px solid #bfe3ea;border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.excheck p{margin:0}
+.exmc{display:grid;gap:6px}
+.exgraph{border:1px solid var(--line);border-radius:10px;background:#fff;touch-action:none}
+.exgraph svg{display:block;width:100%;height:auto}
+.extbl input{font:inherit;font-size:16px;width:100%;min-width:70px;border:1px solid #c5cfdb;border-radius:6px;padding:4px 6px}
+.axes input{font:inherit;font-size:16px;border:1px solid #c5cfdb;border-radius:8px;padding:6px 8px;width:130px}
+.exscore{border:2px solid var(--cyan);border-radius:12px;padding:12px 14px}
+.exbig{font-size:2rem;font-weight:700;margin:0 0 6px}
+.exscore ul{margin:0;padding-left:0;list-style:none;display:grid;gap:4px}
+.ok{color:#17804a}.no{color:#b3261e}
+/* ---- axis choosers ---- */
+.axes{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:8px}
+.axes label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+.axes select{font:inherit;font-size:16px;color:var(--text);background:#fff;border:1px solid #c5cfdb;border-radius:8px;padding:6px 8px;min-width:150px}
+/* ---- 3D + 2D views ---- */
+.views{display:grid;grid-template-columns:1fr;background:#eef2f6}
+@media (min-width:880px){.views{grid-template-columns:1.15fr 1fr}.views .stage{border-left:1px solid var(--line)}}
+.views.no2d{grid-template-columns:1fr}
+.views.no2d .stage{display:none}
+.stage3d{position:relative;height:clamp(230px,58vw,400px);background:#eef2f6;touch-action:pan-y}
+.stage3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vchips{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:2}
+.vchips button{min-height:32px;padding:4px 10px;font-size:.8rem;background:rgba(255,255,255,.92);border-color:#c5cfdb}
+.vtag{position:absolute;top:8px;left:10px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,.85);border-radius:6px;padding:2px 6px;z-index:2}
+.errbox{margin:0 0 12px;padding:10px 12px;border:1px solid #e3b4ae;background:#fbebeb;color:#8a1f15;border-radius:10px;font-size:.92rem}
+.v3note{position:absolute;inset:auto 10px 10px 10px;margin:0;font-size:.82rem;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+@media (max-width:760px){
+  .stage3d{height:clamp(200px,54vw,300px)}
+  .views .stage{height:clamp(160px,44vw,230px);border-top:1px solid var(--line)}
+  .stage .live{font-size:.75rem;padding:3px 8px;gap:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">AP Physics 1 · Investigation 3 · Circular Motion</p>
+    <h1>How do you determine the period of a conical pendulum?</h1>
+    <p class="sub">A toy plane on a string flies in a horizontal circle below the ceiling. Using only a meterstick, measure lengths that let you predict how long one lap takes. Then check your prediction by timing the plane.</p>
+  </header>
+
+  <div class="labzone">
+  <div class="bench pinned" id="bench">
+  <div class="views" id="views">
+  <section class="stage3d" id="stage3d" aria-label="3D view of the conical pendulum">
+    <canvas id="sim3d"></canvas>
+    <span class="vtag">3D · drag to turn</span>
+    <div class="vchips"><button type="button" id="camBtn">Camera: Angled</button><button type="button" id="toggle2d">Hide 2D</button></div>
+    <p class="v3note" id="v3note" hidden>The 3D view couldn't start on this device. The 2D diagram shows the same run.</p>
+  </section>
+    <section class="stage" id="stage" aria-label="2D diagram">
+      <canvas id="sim"></canvas>
+      <div class="live">
+        <span>revolutions <span class="num" id="liveRev">0</span></span>
+        <span id="liveMeas" class="num"></span>
+      </div>
+    </section>
+  </div>
+    <div class="actionbar" aria-label="Run the experiment">
+      <div class="btns">
+        <button type="button" class="primary" id="runBtn">Start plane</button>
+        <button type="button" id="resetBtn" title="Stop the plane and clear this run's measurements">↺ Reset</button>
+        <button type="button" id="speedBtn" title="Change the animation speed">Speed 1×</button>
+        <button type="button" id="pinBtn" aria-pressed="true" title="Keep the animation at the top while you scroll">Pinned</button>
+      </div>
+      <div class="meter" role="group" aria-label="Meterstick">
+        <span class="mlabel">Meterstick:</span>
+        <button type="button" data-meas="S">String</button>
+        <button type="button" data-meas="L">Pivot → plane centre</button>
+        <button type="button" data-meas="R">Radius</button>
+        <button type="button" data-meas="h">Ceiling → circle</button>
+      </div>
+      <div class="btns" id="gateRow">
+        <button type="button" class="tapbtn" id="gateBtn">Time 10 revolutions (light gate)</button>
+      </div>
+      <div class="watchbar" id="watch" hidden>
+        <span class="face" id="watchFace">0.00</span>
+        <button type="button" id="watchBtn">Start</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card ctrl" aria-label="Setup">
+      <h2>Setup</h2>
+      <p class="goal">Your task: using only length measurements, predict the period of the plane's motion. Draw a free-body diagram first and decide which lengths you need. You may time the plane only to check your prediction. Then repeat with different string lengths.</p>
+      <div class="row">
+        <label for="len"><span>String length (pivot to plane's hook)</span><span class="num" id="lenOut">1.00 m</span></label>
+        <input type="range" id="len" min="0.4" max="1.9" step="0.05" value="1.0">
+      </div>
+      <div class="row">
+        <span style="font-size:.95rem">Batteries</span>
+        <div class="seg" role="group" aria-label="Batteries">
+          <button type="button" data-batt="fresh" aria-pressed="true">Fresh</button>
+          <button type="button" data-batt="worn" aria-pressed="false">Worn (extension)</button>
+        </div>
+      </div>
+      <div class="row">
+        <span style="font-size:.95rem">Timing method (to check your prediction)</span>
+        <div class="seg" role="group" aria-label="Timing method">
+          <button type="button" data-method="gate" aria-pressed="true">Light gate</button>
+          <button type="button" data-method="watch" aria-pressed="false">Stopwatch (you tap)</button>
+        </div>
+      </div>
+      <p class="note">Meterstick readings carry realistic error: about ±0.3 cm for lengths you measure with the plane still, and ±1 to 1.5 cm for the radius and height, because the plane is moving. Measure each length again for each new string length.</p>
+      <p class="note">With the stopwatch, tap Start as the plane passes the front of its circle, count laps with the counter on the animation, and tap Stop at the front again.</p>
+    </section>
+
+    <section class="card" aria-label="Data">
+      <h2>Data table</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>String (m)</th><th>L (m)</th><th>R (m)</th><th>h (m)</th><th>Laps</th><th>t (s)</th><th>T (s)</th><th>Batteries</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:8px">A dash means you didn't measure that length on that run. Rows with the other batteries are greyed and left off the graph.</p>
+      <div class="btns" style="margin-top:10px">
+        <button type="button" id="sampleBtn">Fill example data</button>
+        <button type="button" id="copyBtn">Copy table</button>
+        <button type="button" id="clearBtn">Clear table</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" aria-label="Graph">
+    <h2 id="plotTitle">Graphs against pendulum length</h2>
+    <div class="seg" role="group" aria-label="Graph" style="margin-bottom:8px">
+      <button type="button" data-view="TL" aria-pressed="true">T vs L</button>
+      <button type="button" data-view="thL" aria-pressed="false">θ vs L</button>
+      <button type="button" data-view="vL" aria-pressed="false">v vs L</button>
+      <button type="button" data-view="T2h" aria-pressed="false">My straight-line graph</button>
+    </div>
+    <p class="note" id="viewNote"></p>
+    <div class="axes" id="axisBox" hidden>
+      <label>Vertical axis<select id="ySel"></select></label>
+      <label>Horizontal axis<select id="xSel"></select></label>
+      <button type="button" id="fitBtn" aria-pressed="false">Check with best-fit line</button>
+    </div>
+    <div class="plot"><canvas id="plot"></canvas></div>
+    <div class="result" id="result"></div>
+    <div class="btns" style="margin-top:8px"><button type="button" class="primary" id="sendBtn">Send graph &amp; data to report</button><button type="button" id="theoryBtn" aria-expanded="false">Compare with theory</button></div>
+    <p class="status" id="sendStatus" aria-live="polite"></p>
+    <div class="theory" id="theory" hidden></div>
+  </section>
+  </div>
+
+  <section class="card report" id="examCard" aria-label="Exam practice">
+    <div id="exam"></div>
+  </section>
+
+  <section class="card report" id="reportCard" aria-label="Lab report">
+    <div id="report"></div>
+  </section>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var G=9.81, OFF=0.06, TAU=Math.PI*2;
+  var P={text:"#5b6879",grid:"rgba(24,33,45,0.10)",line:"#0e7489",pt:"#e8a93a",ptS:"#7a4a05",bg:null};
+  var ERR={S:0.002,L:0.002,R:0.010,h:0.007};
+  var MNAME={S:"string",L:"L (pivot to plane centre)",R:"radius R",h:"ceiling to circle h"};
+
+  var s={S:1.0, batt:"fresh", method:"gate", speed:1, view:"TL", ax:{y:"T2",x:"H"}, showFit:false,
+         on:false, t:0, phi:0, Rcur:0, revs:0, meas:{}, hl:null,
+         gate:null, watchOn:false, watchStart:0, watchPhi:0};
+  var rowsData=[], nextId=1;
+  function gauss(){ return (Math.random()+Math.random()+Math.random()-1.5)*2; }
+
+  // ---------- physics ----------
+  function vPlane(){ return s.batt==="fresh" ? 2.0 : 1.6; }
+  function Lp(){ return s.S+OFF; }
+  function steady(){
+    var L=Lp(), v=vPlane(), k=v*v/(G*L), u=(-k+Math.sqrt(k*k+4))/2, th=Math.acos(u);
+    return {L:L, v:v, th:th, R:L*Math.sin(th), h:L*u, T:TAU*Math.sqrt(L*u/G)};
+  }
+  var SPIN=0.7, STEADY_T=3.0;
+  function isSteady(){ return s.on && s.t>STEADY_T; }
+
+  // ---------- drawing ----------
+  var cv=$("sim"), cx=cv.getContext("2d"), W=0,H=0,dpr=1;
+  function resize(){
+    dpr=window.devicePixelRatio||1;
+    var r=cv.getBoundingClientRect(); W=r.width; H=r.height;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cx.setTransform(dpr,0,0,dpr,0,0);
+    resizePlot(); drawPlot(); if(typeof resize3D==="function") resize3D();
+  }
+  function view(){
+    var ss=steady(), span=Math.max(ss.R*2+0.35,0.9), tall=ss.L+0.25;
+    var ppm=Math.min((W-40)/span,(H-80)/tall);
+    return {ppm:ppm, px:W/2, py:26, tilt:0.22};
+  }
+  function proj(V,x,y,z){ return {x:V.px+x*V.ppm, y:V.py+y*V.ppm+z*V.ppm*V.tilt}; }
+  function curGeom(){
+    var ss=steady(), R=s.on?s.Rcur:0, L=ss.L, h=Math.sqrt(Math.max(L*L-R*R,0));
+    return {L:L,R:R,h:h,ss:ss};
+  }
+  function ruler(a,b,label,col){
+    cx.save(); cx.strokeStyle=col; cx.fillStyle=col; cx.lineWidth=3; cx.setLineDash([]);
+    cx.beginPath(); cx.moveTo(a.x,a.y); cx.lineTo(b.x,b.y); cx.stroke();
+    var n=10, dx=(b.x-a.x)/n, dy=(b.y-a.y)/n, len=Math.hypot(b.x-a.x,b.y-a.y)||1, nx=-(b.y-a.y)/len*5, ny=(b.x-a.x)/len*5;
+    cx.lineWidth=1.2; for(var i=0;i<=n;i++){ cx.beginPath(); cx.moveTo(a.x+dx*i-nx,a.y+dy*i-ny); cx.lineTo(a.x+dx*i+nx,a.y+dy*i+ny); cx.stroke(); }
+    cx.font="600 12px 'IBM Plex Sans',sans-serif"; cx.textAlign="left";
+    cx.fillText(label,(a.x+b.x)/2+8,(a.y+b.y)/2-6);
+    cx.restore();
+  }
+  function draw(){
+    cx.clearRect(0,0,W,H);
+    var V=view(), g=curGeom();
+    // ceiling
+    cx.fillStyle="#e3e7ec"; cx.fillRect(0,0,W,V.py-6);
+    cx.strokeStyle="#9aa6b5"; cx.lineWidth=2; cx.beginPath(); cx.moveTo(0,V.py-6); cx.lineTo(W,V.py-6); cx.stroke();
+    var piv=proj(V,0,0,0);
+    cx.fillStyle="#5b6879"; cx.fillRect(piv.x-6,piv.y-8,12,6);
+    // axis
+    cx.setLineDash([4,6]); cx.strokeStyle="rgba(24,33,45,0.3)"; cx.lineWidth=1;
+    cx.beginPath(); cx.moveTo(piv.x,piv.y); cx.lineTo(piv.x,H-8); cx.stroke(); cx.setLineDash([]);
+    // orbit ellipse
+    var oc=proj(V,0,g.h,0);
+    if(g.R>0.01){
+      cx.strokeStyle="rgba(200,120,10,0.6)"; cx.setLineDash([5,5]); cx.lineWidth=1.3;
+      cx.beginPath(); cx.ellipse(oc.x,oc.y,g.R*V.ppm,g.R*V.ppm*V.tilt,0,0,TAU); cx.stroke(); cx.setLineDash([]);
+    }
+    // light gate at front of circle
+    if(s.method==="gate"){
+      var gp=proj(V,0,g.ss.h,g.ss.R); cx.fillStyle=s.gate&&s.gate.started?"#1d8f50":"#0e7489";
+      cx.fillRect(gp.x-3,gp.y+10,6,26); cx.font="10px 'IBM Plex Sans',sans-serif"; cx.textAlign="center"; cx.fillText("gate",gp.x,gp.y+48);
+    }
+    // plane position: phi measured from the front (towards viewer)
+    var x=g.R*Math.sin(s.phi), z=g.R*Math.cos(s.phi);
+    var p=proj(V,x,g.h,z), depth=1+z*0.18;
+    // string
+    cx.strokeStyle="#3a4350"; cx.lineWidth=1.2; cx.beginPath(); cx.moveTo(piv.x,piv.y); cx.lineTo(p.x,p.y); cx.stroke();
+    // plane sprite oriented along velocity
+    var vx=Math.cos(s.phi), vz=-Math.sin(s.phi);
+    var ang=s.on&&g.R>0.02 ? Math.atan2(vz*V.tilt, vx) : 0;
+    var sc=Math.max(0.7,depth)*Math.max(0.55,V.ppm/170);
+    cx.save(); cx.translate(p.x,p.y+6*sc); cx.rotate(ang); cx.scale(sc,sc);
+    cx.fillStyle="#e7ac3e"; cx.beginPath(); cx.ellipse(0,0,16,4.5,0,0,TAU); cx.fill();
+    cx.fillStyle="#c98a1c"; cx.fillRect(-4,-14,7,28); cx.fillRect(-15,-6,4,12);
+    cx.fillStyle="#cfd8e4"; cx.fillRect(15,-6,2,12);
+    cx.restore();
+    // measurement highlight
+    if(s.hl && performance.now()<s.hl.until){
+      var w=s.hl.what, col="#1d8f50";
+      if(w==="L") ruler(piv,{x:p.x,y:p.y+6*sc},"L",col);
+      if(w==="S"){ var f=(g.L-OFF)/g.L; ruler(piv,{x:piv.x+(p.x-piv.x)*f,y:piv.y+(p.y+6*sc-piv.y)*f},"string",col); }
+      if(w==="R"){ var e=proj(V,g.R,g.h,0); ruler({x:oc.x,y:oc.y+6*sc},{x:e.x,y:e.y+6*sc},"R",col); }
+      if(w==="h") ruler(piv,{x:oc.x,y:oc.y+6*sc},"h",col);
+    }
+    $("liveRev").textContent=s.revs;
+  }
+
+  // ---------- loop ----------
+  var prev=null;
+  function step(now){
+    if(prev===null) prev=now;
+    var dt=Math.min(0.05,(now-prev)/1000)*s.speed; prev=now;
+    if(s.on){
+      var ss=steady(), w=TAU/ss.T, before=s.phi;
+      s.t+=dt; s.Rcur=ss.R*(1-Math.exp(-s.t/SPIN)); s.phi+=w*dt;
+      var k0=Math.floor(before/TAU), k1=Math.floor(s.phi/TAU);
+      if(k1>k0){
+        var tc=s.t-(s.phi-k1*TAU)/w;
+        if(s.t>STEADY_T) s.revs++;
+        onCross(tc,ss);
+      }
+    }
+    if(s.watchOn) $("watchFace").textContent=((performance.now()-s.watchStart)/1000).toFixed(2);
+    draw(); safe3d();
+  }
+  function onCross(tc,ss){
+    var g=s.gate; if(!g || tc<STEADY_T) return;
+    if(!g.started){ g.started=true; g.t0=tc; g.n=0; setStatus("Light gate started. Counting 10 revolutions…"); return; }
+    g.n++; setStatus("Light gate: "+g.n+" / 10 revolutions");
+    if(g.n>=10){
+      var t=(tc-g.t0)+(Math.random()-0.5)*0.002;
+      s.gate=null; $("gateBtn").disabled=false;
+      addRow(10,t,"gate");
+    }
+  }
+
+  // ---------- controls ----------
+  function setStatus(t,warn){ var el=$("status"); el.textContent=t; el.className="status"+(warn?" warn":""); }
+  function stopPlane(msg){
+    s.on=false; s.t=0; s.Rcur=0; s.revs=0; s.gate=null; s.watchOn=false;
+    $("runBtn").textContent="Start plane"; $("gateBtn").disabled=false;
+    $("watchFace").textContent="0.00"; $("watchBtn").textContent="Start"; $("watchBtn").classList.remove("on");
+    if(msg) setStatus(msg);
+  }
+  function clearMeas(){ s.meas={}; showMeas(); }
+  function showMeas(){
+    var m=s.meas, parts=[];
+    ["S","L","R","h"].forEach(function(k){ if(m[k]!==undefined) parts.push((k==="S"?"string":k)+" = "+m[k].toFixed(3)+" m"); });
+    $("liveMeas").textContent=parts.length?parts.join(" · "):"no lengths measured yet";
+  }
+  $("runBtn").addEventListener("click",function(){
+    if(s.on){ stopPlane("Plane stopped."); return; }
+    s.on=true; s.t=0; s.revs=0; this.textContent="Stop plane";
+    setStatus("The plane is speeding up. Wait for a steady circle before you measure the radius or time it.");
+  });
+  $("resetBtn").addEventListener("click",function(){ stopPlane(); clearMeas(); setStatus("Reset. Measurements for this run are cleared."); });
+  var speeds=[1,4,0.25];
+  $("speedBtn").addEventListener("click",function(){
+    if(s.method==="watch"){ setStatus("The stopwatch needs real time, so speed stays at 1×."); return; }
+    var i=(speeds.indexOf(s.speed)+1)%speeds.length; s.speed=speeds[i];
+    this.textContent="Speed "+(s.speed===0.25?"¼":s.speed)+"×";
+  });
+  $("pinBtn").addEventListener("click",function(){ var on=this.getAttribute("aria-pressed")!=="true"; this.setAttribute("aria-pressed",on); this.textContent=on?"Pinned":"Pin"; $("bench").classList.toggle("pinned",on); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-meas]"),function(b){
+    b.addEventListener("click",function(){
+      var k=b.dataset.meas, g=curGeom();
+      if((k==="R"||k==="h") && !isSteady()){ setStatus(s.on?"Wait until the plane flies in a steady circle.":"Start the plane first. The radius and height only exist while it flies.",true); return; }
+      var trueV={S:s.S,L:g.L,R:g.ss.R,h:g.ss.h}[k];
+      var v=Math.round((trueV+gauss()*ERR[k])*1000)/1000;
+      s.meas[k]=v; s.hl={what:k,until:performance.now()+2600}; showMeas();
+      setStatus("Meterstick reading: "+MNAME[k]+" = "+v.toFixed(3)+" m.");
+    });
+  });
+  $("gateBtn").addEventListener("click",function(){
+    if(!s.on){ setStatus("Start the plane first.",true); return; }
+    s.gate={started:false}; this.disabled=true;
+    setStatus(isSteady()?"The light gate starts timing the next time the plane passes it.":"The light gate will start once the circle is steady.");
+  });
+  function toggleWatch(){
+    if(s.method!=="watch") return;
+    if(!s.watchOn){
+      if(!s.on){ setStatus("Start the plane first.",true); return; }
+      s.watchOn=true; s.watchStart=performance.now(); s.watchPhi=s.phi;
+      $("watchBtn").textContent="Stop"; $("watchBtn").classList.add("on");
+    } else {
+      s.watchOn=false; var t=(performance.now()-s.watchStart)/1000, n=Math.round((s.phi-s.watchPhi)/TAU);
+      $("watchFace").textContent=t.toFixed(2); $("watchBtn").textContent="Start"; $("watchBtn").classList.remove("on");
+      if(n<1){ setStatus("Time at least one full lap. Start and stop as the plane passes the same point.",true); return; }
+      addRow(n,t,"watch");
+    }
+  }
+  $("watchBtn").addEventListener("pointerdown",function(e){ e.preventDefault(); toggleWatch(); });
+  $("watchBtn").addEventListener("click",function(e){ if(e.detail===0) toggleWatch(); });
+  document.addEventListener("keydown",function(e){ if(e.code==="Space" && s.method==="watch" && e.target.tagName!=="BUTTON" && e.target.tagName!=="INPUT" && e.target.tagName!=="TEXTAREA"){ e.preventDefault(); toggleWatch(); } });
+  $("len").addEventListener("input",function(){ s.S=+this.value; $("lenOut").textContent=s.S.toFixed(2)+" m"; stopPlane(); clearMeas(); setStatus("New string length. Start the plane and measure again."); refreshTheory(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-batt]"),function(b){
+    b.addEventListener("click",function(){ s.batt=b.dataset.batt; Array.prototype.forEach.call(document.querySelectorAll("[data-batt]"),function(x){x.setAttribute("aria-pressed",x===b);}); stopPlane(); clearMeas(); renderTable(); drawPlot(); refreshTheory(); setStatus(s.batt==="fresh"?"Fresh batteries fitted.":"Worn batteries fitted. The plane flies more slowly."); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-method]"),function(b){
+    b.addEventListener("click",function(){
+      s.method=b.dataset.method;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-method]"),function(x){x.setAttribute("aria-pressed",x===b);});
+      $("watch").hidden=s.method!=="watch"; $("gateRow").hidden=s.method==="watch";
+      if(s.method==="watch"){ s.speed=1; $("speedBtn").textContent="Speed 1×"; }
+      s.gate=null; $("gateBtn").disabled=false;
+    });
+  });
+
+  // ---------- data ----------
+  function addRow(n,t,method){
+    var m=s.meas;
+    var r={id:"r"+Date.now().toString(36)+(nextId++), S:m.S===undefined?null:m.S, L:m.L===undefined?null:m.L, R:m.R===undefined?null:m.R, h:m.h===undefined?null:m.h, n:n, t:t, T:t/n, batt:s.batt, method:method};
+    rowsData.push(r); renderTable(); drawPlot(); refreshTheory();
+    var missing=["L","R"].filter(function(k){return r[k]===null;});
+    setStatus("Recorded: "+n+" laps in "+t.toFixed(method==="gate"?3:2)+" s, so T = "+r.T.toFixed(3)+" s."+(missing.length?" You haven't measured "+missing.join(" and ")+" on this run yet.":""));
+  }
+  function matches(r){ return r.batt===s.batt; }
+  function rows(){ return rowsData.filter(matches); }
+  function f3(v){ return v===null||v===undefined?"–":v.toFixed(3); }
+  function renderTable(){
+    if(typeof examDataChanged==="function") setTimeout(examDataChanged,0);
+    var tb=$("tbody"); tb.innerHTML="";
+    if(!rowsData.length){ tb.innerHTML='<tr class="empty"><td colspan="10">No data yet. Start the plane, measure lengths with the meterstick, then time it.</td></tr>'; return; }
+    rowsData.forEach(function(r,i){
+      var tr=document.createElement("tr"); if(!matches(r)) tr.className="off";
+      tr.innerHTML='<td class="num">'+(i+1)+'</td><td class="num">'+f3(r.S)+'</td><td class="num">'+f3(r.L)+'</td><td class="num">'+f3(r.R)+'</td><td class="num">'+f3(r.h)+'</td><td class="num">'+r.n+'</td><td class="num">'+r.t.toFixed(r.method==="gate"?3:2)+'</td><td class="num">'+r.T.toFixed(3)+'</td><td>'+(r.batt==="fresh"?"fresh":"worn")+'</td><td><button type="button" class="del" data-i="'+i+'" aria-label="Delete row '+(i+1)+'">Delete</button></td>';
+      tb.appendChild(tr);
+    });
+  }
+  $("tbody").addEventListener("click",function(e){ var b=e.target.closest(".del"); if(!b) return; rowsData.splice(+b.dataset.i,1); renderTable(); drawPlot(); });
+  $("clearBtn").addEventListener("click",function(){ rowsData=[]; renderTable(); drawPlot(); setStatus(""); });
+  $("sampleBtn").addEventListener("click",function(){
+    var keep=s.S; rowsData=rowsData.filter(function(r){return r.batt!==s.batt;});
+    [0.45,0.7,0.95,1.2,1.45,1.7].forEach(function(S){
+      s.S=S; var ss=steady(), n=10, t=n*ss.T+(s.method==="gate"?(Math.random()-0.5)*0.002:gauss()*0.12);
+      rowsData.push({id:"r"+Date.now().toString(36)+(nextId++), S:Math.round((S+gauss()*ERR.S)*1000)/1000, L:Math.round((ss.L+gauss()*ERR.L)*1000)/1000, R:Math.round((ss.R+gauss()*ERR.R)*1000)/1000, h:Math.round((ss.h+gauss()*ERR.h)*1000)/1000, n:n, t:t, T:t/n, batt:s.batt, method:s.method});
+    });
+    s.S=keep; renderTable(); drawPlot(); setStatus("Example data for six string lengths, with meterstick and timing errors.");
+  });
+  $("copyBtn").addEventListener("click",function(){
+    var txt="string (m)\tL (m)\tR (m)\th (m)\tlaps\tt (s)\tT (s)\tbatteries\tmethod\n"+rowsData.map(function(r){ return [f3(r.S),f3(r.L),f3(r.R),f3(r.h),r.n,r.t.toFixed(3),r.T.toFixed(3),r.batt,r.method].join("\t"); }).join("\n");
+    try{ navigator.clipboard.writeText(txt).then(function(){setStatus("Table copied. Paste it into a spreadsheet.");},function(){setStatus("Your browser blocked copying.");}); }catch(e){ setStatus("Your browser blocked copying."); }
+  });
+
+  // ---------- graph ----------
+  function linfit(xs,ys){
+    var n=xs.length,mx=0,my=0; for(var i=0;i<n;i++){mx+=xs[i];my+=ys[i];} mx/=n; my/=n;
+    var sxy=0,sxx=0,syy=0; for(i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx);syy+=(ys[i]-my)*(ys[i]-my);}
+    var m=sxx?sxy/sxx:0; return {m:m,b:my-m*mx,r2:(sxx&&syy)?sxy*sxy/(sxx*syy):1};
+  }
+  function originfit(xs,ys){ var a=0,b=0; for(var i=0;i<xs.length;i++){a+=xs[i]*ys[i]; b+=xs[i]*xs[i];} return b?a/b:0; }
+  var VIEWS={
+    TL:{x:"pendulum length L (m)", y:"period T (s)", need:["L"], fx:function(r){return r.L;}, fy:function(r){return r.T;}, note:"Period against pendulum length. Uses trials where you measured L."},
+    thL:{x:"pendulum length L (m)", y:"angle θ (°)", need:["L","R"], fx:function(r){return r.L;}, fy:function(r){return Math.asin(Math.min(1,r.R/r.L))*180/Math.PI;}, note:"Angle of the string from the vertical, θ = sin⁻¹(R/L). Uses trials where you measured L and R."},
+    vL:{x:"pendulum length L (m)", y:"speed v = 2πR/T (m/s)", need:["L","R"], fx:function(r){return r.L;}, fy:function(r){return TAU*r.R/r.T;}, note:"The plane's speed, v = 2πR/T. Uses trials where you measured L and R."},
+    T2h:{x:"", y:"", need:["L","R"], fx:null, fy:null, note:""}
+  };
+  function Hof(r){ return Math.sqrt(Math.max(r.L*r.L-r.R*r.R,0)); }
+  var QTY={
+    T:{lab:"T",u:"s",need:[],f:function(r){return r.T;}}, T2:{lab:"T²",u:"s²",need:[],f:function(r){return r.T*r.T;}},
+    L:{lab:"L",u:"m",need:["L"],f:function(r){return r.L;}}, R:{lab:"R",u:"m",need:["R"],f:function(r){return r.R;}},
+    H:{lab:"L·cos θ",u:"m",need:["L","R"],f:Hof}, sH:{lab:"√(L·cos θ)",u:"m^½",need:["L","R"],f:function(r){return Math.sqrt(Hof(r));}},
+    h:{lab:"h",u:"m",need:["h"],f:function(r){return r.h;}},
+    v:{lab:"v = 2πR/T",u:"m/s",need:["R"],f:function(r){return TAU*r.R/r.T;}}, v2:{lab:"v²",u:"m²/s²",need:["R"],f:function(r){var v=TAU*r.R/r.T; return v*v;}}
+  };
+  var QOPTS=["T","T2","L","R","H","sH","h","v","v2"];
+  function qName(k){ return QTY[k].lab+" ("+QTY[k].u+")"; }
+  function slopeUnit(a){ var uy=QTY[a.y].u, ux=QTY[a.x].u; return (uy.indexOf("/")>=0?"("+uy+")":uy)+"/"+(ux.indexOf("/")>=0?"("+ux+")":ux); }
+  function linView(){ var a=s.ax, V=VIEWS.T2h; V.x=qName(a.x); V.y=qName(a.y); V.fx=QTY[a.x].f; V.fy=QTY[a.y].f;
+    V.need=QTY[a.x].need.concat(QTY[a.y].need.filter(function(k){return QTY[a.x].need.indexOf(k)<0;}));
+    V.note="Choose axes that your model predicts will give a straight line. L·cos θ = √(L² − R²) is how far the circle sits below the pivot."; }
+  function buildAxisSelects(){
+    $("ySel").innerHTML=QOPTS.map(function(k){return '<option value="'+k+'"'+(k===s.ax.y?' selected':'')+'>'+qName(k)+'</option>';}).join("");
+    $("xSel").innerHTML=QOPTS.map(function(k){return '<option value="'+k+'"'+(k===s.ax.x?' selected':'')+'>'+qName(k)+'</option>';}).join("");
+  }
+  function isCurved(xs,ys){
+    var n=xs.length; if(n<4) return false;
+    var f=linfit(xs,ys), sl=0; for(var i=0;i<n;i++){ var e=ys[i]-(f.m*xs[i]+f.b); sl+=e*e; }
+    var S=[0,0,0,0,0], T3=[0,0,0]; for(i=0;i<n;i++){ var x=xs[i],p=1; for(var k=0;k<5;k++){ S[k]+=p; if(k<3) T3[k]+=p*ys[i]; p*=x; } }
+    var M=[[S[0],S[1],S[2],T3[0]],[S[1],S[2],S[3],T3[1]],[S[2],S[3],S[4],T3[2]]];
+    for(var c=0;c<3;c++){ var piv=c; for(var r=c+1;r<3;r++) if(Math.abs(M[r][c])>Math.abs(M[piv][c])) piv=r; var tmp=M[c];M[c]=M[piv];M[piv]=tmp; if(Math.abs(M[c][c])<1e-15) return false;
+      for(r=0;r<3;r++) if(r!==c){ var q=M[r][c]/M[c][c]; for(k=c;k<4;k++) M[r][k]-=q*M[c][k]; } }
+    var co=[M[0][3]/M[0][0],M[1][3]/M[1][1],M[2][3]/M[2][2]], sq=0;
+    for(i=0;i<n;i++){ var e2=ys[i]-(co[0]+co[1]*xs[i]+co[2]*xs[i]*xs[i]); sq+=e2*e2; }
+    return f.r2<0.998 && sl/(sq+1e-15)>5;
+  }
+
+  function viewRows(v){ return rows().filter(function(r){ return VIEWS[v].need.every(function(k){return r[k]!==null;}); }); }
+  var pc=$("plot"), px=pc.getContext("2d"), PW=0, PH=0;
+  function resizePlot(){ var r=pc.getBoundingClientRect(); PW=r.width; PH=r.height; pc.width=Math.round(PW*dpr); pc.height=Math.round(PH*dpr); px.setTransform(dpr,0,0,dpr,0,0); }
+  function nice(v){ if(v<=0) return 1; var p=Math.pow(10,Math.floor(Math.log10(v))); var f=[1,1.2,1.5,2,2.5,3,4,5,6,8,10]; for(var i=0;i<f.length;i++) if(f[i]*p>=v) return f[i]*p; return 10*p; }
+  function fmt(v){ return (+v.toPrecision(3)).toString(); }
+  function fitFor(v,list){
+    var VV=VIEWS[v], xs=list.map(VV.fx), ys=list.map(VV.fy), out={lines:[],draw:null};
+    if(list.length<2) return out;
+    if(v==="TL"){ var lf=linfit(xs.map(Math.log),ys.map(Math.log)), A=Math.exp(lf.b), n=lf.m;
+      out.draw=function(x){return A*Math.pow(x,n);}; out.lines=["Power-law fit: T = "+A.toFixed(3)+"·L^"+n.toFixed(3),"R² (log–log) = "+lf.r2.toFixed(4)]; }
+    if(v==="thL"){ var lt=linfit(xs,ys); out.lines=["θ changes from "+Math.min.apply(null,ys).toFixed(1)+"° to "+Math.max.apply(null,ys).toFixed(1)+"° over this range of L"]; }
+    if(v==="vL"){ var mean=ys.reduce(function(a,b){return a+b;},0)/ys.length, sd=Math.sqrt(ys.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/Math.max(1,ys.length-1));
+      out.draw=function(){return mean;}; out.lines=["Mean speed = "+mean.toFixed(3)+" m/s","Standard deviation = "+sd.toFixed(3)+" m/s ("+(sd/mean*100).toFixed(1)+"%)"]; }
+    if(v==="T2h"){ var gf=linfit(xs,ys), ax=s.ax; out.curved=isCurved(xs,ys); out.ax={x:ax.x,y:ax.y};
+      if(s.showFit) out.draw=function(x){return gf.b+gf.m*x;};
+      out.lines=["Graph: "+qName(ax.y)+" against "+qName(ax.x),"Best-fit line: "+QTY[ax.y].lab+" = "+fmt(gf.m)+"·"+QTY[ax.x].lab+" "+(gf.b<0?"− ":"+ ")+fmt(Math.abs(gf.b)),"Slope = "+fmt(gf.m)+" "+slopeUnit(ax),"Intercept = "+fmt(gf.b)+" "+QTY[ax.y].u,"R² = "+gf.r2.toFixed(4)];
+      if(ax.y==="T2"&&ax.x==="H") out.lines.push("4π² ÷ slope = "+(4*Math.PI*Math.PI/gf.m).toFixed(2)+" m/s²"); }
+    return out;
+  }
+  function drawPlot(){
+    if(!PW) return;
+    px.clearRect(0,0,PW,PH); if(P.bg){ px.fillStyle=P.bg; px.fillRect(0,0,PW,PH); }
+    if(s.view==="T2h") linView();
+    var v=s.view, VV=VIEWS[v], list=viewRows(v), xs=list.map(VV.fx), ys=list.map(VV.fy);
+    $("viewNote").textContent=VV.note;
+    var m={l:50,r:16,t:12,b:38};
+    var xmax=nice((xs.length?Math.max.apply(null,xs):2)*1.1), ymax=nice((ys.length?Math.max.apply(null,ys):3)*1.12);
+    var X=function(q){return m.l+q/xmax*(PW-m.l-m.r);}, Y=function(q){return PH-m.b-q/ymax*(PH-m.t-m.b);};
+    px.font="11px 'IBM Plex Sans',sans-serif"; px.fillStyle=P.text; px.strokeStyle=P.grid; px.lineWidth=1;
+    for(var i=0;i<=5;i++){
+      var yv=ymax*i/5,yy=Y(yv); px.beginPath(); px.moveTo(m.l,yy); px.lineTo(PW-m.r,yy); px.stroke(); px.textAlign="right"; px.fillText(fmt(yv),m.l-6,yy+4);
+      var xv=xmax*i/5,xx=X(xv); px.beginPath(); px.moveTo(xx,m.t); px.lineTo(xx,PH-m.b); px.stroke(); px.textAlign="center"; px.fillText(fmt(xv),xx,PH-m.b+15);
+    }
+    px.textAlign="center"; px.fillText(VV.x,(m.l+PW-m.r)/2,PH-4);
+    px.save(); px.translate(13,(m.t+PH-m.b)/2); px.rotate(-Math.PI/2); px.fillText(VV.y,0,0); px.restore();
+    var f=fitFor(v,list), res=$("result");
+    if(f.draw){
+      px.save(); px.beginPath(); px.rect(m.l,m.t,PW-m.l-m.r,PH-m.t-m.b); px.clip();
+      px.strokeStyle=P.line; px.lineWidth=2; px.beginPath();
+      for(var j=0;j<=80;j++){ var xq=Math.max(0.001,xmax*j/80), yq=f.draw(xq); if(j===0) px.moveTo(X(xq),Y(yq)); else px.lineTo(X(xq),Y(yq)); }
+      px.stroke(); px.restore();
+    }
+    res.innerHTML = list.length<2 ? '<span class="note">Record at least two trials'+(VV.need.length?' with '+VV.need.join(" and ")+' measured':'')+' to see '+(v==="T2h"?'a graph':'a fit')+'.</span>'
+      : (v==="T2h" && ys.length && s.ax.x===s.ax.y) ? '<span class="note">Choose two different quantities.</span>'
+      : (v==="T2h" && !s.showFit) ? '<span class="note">Does it look like a straight line? Decide first, then tap "Check with best-fit line". What does the slope stand for?</span>'
+      : f.lines.map(function(l){return '<span>'+l.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</span>';}).join("")+(f.curved?'<span class="note">These points curve, so this pair of axes does not give a straight line. Try another.</span>':'');
+    for(var k=0;k<xs.length;k++){ px.fillStyle=P.pt; px.beginPath(); px.arc(X(xs[k]),Y(ys[k]),5,0,TAU); px.fill(); px.strokeStyle=P.ptS; px.lineWidth=1.5; px.stroke(); }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-view]"),function(b){
+    b.addEventListener("click",function(){ s.view=b.dataset.view; Array.prototype.forEach.call(document.querySelectorAll("[data-view]"),function(x){x.setAttribute("aria-pressed",x===b);}); $("axisBox").hidden=s.view!=="T2h"; drawPlot(); });
+  });
+  buildAxisSelects();
+  $("ySel").addEventListener("change",function(){ s.ax.y=this.value; drawPlot(); });
+  $("xSel").addEventListener("change",function(){ s.ax.x=this.value; drawPlot(); });
+  $("fitBtn").addEventListener("click",function(){ s.showFit=!s.showFit; this.setAttribute("aria-pressed",s.showFit); this.textContent=s.showFit?"Hide best-fit line":"Check with best-fit line"; drawPlot(); });
+
+  // ---------- theory ----------
+  function refreshTheory(){
+    var box=$("theory"); if(box.hidden) return;
+    var ss=steady();
+    box.innerHTML='<span>Free-body diagram: only tension and weight act on the plane. Vertically, T<sub>s</sub> cos θ = mg. Horizontally, the inward component T<sub>s</sub> sin θ = mv²/R is the centripetal force.</span>'+
+      '<span>Dividing gives tan θ = v²/(gR). With v = 2πR/T and R = L sin θ, the period is T = 2π√(L cos θ / g). The mass cancels.</span>'+
+      '<span>For the current string ('+s.S.toFixed(2)+' m, so L = '+ss.L.toFixed(3)+' m) and '+(s.batt==="fresh"?"fresh":"worn")+' batteries: θ = <b class="num">'+(ss.th*180/Math.PI).toFixed(1)+'°</b>, R = <b class="num">'+ss.R.toFixed(3)+' m</b>, T = <b class="num">'+ss.T.toFixed(3)+' s</b>, v = <span class="num">'+ss.v.toFixed(2)+' m/s</span>.</span>'+
+      '<span class="note">The slope of T² against L cos θ should be 4π²/g = 4.02 s²/m.</span>';
+  }
+  $("theoryBtn").addEventListener("click",function(){ var box=$("theory"), open=box.hidden; box.hidden=!open; this.setAttribute("aria-expanded",open); this.textContent=open?"Hide theory":"Compare with theory"; refreshTheory(); });
+  var SCENE={
+    cams:{angled:{az:24,el:7}, side:{az:0,el:0}, top:{az:0,el:62}, follow:{az:40,el:12}},
+    followName:"Follow plane", followDist:0.9,
+    FLOORY:-2.5,
+    build:function(T){
+      var sc=T.scene, M=T.M;
+      var floor=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshStandardMaterial({map:M.floorTex,roughness:0.9})); floor.rotation.x=-Math.PI/2; floor.position.y=this.FLOORY; floor.receiveShadow=true; sc.add(floor);
+      var wall=new THREE.Mesh(new THREE.PlaneGeometry(14,4),new THREE.MeshStandardMaterial({color:0xf5f6f2,roughness:1})); wall.position.set(0,-0.5,-2.2); sc.add(wall);
+      var ceilTex=texCanvas(512,512,function(g,w,h){ g.fillStyle="#f4f5f2"; g.fillRect(0,0,w,h); g.strokeStyle="#c9ced6"; g.lineWidth=6; for(var i=0;i<=2;i++){ g.beginPath(); g.moveTo(i*w/2,0); g.lineTo(i*w/2,h); g.stroke(); g.beginPath(); g.moveTo(0,i*h/2); g.lineTo(w,i*h/2); g.stroke(); } });
+      ceilTex.wrapS=ceilTex.wrapT=THREE.RepeatWrapping; ceilTex.repeat.set(7,7);
+      var ceil=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshStandardMaterial({map:ceilTex,roughness:1})); ceil.rotation.x=Math.PI/2; ceil.position.y=0.002; sc.add(ceil);
+      var mount=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.02,20),M.dark); mount.position.y=-0.01; sc.add(mount);
+      var swivel=new THREE.Mesh(new THREE.TorusGeometry(0.012,0.003,8,16),M.alu); swivel.position.y=-0.03; sc.add(swivel);
+      T.sun.position.set(1.5,1.2,2.5); var shc=T.sun.shadow.camera; shc.top=1; shc.bottom=-3.5; shc.updateProjectionMatrix();
+      // string
+      var str=new THREE.Mesh(new THREE.CylinderGeometry(0.0012,0.0012,1,5),new THREE.MeshBasicMaterial({color:0x3a4350})); sc.add(str);
+      // plane: nose along +x, wings along z, up along +y
+      var plane=new THREE.Group(); sc.add(plane);
+      var bodyM=new THREE.MeshStandardMaterial({color:0xe8a93a,roughness:0.45,metalness:0.1}), trimM=new THREE.MeshStandardMaterial({color:0xb5701a,roughness:0.5});
+      var fus=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.012,0.16,16),bodyM); fus.rotation.z=-Math.PI/2; fus.castShadow=true; plane.add(fus);
+      var nose=new THREE.Mesh(new THREE.SphereGeometry(0.018,16,10),bodyM); nose.position.x=0.08; plane.add(nose);
+      var wing=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.005,0.23),trimM); wing.position.set(0.01,0.004,0); wing.castShadow=true; plane.add(wing);
+      var tailH=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.004,0.08),trimM); tailH.position.set(-0.075,0.004,0); plane.add(tailH);
+      var tailV=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.04,0.004),trimM); tailV.position.set(-0.075,0.022,0); plane.add(tailV);
+      var prop=new THREE.Mesh(new THREE.BoxGeometry(0.004,0.075,0.008),M.dark); prop.position.x=0.1; plane.add(prop);
+      var hookP=new THREE.Mesh(new THREE.TorusGeometry(0.006,0.0015,6,12),M.alu); hookP.position.y=0.022; plane.add(hookP);
+      // flight path and axis
+      var ringPts=[]; for(var i=0;i<=96;i++){ var a=i/96*Math.PI*2; ringPts.push(new THREE.Vector3(Math.sin(a),0,Math.cos(a))); }
+      var ring=new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts),new THREE.LineDashedMaterial({color:0xd48a12,dashSize:0.04,gapSize:0.03,scale:1})); ring.computeLineDistances(); sc.add(ring);
+      var axis=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,this.FLOORY,0)]),new THREE.LineDashedMaterial({color:0x8a96a6,dashSize:0.05,gapSize:0.05})); axis.computeLineDistances(); sc.add(axis);
+      // light gate on a floor stand at the front of the circle
+      var gate=new THREE.Group(); sc.add(gate);
+      var stand=new THREE.Mesh(new THREE.CylinderGeometry(0.01,0.01,1,8),M.leg); gate.add(stand);
+      var foot=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,0.015,20),M.dark); gate.add(foot);
+      var head=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.03,0.05),M.dark); gate.add(head);
+      var led=new THREE.Mesh(new THREE.SphereGeometry(0.009,12,8),new THREE.MeshStandardMaterial({color:0x0e7489,emissive:0x0e7489,emissiveIntensity:0.7})); gate.add(led);
+      var beam=new THREE.Mesh(new THREE.CylinderGeometry(0.0015,0.0015,1,6),new THREE.MeshBasicMaterial({color:0xc8502b,transparent:true,opacity:0.45})); gate.add(beam);
+      // meterstick shown while measuring
+      var stickT=rulerTex(2.0,false); stickT.rotation=Math.PI/2; stickT.center.set(0.5,0.5);
+      var ruler=new THREE.Mesh(new THREE.BoxGeometry(0.05,1,0.01),new THREE.MeshStandardMaterial({color:0xf0c040,roughness:0.6,emissive:0x5a4000,emissiveIntensity:0.35})); ruler.visible=false; sc.add(ruler);
+      var rl=labelSprite("L","#1d8f50",0.07); rl.visible=false; sc.add(rl);
+      T.o={str:str,plane:plane,prop:prop,ring:ring,gate:gate,stand:stand,foot:foot,head:head,led:led,beam:beam,ruler:ruler,rl:rl,hookP:hookP};
+    },
+    update:function(T){
+      var o=T.o, g=curGeom(), R=g.R, h=g.h, FY=this.FLOORY;
+      var x=R*Math.sin(s.phi), z=R*Math.cos(s.phi), y=-h;
+      var th=Math.atan2(R,h);
+      o.plane.rotation.order="YXZ"; o.plane.rotation.set(-th, s.on&&R>0.02?s.phi:0, 0);
+      o.plane.position.set(x,y-0.022*Math.cos(th),z);
+      o.prop.rotation.x=s.on?performance.now()*0.08:0;
+      stretch(o.str,new THREE.Vector3(0,-0.035,0),new THREE.Vector3(x,y,z));
+      o.ring.visible=R>0.02; o.ring.scale.set(R||1,1,R||1); o.ring.position.y=y;
+      var gR=g.ss.R, gh=g.ss.h, show=s.method==="gate";
+      o.gate.visible=show;
+      if(show){ var top=-gh-0.09; o.stand.scale.y=top-FY; o.stand.position.set(0,(top+FY)/2,gR); o.foot.position.set(0,FY+0.008,gR); o.head.position.set(0,top+0.015,gR); o.led.position.set(0,top+0.04,gR);
+        o.beam.scale.y=0.08; o.beam.position.set(0,top+0.07,gR); var lit=s.gate&&s.gate.started; o.led.material.color.setHex(lit?0x1d8f50:0x0e7489); o.led.material.emissive.setHex(lit?0x1d8f50:0x0e7489); }
+      var hl=s.hl && performance.now()<s.hl.until ? s.hl.what : null;
+      o.ruler.visible=!!hl; o.rl.visible=!!hl;
+      if(hl){
+        var a,b,lab;
+        if(hl==="L"){ a=new THREE.Vector3(0,0,0); b=new THREE.Vector3(x,y,z); lab="L"; }
+        if(hl==="S"){ var f=(g.L-OFF)/g.L; a=new THREE.Vector3(0,0,0); b=new THREE.Vector3(x*f,y*f,z*f); lab="S"; }
+        if(hl==="R"){ a=new THREE.Vector3(0,y,0); b=new THREE.Vector3(x,y,z); lab="R"; }
+        if(hl==="h"){ a=new THREE.Vector3(0,0,0); b=new THREE.Vector3(0,y,0); lab="h"; }
+        var off=new THREE.Vector3(0.03,0,0.03); stretch(o.ruler,a.clone().add(off),b.clone().add(off));
+        if(o.rl.userData.t!==lab){ o.rl.material.map=labelSprite(lab,"#1d8f50").material.map; o.rl.userData.t=lab; }
+        o.rl.position.copy(a).add(b).multiplyScalar(0.5).add(new THREE.Vector3(0.09,0.03,0.09));
+      }
+    },
+    frame:function(){ var ss=steady(); return {target:new THREE.Vector3(0,-(ss.h+0.15)/2-0.05,0), needW:2*ss.R+0.9, needH:ss.h+0.55}; },
+    follow:function(T){ return T.o.plane.position.clone(); }
+  };
+
+  // =====================================================================
+  // 3D VIEW (three.js), driven by the same simulation state as the 2D diagram
+  // =====================================================================
+  var T3=null, cam3={mode:"angled", az:SCENE.cams.angled.az, el:SCENE.cams.angled.el, drag:null};
+  function texCanvas(w,h,fn){ var c=document.createElement("canvas"); c.width=w; c.height=h; fn(c.getContext("2d"),w,h); var t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; }
+  function rulerTex(len,reverse){
+    return texCanvas(2048,64,function(g,w,h){
+      g.fillStyle="#f2d27a"; g.fillRect(0,0,w,h); g.fillStyle="#1b2533"; g.strokeStyle="#1b2533";
+      var n=Math.round(len*100);
+      for(var i=0;i<=n;i++){ var x=i/n*w, l=i%10===0?h*0.55:i%5===0?h*0.38:h*0.22; g.lineWidth=i%10===0?3:1.5; g.beginPath(); g.moveTo(x,0); g.lineTo(x,l); g.stroke();
+        if(i%10===0&&i>0&&i<n){ g.font="bold 22px sans-serif"; g.textAlign="center"; var v=reverse?(n-i)/100:i/100; g.fillText(v.toFixed(1),x,h-6); } }
+    });
+  }
+  function labelSprite(text,col,size){
+    var t=texCanvas(128,128,function(g){ g.fillStyle=col; g.beginPath(); g.arc(64,64,52,0,Math.PI*2); g.fill(); g.fillStyle="#fff"; g.font="bold "+(text.length>1?44:64)+"px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(text,64,68); });
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false})); var k=size||0.05; sp.scale.set(k,k,1); return sp;
+  }
+  function makeGate(width,height){
+    width=width||0.11; height=height||0.11;
+    var grp=new THREE.Group(), m=new THREE.MeshStandardMaterial({color:0x2b3a4f,roughness:0.6});
+    var postG=new THREE.BoxGeometry(0.012,height,0.012);
+    var p1=new THREE.Mesh(postG,m), p2=new THREE.Mesh(postG,m); p1.position.set(0,height/2,-width/2); p2.position.set(0,height/2,width/2);
+    var bar=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.02,width+0.012),m); bar.position.set(0,height,0);
+    var led=new THREE.Mesh(new THREE.SphereGeometry(0.007,12,8),new THREE.MeshStandardMaterial({color:0x0e7489,emissive:0x0e7489,emissiveIntensity:0.6})); led.position.set(0,height+0.015,0);
+    var beam=new THREE.Mesh(new THREE.CylinderGeometry(0.0015,0.0015,width-0.01,6),new THREE.MeshBasicMaterial({color:0xc8502b,transparent:true,opacity:0.55})); beam.rotation.x=Math.PI/2; beam.position.set(0,height*0.35,0);
+    [p1,p2,bar].forEach(function(o){ o.castShadow=true; }); grp.add(p1,p2,bar,led,beam); grp.userData={led:led}; return grp;
+  }
+  function setLit(g,lit){ g.userData.led.material.color.setHex(lit?0x1d8f50:0x0e7489); g.userData.led.material.emissive.setHex(lit?0x1d8f50:0x0e7489); }
+  function stretch(mesh,a,b){ var d=new THREE.Vector3().subVectors(b,a), len=d.length(); mesh.position.copy(a).addScaledVector(d,0.5); mesh.scale.set(1,Math.max(len,1e-4),1); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); }
+  var TOUCH=(navigator.maxTouchPoints||0)>1||/iPad|iPhone|iPod|Android/i.test(navigator.userAgent);
+  function init3D(){
+    var canvas=$("sim3d"); if(!window.THREE||!canvas) return;
+    var renderer;
+    try{ renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:!TOUCH,powerPreference:"low-power"}); }catch(e){ fail3D(); return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,TOUCH?1.5:2));
+    canvas.addEventListener("webglcontextlost",function(ev){ ev.preventDefault(); drop3D(); },false); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    if(renderer.outputEncoding!==undefined) renderer.outputEncoding=THREE.sRGBEncoding;
+    var scene=new THREE.Scene(); scene.background=new THREE.Color(0xeef2f6);
+    var camera=new THREE.PerspectiveCamera(35,1,0.02,40);
+    scene.add(new THREE.HemisphereLight(0xffffff,0xb8c2cf,0.75));
+    var sun=new THREE.DirectionalLight(0xffffff,0.85); sun.position.set(1.2,3,2.2); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+    var sc=sun.shadow.camera; sc.left=-3; sc.right=3; sc.top=3; sc.bottom=-3; sc.near=0.3; sc.far=10; scene.add(sun);
+    var M={
+      floorTex:(function(){ var t=texCanvas(512,512,function(g,w,h){ g.fillStyle="#d9dee5"; g.fillRect(0,0,w,h); g.strokeStyle="#c6ccd5"; g.lineWidth=3; for(var i=0;i<=4;i++){ g.beginPath(); g.moveTo(i*w/4,0); g.lineTo(i*w/4,h); g.stroke(); g.beginPath(); g.moveTo(0,i*h/4); g.lineTo(w,i*h/4); g.stroke(); } }); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(6,6); return t; })(),
+      wood:new THREE.MeshStandardMaterial({color:0xa98256,roughness:0.75}),
+      leg:new THREE.MeshStandardMaterial({color:0x6c7684,roughness:0.5,metalness:0.4}),
+      alu:new THREE.MeshStandardMaterial({color:0xb9c2cc,metalness:0.75,roughness:0.32}),
+      steel:new THREE.MeshStandardMaterial({color:0xd7dde4,metalness:0.95,roughness:0.18}),
+      dark:new THREE.MeshStandardMaterial({color:0x2b3647,roughness:0.6})
+    };
+    T3={renderer:renderer,scene:scene,camera:camera,M:M,sun:sun};
+    SCENE.build(T3);
+    canvas.addEventListener("pointerdown",function(e){ cam3.drag={x:e.clientX,az:cam3.az}; });
+    window.addEventListener("pointermove",function(e){ if(!cam3.drag) return; cam3.az=Math.max(-85,Math.min(85,cam3.drag.az-(e.clientX-cam3.drag.x)*0.35)); });
+    window.addEventListener("pointerup",function(){ cam3.drag=null; }); window.addEventListener("pointercancel",function(){ cam3.drag=null; });
+    resize3D();
+  }
+  function loop(now){
+    requestAnimationFrame(loop);
+    try{ step(now); }catch(e){ showErr(e); }
+  }
+  function safe3d(){ if(!T3) return; try{ draw3d(); }catch(e){ drop3D(e); } }
+  function drop3D(e){ try{ if(T3&&T3.renderer) T3.renderer.dispose(); }catch(x){} T3=null; var c=$("sim3d"); if(c) c.style.visibility="hidden"; fail3D(); if(e) console.warn("3D view stopped:",e); }
+  var errShown=false;
+  function showErr(e){ if(errShown) return; errShown=true; var b=document.createElement("p"); b.className="errbox"; b.setAttribute("role","alert");
+    b.textContent="Something went wrong in the simulation: "+((e&&e.message)||e)+". Please reload the page. If it happens again, send this message to your teacher.";
+    var bench=$("bench"); (bench&&bench.parentNode?bench.parentNode:document.body).insertBefore(b,bench||document.body.firstChild); }
+  window.addEventListener("error",function(ev){ showErr(ev.error||ev.message); });
+  function fail3D(){ var n=$("v3note"); if(n) n.hidden=false; }
+  function resize3D(){ if(!T3) return; var r=$("sim3d").getBoundingClientRect(); if(!r.width||!r.height) return; T3.renderer.setSize(r.width,r.height,false); T3.camera.aspect=r.width/r.height; T3.camera.updateProjectionMatrix(); }
+  var CAMNAME={angled:"Angled",side:"Side",top:"From above",follow:SCENE.followName||"Follow"};
+  function draw3d(){
+    if(!T3) return;
+    SCENE.update(T3);
+    var target, dist;
+    if(cam3.mode==="follow"){ target=SCENE.follow(T3); dist=SCENE.followDist||0.6; }
+    else { var f=SCENE.frame(T3), asp=T3.camera.aspect||1.6, tf=Math.tan(T3.camera.fov*Math.PI/360); target=f.target; dist=Math.max(f.needW/(2*tf*asp), f.needH/(2*tf)); }
+    var az=cam3.az*Math.PI/180, el=cam3.el*Math.PI/180;
+    T3.camera.position.set(target.x+dist*Math.cos(el)*Math.sin(az), target.y+dist*Math.sin(el), target.z+dist*Math.cos(el)*Math.cos(az));
+    T3.camera.lookAt(target);
+    T3.renderer.render(T3.scene,T3.camera);
+  }
+  $("camBtn").addEventListener("click",function(){
+    var order=["angled","side","top","follow"], i=(order.indexOf(cam3.mode)+1)%order.length; cam3.mode=order[i];
+    cam3.az=SCENE.cams[cam3.mode].az; cam3.el=SCENE.cams[cam3.mode].el; this.textContent="Camera: "+CAMNAME[cam3.mode];
+  });
+  $("toggle2d").addEventListener("click",function(){
+    var v=$("views"), hide=!v.classList.contains("no2d"); v.classList.toggle("no2d",hide);
+    this.textContent=hide?"Show 2D":"Hide 2D"; setTimeout(function(){ resize(); },30);
+  });
+  (function load3D(){
+    if(window.THREE){ try{ init3D(); }catch(e){ drop3D(e); } return; }
+    var sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+    sc.onload=function(){ try{ init3D(); }catch(e){ drop3D(e); } }; sc.onerror=fail3D; document.head.appendChild(sc);
+  })();
+
+  // =====================================================================
+  // LAB REPORT
+  // =====================================================================
+  var VIEWNAME={TL:"Period against length (T vs L)",thL:"Angle against length (θ vs L)",vL:"Speed against length (v vs L)",T2h:"Straight-line graph (axes chosen by the student)"};
+  var SECTIONS=[
+    {id:"rq", title:"1. Research question", fields:[{key:"rq", label:"Research question", def:"How do you determine the period of a conical pendulum?", rows:2}]},
+    {id:"pred", title:"2. Predictions", sp:"SP 2.D", fields:[
+      {key:"p1", label:"If you lengthen the string, will the period increase, decrease or stay the same? Why?"},
+      {key:"p2", label:"How will the angle between the string and the vertical change as you lengthen the string?"},
+      {key:"p3", label:"The propeller sets how fast the plane flies. How do you expect its speed to change with string length?"}]},
+    {id:"model", title:"3. Forces and model", sp:"SP 1.A, 2.A", auto:"fbd", fields:[
+      {key:"m1", label:"Which force, or part of a force, points toward the centre of the circle? What object exerts it?", rows:2},
+      {key:"m2", label:"Apply Newton's second law vertically and horizontally (toward the centre of the circle). Write both equations.", rows:3},
+      {key:"m3", label:"Combine your equations into an expression for the period that uses only lengths you can measure with a meterstick, plus g. Show your steps.", rows:5}]},
+    {id:"design", title:"4. Experimental design", sp:"SP 3.A", auto:"design", fields:[
+      {key:"d1", label:"Which lengths did you decide to measure, and why are they enough to predict the period?", rows:3},
+      {key:"d2", label:"Variables: independent, dependent, and controlled.", rows:2},
+      {key:"proc", label:"Procedure: the steps you followed, in order, so another group could repeat your experiment.", rows:5},
+      {key:"assume", label:"Assumptions: for example, the string's mass, the point on the plane you measured to, and the plane's speed.", rows:3}]},
+    {id:"data", title:"5. Data", sp:"SP 3.A", auto:"data", fields:[]},
+    {id:"predict", title:"6. Predicting the period", sp:"SP 2.B, 2.C", auto:"predict", fields:[
+      {key:"e1", label:"Show one complete sample calculation of the predicted period from your measured lengths.", rows:5},
+      {key:"e2", label:"How reasonable are your predictions? Is each percent difference smaller than the uncertainty in your predicted period?", rows:3}]},
+    {id:"analysis", title:"7. Analysis", sp:"SP 1.C, 3.B", auto:"analysis", fields:[
+      {key:"a1", label:"How do the period, the angle and the speed change as L increases? Do these trends match what Newton's second law predicts?", rows:4},
+      {key:"a2", label:"Which axes gave you a straight line, and why does your model predict that? What does its slope represent? If you plotted T² against L·cos θ, what value of g does the slope give, and how close is it to 9.81 m/s²?", rows:3}]},
+    {id:"unc", title:"8. Uncertainty", sp:"SP 3.A, 3.B", auto:"unc", fields:[
+      {key:"u", label:"Which measurement limited your prediction most, and why? Was the plane's speed constant, and how could you tell from your data? How could you reduce the uncertainty?", rows:4}]},
+    {id:"concl", title:"9. Conclusion: claim, evidence, reasoning", sp:"SP 3.C", fields:[
+      {key:"c1", label:"Can the period of a conical pendulum be predicted from length measurements alone?", def:"Claim:\nEvidence:\nReasoning:", rows:5},
+      {key:"c2", label:"How does the period depend on the length of the pendulum?", def:"Claim:\nEvidence:\nReasoning:", rows:5}]},
+    {id:"post", title:"10. Postlab questions", fields:[
+      {key:"q1", label:"Many people think a \"centripetal force\" is an extra force, or that it points outward. Which real force makes the plane move in a circle, and which way does it point?"},
+      {key:"q2", label:"Why must L and R be measured to the centre of the plane, not to the end of the string?"},
+      {key:"q3", label:"With worn batteries the plane flies more slowly. At the same string length, how do the angle, radius and period change? Explain with your model."},
+      {key:"q4", label:"Does the plane's mass affect the period? Use your equations to explain."},
+      {key:"q5", label:"On a swing ride at an amusement park, which force acts centripetally on a rider?"}]},
+    {id:"self", title:"11. Self-check against the AP Physics 1 science practices", auto:"rubric", fields:[]}
+  ];
+  var RUBRIC=[
+    ["1.A","Free-body diagram","A free-body diagram of the plane with only real forces, tension and weight, and no extra \"centripetal\" force."],
+    ["1.C","Graphs","Each graph has the quantity and unit on both axes and linear scales. The straight-line graph uses axes the model predicts will be linear, with a best-fit line."],
+    ["2.A","Deriving the model","Applies Newton's second law vertically and toward the centre and combines the equations into T = 2π√(L·cos θ ÷ g)."],
+    ["2.B","Calculations","Calculates the period, speed and angle from length measurements only, using sine and cosine correctly, with units."],
+    ["2.C","Comparing","Compares each predicted period with the measured one, using the percent difference and the uncertainty."],
+    ["2.D","Predictions","Correctly predicts how lengthening the string changes the period, the speed and the angle."],
+    ["3.A","Procedure","A procedure another group could follow: which lengths are measured, to which points, with what equipment, and how uncertainty is reduced."],
+    ["3.B","Using evidence","Uses the graphs and the value of g from the slope to judge whether the model fits, and explains differences."],
+    ["3.C","Claims","Each conclusion states a claim, cites data or a graph as evidence, and explains the physics that links them."]
+  ];
+  var INFO=[["name","Student name"],["partners","Lab partner(s)"],["klass","Class / period"],["teacher","Teacher"],["date","Date"]];
+  var FORCES=[["FT","Tension","string on plane, along the string toward the pivot"],["Fg","Weight","Earth on plane, down"],["Fc","\"Centripetal force\"","toward the centre of the circle"],["Fo","\"Centrifugal force\"","away from the centre"]];
+  var DU={L:0.003,R:0.015};
+
+  var R={fields:{}, checks:{}, caps:null, pred:{}, fbd:{}};
+  var STORE="ap1-inv3-report-v1";
+  try{ var sv=JSON.parse(localStorage.getItem(STORE)||"null"); if(sv&&sv.fields){ R=sv; R.pred=R.pred||{}; R.fbd=R.fbd||{}; } }catch(e){}
+  if(!R.fields.date) R.fields.date=new Date().toISOString().slice(0,10);
+  var saveTimer=null;
+  function persist(){ clearTimeout(saveTimer); saveTimer=setTimeout(function(){ var el=$("saveState");
+    try{ localStorage.setItem(STORE,JSON.stringify(R)); if(el) el.textContent="Saved on this device"; }catch(e){ if(el) el.textContent="Not saved: this browser blocks storage. Download your report before closing."; }
+    updateProgress(); },400); }
+  function esc(t){ return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
+  function val(k,d){ var v=R.fields[k]; return (v===undefined||v===null)?(d||""):v; }
+  function answered(f){ var v=val(f.key,f.def).trim(); if(f.key==="rq") return v!==""; return v!=="" && v!==(f.def||"").trim(); }
+
+  // ---------- free-body diagram ----------
+  function drawFBD(){
+    var c=document.createElement("canvas"), W2=560, H2=300; c.width=W2*2; c.height=H2*2;
+    var g=c.getContext("2d"); g.setTransform(2,0,0,2,0,0); g.fillStyle="#fff"; g.fillRect(0,0,W2,H2);
+    var bx=300, by=160, th=30*Math.PI/180, sel=R.fbd||{};
+    g.setLineDash([4,5]); g.strokeStyle="#b8c2cf"; g.lineWidth=1; g.beginPath(); g.moveTo(bx,by); g.lineTo(bx,26); g.stroke();
+    g.beginPath(); g.moveTo(bx,by); g.lineTo(60,by); g.stroke(); g.setLineDash([]);
+    g.fillStyle="#6b7686"; g.font="12px 'IBM Plex Sans',sans-serif"; g.textAlign="left"; g.fillText("← toward centre of circle",64,by-8);
+    g.textAlign="center"; g.fillText("vertical",bx,18);
+    function arrow(x,y,dx,dy,len,label,dash){
+      var ex=x+dx*len, ey=y+dy*len; g.strokeStyle=dash?"#7a8aa0":"#1d3b5c"; g.fillStyle=g.strokeStyle; g.lineWidth=dash?1.6:2.4; g.setLineDash(dash?[5,4]:[]);
+      g.beginPath(); g.moveTo(x,y); g.lineTo(ex,ey); g.stroke(); g.setLineDash([]);
+      var px2=-dy, py2=dx; g.beginPath(); g.moveTo(ex,ey); g.lineTo(ex-dx*10+px2*5,ey-dy*10+py2*5); g.lineTo(ex-dx*10-px2*5,ey-dy*10-py2*5); g.closePath(); g.fill();
+      g.font="italic 15px Georgia,serif"; g.textAlign=dx<-0.1?"right":"left";
+      var lx=ex+dx*10+(Math.abs(dx)<0.1?8:0), ly=ey+dy*12+(Math.abs(dy)<0.1?-6:4);
+      g.fillText(label.charAt(0),lx,ly); var w=g.measureText(label.charAt(0)).width; g.font="italic 11px Georgia,serif";
+      if(label.length>1) g.fillText(label.slice(1), g.textAlign==="right"? lx+1 : lx+w, ly+4);
+    }
+    function comp(rest,x,y){ g.fillStyle="#7a8aa0"; g.textAlign="left"; g.font="italic 13px Georgia,serif"; g.fillText("F",x,y); var w=g.measureText("F").width; g.font="italic 10px Georgia,serif"; g.fillText("T",x+w,y+4); var w2=g.measureText("T").width; g.font="italic 13px Georgia,serif"; g.fillText(" "+rest,x+w+w2,y); }
+    var any=false;
+    if(sel.FT){ any=true; arrow(bx,by,-Math.sin(th),-Math.cos(th),110,"FT");
+      g.strokeStyle="#1d3b5c"; g.lineWidth=1; g.beginPath(); g.arc(bx,by,40,-Math.PI/2-th,-Math.PI/2); g.stroke();
+      g.font="italic 14px Georgia,serif"; g.fillStyle="#1d3b5c"; g.textAlign="center"; g.fillText("θ",bx-12,by-46); }
+    if(sel.comp && sel.FT){ arrow(bx,by,-1,0,110*Math.sin(th),"",true); arrow(bx,by,0,-1,110*Math.cos(th),"",true);
+      comp("sin θ",bx-62,by+20); comp("cos θ",bx+6,by-70); }
+    if(sel.Fg){ any=true; arrow(bx,by,0,1,95,"Fg"); }
+    if(sel.Fc){ any=true; arrow(bx,by+8,-1,0,80,"Fc"); }
+    if(sel.Fo){ any=true; arrow(bx,by,1,0,80,"Fcf"); }
+    g.fillStyle="#e7ac3e"; g.strokeStyle="#5a3a00"; g.lineWidth=1.5; g.beginPath(); g.ellipse(bx,by,18,7,0,0,Math.PI*2); g.fill(); g.stroke();
+    g.fillStyle="#2b3340"; g.font="600 13px 'IBM Plex Sans',sans-serif"; g.textAlign="left"; g.fillText("Plane (side view)",bx+30,H2-14);
+    if(!any){ g.fillStyle="#8a94a3"; g.font="12px 'IBM Plex Sans',sans-serif"; g.textAlign="center"; g.fillText("no forces chosen yet",bx,by+50); }
+    return c.toDataURL("image/png");
+  }
+  function fbdChosen(){ var a=FORCES.filter(function(f){return R.fbd[f[0]];}).map(function(f){return f[1].replace(/"/g,"")+" ("+f[2]+")";}); if(R.fbd.comp&&R.fbd.FT) a.push("tension shown as horizontal and vertical components"); return a.length?a.join("; "):"none chosen"; }
+  function fbdDone(){ return FORCES.some(function(f){return R.fbd[f[0]];}); }
+
+  // ---------- capture ----------
+  var DARK=P, PRINT={text:"#2b3340",grid:"rgba(0,0,0,0.12)",line:"#1d6f8a",pt:"#d48a12",ptS:"#5a3a00",bg:"#ffffff"};
+  function renderPrintPlot(){
+    var c=document.createElement("canvas"), w=560, hgt=320; c.width=w*2; c.height=hgt*2;
+    var keep={px:px,PW:PW,PH:PH,P:P}; px=c.getContext("2d"); px.setTransform(2,0,0,2,0,0); PW=w; PH=hgt; P=PRINT; var sf=s.showFit; s.showFit=true;
+    try{ drawPlot(); } finally { s.showFit=sf; px=keep.px; PW=keep.PW; PH=keep.PH; P=keep.P; drawPlot(); }
+    return c.toDataURL("image/png");
+  }
+  function captureStage(){
+    var w=cv.width, hgt=cv.height, sc=Math.min(1,1120/w), c=document.createElement("canvas"); c.width=Math.round(w*sc); c.height=Math.round(hgt*sc);
+    var g=c.getContext("2d"); g.fillStyle="#f7f9fc"; g.fillRect(0,0,c.width,c.height); g.drawImage(cv,0,0,c.width,c.height);
+    var out={img:c.toDataURL("image/png"), ratio:c.height/c.width};
+    if(T3){ try{ draw3d(); var c3=$("sim3d"), s3=Math.min(1,1120/c3.width), d=document.createElement("canvas"); d.width=Math.round(c3.width*s3); d.height=Math.round(c3.height*s3);
+      d.getContext("2d").drawImage(c3,0,0,d.width,d.height); out.img3d=d.toDataURL("image/jpeg",0.85); out.ratio3d=d.height/d.width; }catch(e){} }
+    return out;
+  }
+  $("sendBtn").addEventListener("click",function(){
+    if(s.view==="T2h") linView();
+    var list=viewRows(s.view);
+    if(list.length<2){ $("sendStatus").textContent="This graph needs at least two trials with "+VIEWS[s.view].need.join(" and ")+" measured."; return; }
+    var st=captureStage(), caps=R.caps||{graphs:{}};
+    caps.rows=rowsData.map(function(r){ return {id:r.id,S:r.S,L:r.L,R:r.R,h:r.h,n:r.n,t:r.t,T:r.T,batt:r.batt,method:r.method}; });
+    caps.stage=st.img; caps.ratio=st.ratio; caps.stage3d=st.img3d||null; caps.ratio3d=st.ratio3d||null; caps.at=new Date().toISOString();
+    caps.graphs=caps.graphs||{}; var fl=fitFor(s.view,list); caps.graphs[s.view]={img:renderPrintPlot(), lines:fl.lines, n:list.length, batt:s.batt, curved:!!fl.curved};
+    R.caps=caps; persist(); buildReport();
+    var missing=["TL","thL","vL","T2h"].filter(function(v){return !caps.graphs[v];});
+    $("sendStatus").textContent="Sent the data table ("+caps.rows.length+" trials) and the graph “"+VIEWNAME[s.view]+"”."+(caps.graphs[s.view].curved?" This graph curves; a straight-line graph makes stronger evidence.":"")+(missing.length?" Still to send: "+missing.map(function(v){return v==="T2h"?"your straight-line graph":VIEWS[v].y.split(" (")[0]+" graph";}).join(", ")+".":" All four graphs are in the report.");
+  });
+
+  // ---------- auto content ----------
+  function Tpred(L,Rr){ return TAU*Math.sqrt(Math.sqrt(Math.max(L*L-Rr*Rr,1e-9))/G); }
+  function uncT(L,Rr){ var T0=Tpred(L,Rr), dL=(Tpred(L+1e-4,Rr)-T0)/1e-4, dR=(Tpred(L,Rr+1e-4)-T0)/1e-4; return Math.sqrt(Math.pow(dL*DU.L,2)+Math.pow(dR*DU.R,2)); }
+  function dataTable(){
+    var c=R.caps; return {head:["#","String (m)","L (m)","R (m)","h (m)","Laps","t (s)","T measured (s)","Batteries"],
+      body:c.rows.map(function(r,i){ return [i+1,f3(r.S),f3(r.L),f3(r.R),f3(r.h),r.n,r.t.toFixed(r.method==="gate"?3:2),r.T.toFixed(3),r.batt]; })};
+  }
+  function predRows(){ return R.caps ? R.caps.rows.filter(function(r){ return r.L!==null && (r.R!==null||r.h!==null); }) : []; }
+  function predCalc(r){
+    var p=R.pred[r.id]||{}, Tu=parseFloat(p.T), out={pd:null,u:null,ok:null};
+    var Rr = r.R!==null ? r.R : Math.sqrt(Math.max(r.L*r.L-r.h*r.h,0));
+    out.u=uncT(r.L,Rr)/Tpred(r.L,Rr)*100;
+    if(isFinite(Tu)&&Tu>0){ out.pd=Math.abs(Tu-r.T)/r.T*100; out.ok=out.pd<=out.u; }
+    return out;
+  }
+  function predCount(){ return predRows().filter(function(r){ var p=R.pred[r.id]; return p && isFinite(parseFloat(p.T)); }).length; }
+  function uncLines(){
+    var out=[];
+    if(!R.caps){ return ["Send your data to the report to see uncertainty estimates here."]; }
+    out.push("Meterstick uncertainty used: L ±0.3 cm (measured with the plane still), R ±1.5 cm (measured while the plane moves).");
+    predRows().forEach(function(r){ var Rr=r.R!==null?r.R:Math.sqrt(Math.max(r.L*r.L-r.h*r.h,0)), u=uncT(r.L,Rr);
+      out.push("L = "+r.L.toFixed(3)+" m: uncertainty in a predicted period from these lengths ≈ ±"+u.toFixed(3)+" s ("+(u/Tpred(r.L,Rr)*100).toFixed(1)+"%)."); });
+    var w=R.caps.rows.filter(function(r){return r.method==="watch";});
+    if(w.length){ var mn=Math.min.apply(null,w.map(function(r){return r.t;})); out.push("Stopwatch: a 0.2 s reaction time is "+(0.2/mn*100).toFixed(1)+"% of your shortest timed interval ("+mn.toFixed(2)+" s). Timing several laps makes this smaller."); }
+    var g=R.caps.rows.filter(function(r){return r.method==="gate";}); if(g.length) out.push("Light gate: about 0.001 s per timing, far smaller than the length uncertainty.");
+    return out;
+  }
+
+  // ---------- UI ----------
+  function fieldHTML(f){ return '<div class="rfield"><label for="f_'+f.key+'">'+esc(f.label)+'</label><textarea id="f_'+f.key+'" data-key="'+f.key+'" rows="'+(f.rows||3)+'" placeholder="Type your answer">'+esc(val(f.key,f.def))+'</textarea></div>'; }
+  function emptyBox(t){ return '<div class="capempty">'+t+'</div>'; }
+  var NOT_SENT='Nothing sent yet. Record your trials, then tap <b>Send graph &amp; data to report</b> under the graph.';
+  function predictHTML(){
+    var rs=predRows();
+    if(!R.caps) return emptyBox(NOT_SENT);
+    if(!rs.length) return emptyBox("None of your sent trials has both L and R (or h) measured. Measure them, then send your data again.");
+    var h='<p class="note">For each trial, calculate the angle and the period from your length measurements only, and type them in. The report compares your prediction with the period you measured, using the stopwatch or light-gate period as the reference: percent difference = |predicted − measured| ÷ measured × 100.</p><div class="tablewrap"><table class="rtable ptable"><thead><tr><th>#</th><th>L (m)</th><th>R (m)</th><th>h (m)</th><th>Your θ (°)</th><th>Your predicted T (s)</th><th>Measured T (s)</th><th>% difference</th><th>Uncertainty in prediction</th></tr></thead><tbody>';
+    rs.forEach(function(r){ var i=R.caps.rows.indexOf(r)+1, p=R.pred[r.id]||{}, c=predCalc(r);
+      h+='<tr><td class="num">'+i+'</td><td class="num">'+f3(r.L)+'</td><td class="num">'+f3(r.R)+'</td><td class="num">'+f3(r.h)+'</td>'+
+        '<td><input type="text" inputmode="decimal" aria-label="Your angle for trial '+i+'" data-pred="'+r.id+'" data-f="th" value="'+esc(p.th||"")+'"></td>'+
+        '<td><input type="text" inputmode="decimal" aria-label="Your predicted period for trial '+i+'" data-pred="'+r.id+'" data-f="T" value="'+esc(p.T||"")+'"></td>'+
+        '<td class="num">'+r.T.toFixed(3)+'</td><td class="num" id="pd_'+r.id+'">'+(c.pd===null?"–":c.pd.toFixed(1)+"%")+'</td><td class="num" id="pu_'+r.id+'">±'+c.u.toFixed(1)+'%'+(c.ok===null?"":(c.ok?' <span class="okchip">within</span>':' <span class="nochip">outside</span>'))+'</td></tr>'; });
+    return h+'</tbody></table></div>';
+  }
+  function analysisHTML(){
+    if(!R.caps) return emptyBox(NOT_SENT);
+    return ["TL","thL","vL","T2h"].map(function(v){ var gph=R.caps.graphs&&R.caps.graphs[v];
+      if(!gph) return emptyBox(esc(VIEWNAME[v])+': not sent yet. Choose this graph above, then tap <b>Send graph &amp; data to report</b>.');
+      return '<div class="cap"><h4>'+esc(VIEWNAME[v])+'</h4><img class="graph" alt="'+esc(VIEWNAME[v])+'" src="'+gph.img+'"><ul class="fit">'+gph.lines.map(function(l){return '<li>'+esc(l)+'</li>';}).join("")+'<li>'+gph.n+' trials, '+gph.batt+' batteries</li></ul></div>'; }).join("");
+  }
+  function buildReport(){
+    var h='<div class="rhead"><div><p class="eyebrow">Lab report</p><h2 class="rtitle">Investigation 3: Circular Motion</h2><p class="note">Your data, graphs and setup picture come from the animation when you tap <b>Send graph &amp; data to report</b>. Your writing saves on this device as you type.</p></div><div class="progress"><div class="bar"><span id="progBar"></span></div><span class="note" id="progText"></span></div></div>';
+    h+='<div class="rinfo">'+INFO.map(function(i){ return '<label>'+esc(i[1])+'<input type="'+(i[0]==="date"?"date":"text")+'" id="f_'+i[0]+'" data-key="'+i[0]+'" value="'+esc(val(i[0]))+'"></label>'; }).join("")+'</div>';
+    SECTIONS.forEach(function(sec){
+      h+='<details class="rsec" id="sec_'+sec.id+'" open><summary><span>'+esc(sec.title)+'</span>'+(sec.sp?'<span class="sp">'+esc(sec.sp)+'</span>':'')+'<span class="chip" id="chip_'+sec.id+'"></span></summary><div class="rbody">';
+      if(sec.auto==="fbd"){
+        h+='<div class="cap"><h4>Free-body diagram of the plane</h4><p class="note">Tick every force acting on the plane while it flies in its circle. Ignore the propeller\'s push and air drag: they act along the flight path and cancel. Not every option is a real force.</p><div class="fbdgrid"><fieldset class="fbdset"><legend>Forces on the plane</legend>'+
+          FORCES.map(function(f){ return '<label class="rrow"><input type="checkbox" id="fbd_'+f[0]+'" data-fbd="'+f[0]+'"'+(R.fbd[f[0]]?" checked":"")+'><span><b>'+esc(f[1])+'</b> ('+esc(f[2])+')</span></label>'; }).join("")+
+          '</fieldset><fieldset class="fbdset"><legend>Analysis aid</legend><label class="rrow"><input type="checkbox" id="fbd_comp" data-fbd="comp"'+(R.fbd.comp?" checked":"")+'><span>Show the tension split into horizontal and vertical components</span></label></fieldset></div><img class="graph" id="fbdImg" alt="Your free-body diagram" src="'+drawFBD()+'"></div>';
+      }
+      if(sec.auto==="design"){
+        h+='<p class="note"><b>Apparatus (virtual):</b> battery-powered toy plane hung from a swivel on the ceiling by a light string (string length 0.40–1.90 m; the plane\'s centre is 6 cm below the hook), meterstick, light gate or hand stopwatch for checking the period, fresh or worn AA batteries.</p>';
+        h+= R.caps ? '<div class="cap"><h4>Setup pictures (captured from the animation)</h4>'+(R.caps.stage3d?'<img alt="3D view of the setup" src="'+R.caps.stage3d+'">':'')+'<img alt="Setup diagram" src="'+R.caps.stage+'"></div>' : emptyBox(NOT_SENT);
+      }
+      if(sec.auto==="data"){
+        if(!R.caps) h+=emptyBox(NOT_SENT); else { var t=dataTable();
+          h+='<div class="cap"><h4>Length and timing measurements</h4><div class="tablewrap"><table class="rtable"><thead><tr>'+t.head.map(function(x){return '<th>'+esc(x)+'</th>';}).join("")+'</tr></thead><tbody>'+t.body.map(function(r){return '<tr>'+r.map(function(x){return '<td class="num">'+esc(x)+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table></div><p class="note">L is measured from the pivot to the plane\'s centre, R from the centre of the circle to the plane\'s centre, h from the ceiling to the plane of the circle. A dash means not measured.</p></div>'; }
+      }
+      if(sec.auto==="predict") h+=predictHTML();
+      if(sec.auto==="analysis") h+=analysisHTML();
+      if(sec.auto==="unc") h+='<div class="cap"><h4>Calculated from your data</h4><ul class="fit">'+uncLines().map(function(l){return '<li>'+esc(l)+'</li>';}).join("")+'</ul></div>';
+      if(sec.auto==="rubric") h+='<p class="note">These descriptions summarize what "Proficient" means in the College Board rubric for this investigation. Tick each one your report shows.</p><div class="rubric">'+RUBRIC.map(function(r){ return '<label class="rrow"><input type="checkbox" id="chk_'+r[0].replace(".","_")+'" data-check="'+r[0]+'"'+(R.checks[r[0]]?" checked":"")+'><span><b>SP '+r[0]+' '+esc(r[1])+'.</b> '+esc(r[2])+'</span></label>'; }).join("")+'</div>';
+      sec.fields.forEach(function(f){ h+=fieldHTML(f); });
+      h+='</div></details>';
+    });
+    h+='<div class="rexport"><div class="btns"><button type="button" class="primary" id="dlDocx" hidden>Download report (Word)</button><button type="button" id="copyReport">Copy report as text</button><button type="button" id="clearReport">Clear report</button></div><p class="status" id="exportStatus" aria-live="polite"></p><p class="note" id="saveState"></p></div>';
+    $("report").innerHTML=h;
+    Array.prototype.forEach.call(document.querySelectorAll("#report [data-key]"),function(el){ autoGrow(el); el.addEventListener("input",function(){ R.fields[el.dataset.key]=el.value; autoGrow(el); persist(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("#report [data-check]"),function(el){ el.addEventListener("change",function(){ R.checks[el.dataset.check]=el.checked; persist(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("#report [data-fbd]"),function(el){ el.addEventListener("change",function(){ R.fbd[el.dataset.fbd]=el.checked; $("fbdImg").src=drawFBD(); persist(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("#report [data-pred]"),function(el){ el.addEventListener("input",function(){
+      var id=el.dataset.pred; R.pred[id]=R.pred[id]||{}; R.pred[id][el.dataset.f]=el.value;
+      var r=R.caps.rows.filter(function(x){return x.id===id;})[0], c=predCalc(r);
+      $("pd_"+id).textContent=c.pd===null?"–":c.pd.toFixed(1)+"%";
+      $("pu_"+id).innerHTML="±"+c.u.toFixed(1)+"%"+(c.ok===null?"":(c.ok?' <span class="okchip">within</span>':' <span class="nochip">outside</span>'));
+      persist(); }); });
+    $("copyReport").addEventListener("click",copyReport);
+    var armed=false;
+    $("clearReport").addEventListener("click",function(){ var b=this;
+      if(!armed){ armed=true; b.textContent="Tap again to clear everything"; setTimeout(function(){ armed=false; b.textContent="Clear report"; },3500); return; }
+      R={fields:{date:new Date().toISOString().slice(0,10)},checks:{},caps:null,pred:{},fbd:{}}; persist(); buildReport(); $("exportStatus").textContent="Report cleared."; });
+    if(downloadsNS){ $("dlDocx").hidden=false; $("dlDocx").onclick=downloadDocx; }
+    updateProgress();
+  }
+  function autoGrow(el){ if(el.tagName!=="TEXTAREA") return; el.style.height="auto"; el.style.height=(el.scrollHeight+2)+"px"; }
+  function updateProgress(){
+    var total=0, done=0;
+    SECTIONS.forEach(function(sec){
+      var t=0,d=0; sec.fields.forEach(function(f){ t++; if(answered(f)) d++; });
+      if(sec.auto==="fbd"){ t++; if(fbdDone()) d++; }
+      if(sec.auto==="design"||sec.auto==="data"){ t++; if(R.caps) d++; }
+      if(sec.auto==="predict"){ t++; if(predCount()>=3 || (predRows().length && predCount()===predRows().length)) d++; }
+      if(sec.auto==="analysis"){ t+=2; if(R.caps&&R.caps.graphs){ if(R.caps.graphs.T2h) d++; if(R.caps.graphs.TL||R.caps.graphs.thL||R.caps.graphs.vL) d++; } }
+      if(sec.auto==="rubric"){ RUBRIC.forEach(function(r){ t++; if(R.checks[r[0]]) d++; }); }
+      total+=t; done+=d; var chip=$("chip_"+sec.id); if(chip){ chip.textContent=d+"/"+t; chip.className="chip"+(d===t?" done":""); }
+    });
+    if($("progBar")){ $("progBar").style.width=(done/total*100)+"%"; $("progText").textContent=done+" of "+total+" items complete"; }
+  }
+
+  // ---------- export ----------
+  function predTableRows(){ return predRows().map(function(r){ var p=R.pred[r.id]||{}, c=predCalc(r);
+    return [R.caps.rows.indexOf(r)+1,f3(r.L),f3(r.R),f3(r.h),p.th||"–",p.T||"–",r.T.toFixed(3),c.pd===null?"–":c.pd.toFixed(1)+"%","±"+c.u.toFixed(1)+"%"+(c.ok===null?"":(c.ok?" (within)":" (outside)"))]; }); }
+  var PRED_HEAD=["#","L (m)","R (m)","h (m)","Your θ (°)","Your predicted T (s)","Measured T (s)","% difference","Uncertainty"];
+  function plainReport(){
+    var Lx=["AP Physics 1 Investigation 3: Circular Motion — Lab Report",""];
+    INFO.forEach(function(i){ Lx.push(i[1]+": "+val(i[0])); });
+    SECTIONS.forEach(function(sec){
+      Lx.push("",sec.title.toUpperCase()+(sec.sp?" ("+sec.sp+")":""));
+      if(sec.auto==="fbd") Lx.push("Free-body diagram: "+fbdChosen());
+      if(sec.auto==="data"&&R.caps){ var t=dataTable(); Lx.push(t.head.join("\t")); t.body.forEach(function(r){ Lx.push(r.join("\t")); }); }
+      if(sec.auto==="predict"&&R.caps){ Lx.push(PRED_HEAD.join("\t")); predTableRows().forEach(function(r){ Lx.push(r.join("\t")); }); }
+      if(sec.auto==="analysis"&&R.caps) ["TL","thL","vL","T2h"].forEach(function(v){ var gph=R.caps.graphs[v]; if(gph){ Lx.push(VIEWNAME[v]); gph.lines.forEach(function(l){ Lx.push("• "+l); }); } });
+      if(sec.auto==="unc") uncLines().forEach(function(l){ Lx.push("• "+l); });
+      sec.fields.forEach(function(f){ Lx.push("Q: "+f.label, val(f.key,f.def).trim()||"(no answer)"); });
+      if(sec.auto==="rubric") RUBRIC.forEach(function(r){ Lx.push("["+(R.checks[r[0]]?"x":" ")+"] SP "+r[0]+" "+r[1]+": "+r[2]); });
+    });
+    return Lx.join("\n");
+  }
+  function copyReport(){ var txt=plainReport();
+    try{ navigator.clipboard.writeText(txt).then(function(){ $("exportStatus").textContent="Report copied as text. Graphs and diagrams are only in the Word download."; },function(){ $("exportStatus").textContent="Your browser blocked copying."; }); }catch(e){ $("exportStatus").textContent="Your browser blocked copying."; } }
+  var downloadsNS=null, dlAsked=false;
+  // outside Claude (a normal website), save the Word file with an ordinary browser download
+  var BROWSER_DL={save:function(o){ return new Promise(function(res,rej){ try{ var url=URL.createObjectURL(o.data), a=document.createElement("a"); a.href=url; a.download=o.filename; a.rel="noopener"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },4000); res({status:"downloaded"}); }catch(e){ rej(e); } }); }};
+  function initDownloads(){ if(dlAsked) return; try{ if(!(window.claude && window.claude.use)){ if(!downloadsNS){ downloadsNS=BROWSER_DL; if($("dlDocx")){ $("dlDocx").hidden=false; $("dlDocx").onclick=downloadDocx; } } return; } dlAsked=true;
+    window.claude.use("downloads").then(function(ns){ downloadsNS=ns; if(ns&&$("dlDocx")){ $("dlDocx").hidden=false; $("dlDocx").onclick=downloadDocx; } }).catch(function(){}); }catch(e){} }
+  initDownloads(); window.addEventListener("load",initDownloads); setTimeout(initDownloads,1500);
+  function loadDocx(){ return new Promise(function(res,rej){ if(window.docx) return res(window.docx); var sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"; sc.onload=function(){ window.docx?res(window.docx):rej(new Error("no docx")); }; sc.onerror=function(){ rej(new Error("load failed")); }; document.head.appendChild(sc); }); }
+  function b64bytes(u){ var b=atob(u.split(",")[1]), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+  function buildDocx(D){
+    var C=[];
+    var Pp=function(text,o){ o=o||{}; return new D.Paragraph({children:[new D.TextRun({text:text,bold:!!o.bold,italics:!!o.it,color:o.color})],heading:o.h,spacing:{after:o.after===undefined?120:o.after}}); };
+    var cell=function(t,b){ return new D.TableCell({children:[new D.Paragraph({children:[new D.TextRun({text:String(t),bold:!!b,size:18})]})]}); };
+    var table=function(head,body){ return new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:[new D.TableRow({tableHeader:true,children:head.map(function(x){return cell(x,true);})})].concat(body.map(function(r){ return new D.TableRow({children:r.map(function(x){return cell(x);})}); }))}); };
+    var img=function(u,w,hh){ return new D.Paragraph({children:[new D.ImageRun({data:b64bytes(u),transformation:{width:w,height:hh}})]}); };
+    var bullet=function(t){ return new D.Paragraph({text:t,bullet:{level:0}}); };
+    var none=function(t){ C.push(Pp(t||"Not sent from the animation yet.",{it:true})); };
+    C.push(Pp("AP Physics 1 Investigation 3: Circular Motion",{h:D.HeadingLevel.TITLE})); C.push(Pp("Lab report",{it:true}));
+    C.push(table(["Item","Details"],INFO.map(function(i){ return [i[1],val(i[0])]; })));
+    SECTIONS.forEach(function(sec){
+      C.push(Pp(sec.title+(sec.sp?"  ("+sec.sp+")":""),{h:D.HeadingLevel.HEADING_1}));
+      if(sec.auto==="fbd"){ C.push(Pp("Free-body diagram of the plane",{h:D.HeadingLevel.HEADING_2})); C.push(img(drawFBD(),560,300)); C.push(Pp("Forces chosen: "+fbdChosen())); }
+      if(sec.auto==="design"){ C.push(Pp("Apparatus (virtual): battery-powered toy plane hung from a swivel on the ceiling by a light string (string length 0.40–1.90 m; the plane's centre is 6 cm below the hook), meterstick, light gate or hand stopwatch for checking the period, fresh or worn AA batteries."));
+        if(R.caps){ if(R.caps.stage3d) C.push(img(R.caps.stage3d,560,Math.round(560*R.caps.ratio3d))); C.push(img(R.caps.stage,560,Math.round(560*R.caps.ratio))); } else none(); }
+      if(sec.auto==="data"){ if(R.caps){ var t=dataTable(); C.push(table(t.head,t.body)); C.push(Pp("L: pivot to the plane's centre. R: centre of the circle to the plane's centre. h: ceiling to the plane of the circle. A dash means not measured.",{it:true})); } else none(); }
+      if(sec.auto==="predict"){ if(R.caps&&predRows().length){ C.push(table(PRED_HEAD,predTableRows())); C.push(Pp("Percent difference = |predicted − measured| ÷ measured × 100, with the timed period as the reference. Uncertainty in the prediction comes from L ±0.3 cm and R ±1.5 cm.",{it:true})); } else none("No trials with both L and R (or h) sent yet."); }
+      if(sec.auto==="analysis"){ ["TL","thL","vL","T2h"].forEach(function(v){ C.push(Pp(VIEWNAME[v],{h:D.HeadingLevel.HEADING_2})); var gph=R.caps&&R.caps.graphs[v]; if(gph){ C.push(img(gph.img,560,320)); gph.lines.forEach(function(l){ C.push(bullet(l)); }); } else none("Graph not sent yet."); }); }
+      if(sec.auto==="unc") uncLines().forEach(function(l){ C.push(bullet(l)); });
+      sec.fields.forEach(function(f){ C.push(Pp(f.label,{bold:true,after:60})); var a=val(f.key,f.def).trim(); if(a) a.split("\n").forEach(function(l){ C.push(Pp(l,{after:40})); }); else C.push(Pp("(no answer)",{it:true,color:"888888"})); });
+      if(sec.auto==="rubric") C.push(table(["Science practice","Proficient looks like","Shown in my report?"],RUBRIC.map(function(r){ return ["SP "+r[0]+" "+r[1],r[2],R.checks[r[0]]?"Yes":"Not yet"]; })));
+    });
+    return new D.Document({creator:val("name")||"Student",title:"Investigation 3 lab report",styles:{default:{document:{run:{font:"Calibri",size:22}}}},sections:[{children:C}]});
+  }
+  function downloadDocx(){ var st=$("exportStatus"); st.textContent="Building your Word file…";
+    loadDocx().then(function(D){ return D.Packer.toBlob(buildDocx(D)); }).then(function(blob){
+      var nm=(val("name")||"student").trim().replace(/[^\w\- ]+/g,"").replace(/\s+/g,"-")||"student";
+      return downloadsNS.save({filename:"Investigation-3-Circular-Motion-"+nm+".docx",data:blob}); })
+    .then(function(r){ st.textContent = r&&r.status==="delivered" ? "Report sent." : "Report downloaded. Open it in Word or Google Docs."; })
+    .catch(function(e){ var code=e&&e.code; st.textContent = code==="declined"?"Download cancelled.":code==="host_unavailable"?"This app can't save files. Open the lab in a web browser to download.":code==="rate_limited"?"A download is already waiting for your answer.":"Couldn't build the Word file here. Use Copy report as text instead."; }); }
+
+  // ---------- start ----------
+  buildReport();
+  window.addEventListener("resize",resize);
+  // =====================================================================
+  // EXAM PRACTICE: AP Physics 1 Experimental Design and Analysis format
+  // =====================================================================
+  var EXQ={
+    T:{lab:"T",u:"s",f:function(r){return r.T;}}, T2:{lab:"T²",u:"s²",f:function(r){return r.T*r.T;}}, iT:{lab:"1/T",u:"1/s",f:function(r){return 1/r.T;}},
+    L:{lab:"L",u:"m",f:function(r){return r.L;}}, R:{lab:"R",u:"m",f:function(r){return r.R;}}, R2:{lab:"R²",u:"m²",f:function(r){return r.R*r.R;}},
+    H:{lab:"L·cos θ",u:"m",f:function(r){return Math.sqrt(Math.max(r.L*r.L-r.R*r.R,0));}}, sH:{lab:"√(L·cos θ)",u:"m^½",f:function(r){return Math.sqrt(Math.sqrt(Math.max(r.L*r.L-r.R*r.R,0)));}},
+    r:{lab:"r",u:"m",f:function(r){return r.r;}}, sr:{lab:"√r",u:"m^½",f:function(r){return Math.sqrt(r.r);}}
+  };
+  var UNITS=["s","s²","1/s","m","m²","m^½","m/s","kg"];
+  var MH=0.200, MST=0.015, P4=4*Math.PI*Math.PI;
+  var TASKS={
+    a:{ name:"Task 1", short:"g from a conical pendulum",
+      intro:"A toy plane on a string flies in a horizontal circle of radius R. The string, of length L from the pivot to the plane, makes an angle θ with the vertical, where sin θ = R/L. Students change the string length and, for each length, measure L, R and the period T. They want to determine g from the slope of a linear graph.",
+      equip:"a meterstick and a stopwatch",
+      rel:"T = 2π·√(L·cos θ ÷ g), where L·cos θ = √(L² − R²)", target:"g", tunit:"m/s²",
+      cols:[["L","L (m)",3],["R","R (m)",3],["T","T (s)",3]], qs:["T","T2","L","R","H","sH"],
+      good:function(y,x){ return (y==="T2"&&x==="H")?1:(y==="H"&&x==="T2")?-1:(y==="T"&&x==="sH")?2:(y==="sH"&&x==="T")?-2:0; },
+      mc:["g = 4π² ÷ slope","g = 4π² × slope","g = 4π² ÷ slope²","g = 4π² × slope²","g = slope"], mcOk:{"1":0,"-1":1,"2":2,"-2":3},
+      calc:function(sl,o){ return o===1?P4/sl:o===-1?P4*sl:o===2?P4/(sl*sl):P4*sl*sl; },
+      truth:function(){ return G; }, tol:0.05,
+      exA1:"For each string length, measure L from the pivot to the centre of the plane and R from the point under the pivot to the centre of the plane's path, with the meterstick. Time 10 laps with the stopwatch and divide by 10 to get T. Repeat for at least five string lengths.",
+      exA2:"Time 10 laps instead of one, so reaction time is a small part of the total, and measure R at several points around the circle and average.",
+      exB:"Plot T² on the vertical axis against L·cos θ on the horizontal axis. Because T² = (4π²/g)·L·cos θ, the slope equals 4π²/g, so g = 4π² ÷ slope.",
+      setup:function(){}, src:"the lab, with L and R measured on each run" },
+    b:{ name:"Task 2", short:"Mass of a whirled stopper",
+      intro:"A rubber stopper of unknown mass m is whirled in a horizontal circle on a string that passes through a vertical tube. The string's other end holds a hanging mass of 0.200 kg, which supplies the tension and stays at rest. Students change the radius r of the circle and measure the period T for each radius. They want to determine m from the slope of a linear graph.",
+      equip:"a meterstick, a stopwatch and a paper clip to mark the string",
+      rel:"T² = [4π²m ÷ (Mg)]·r, where M = 0.200 kg is the hanging mass", target:"m", tunit:"kg",
+      cols:[["r","r (m)",3],["T","T (s)",3]], qs:["T","T2","iT","r","sr"],
+      good:function(y,x){ return (y==="T2"&&x==="r")?1:(y==="r"&&x==="T2")?-1:(y==="T"&&x==="sr")?2:(y==="sr"&&x==="T")?-2:0; },
+      mc:["m = slope·Mg ÷ 4π²","m = Mg ÷ (4π²·slope)","m = slope²·Mg ÷ 4π²","m = Mg ÷ (4π²·slope²)"], mcOk:{"1":0,"-1":1,"2":2,"-2":3},
+      calc:function(sl,o){ var w=MH*G; return o===1?sl*w/P4:o===-1?w/(P4*sl):o===2?sl*sl*w/P4:w/(P4*sl*sl); },
+      truth:function(){ return MST; }, tol:0.08,
+      exA1:"Mark the string with a paper clip so the radius r stays fixed, and measure r from the top of the tube to the centre of the stopper with the meterstick. Whirl the stopper so the clip stays just below the tube, and time 20 revolutions with the stopwatch; T is the time divided by 20. Repeat for at least five radii.",
+      exA2:"Time 20 revolutions and repeat each radius three times, averaging T.",
+      exB:"Plot T² on the vertical axis against r on the horizontal axis. The slope equals 4π²m ÷ (Mg), so m = slope × Mg ÷ 4π².",
+      setup:null, src:"" },
+    c:{ name:"Task 3", short:"Speed of the plane from T vs R",
+      intro:"The toy plane always flies at the same speed v, whatever the string length. Students change the string length and measure the radius R of the circle and the period T. They want to determine v from the slope of a linear graph.",
+      equip:"a meterstick and a stopwatch",
+      rel:"T = (2π ÷ v)·R", target:"v", tunit:"m/s",
+      cols:[["R","R (m)",3],["T","T (s)",3]], qs:["T","T2","iT","R","R2"],
+      good:function(y,x){ return (y==="T"&&x==="R")?1:(y==="R"&&x==="T")?-1:0; },
+      mc:["v = 2π ÷ slope","v = 2π × slope","v = slope","v = slope ÷ 2π"], mcOk:{"1":0,"-1":1},
+      calc:function(sl,o){ return o===1?TAU/sl:TAU*sl; },
+      truth:function(rs){ return rs.length&&rs[0].batt==="worn"?1.6:2.0; }, tol:0.06,
+      exA1:"For each string length, measure the radius R of the plane's circle from the point directly below the pivot to the centre of the plane with the meterstick. Time 10 laps with the stopwatch and divide by 10 to get T. Repeat for at least five string lengths.",
+      exA2:"Time 10 laps instead of one, and measure R at several points around the circle and average.",
+      exB:"Plot T on the vertical axis against R on the horizontal axis. Because T = (2π/v)·R, the slope equals 2π/v, so v = 2π ÷ slope.",
+      setup:function(){}, src:"the lab, with R measured on each run" }
+  };
+  var EX={task:"a", data:{a:[],b:[],c:[]}, ans:{a:{},b:{},c:{}}};
+  var EXSTORE="ap1-inv3-exam-v1";
+  try{ var ev=JSON.parse(localStorage.getItem(EXSTORE)||"null"); if(ev&&ev.ans) EX=ev; }catch(e){}
+  function exSave(){ try{ localStorage.setItem(EXSTORE,JSON.stringify(EX)); }catch(e){} }
+  function T(){ return TASKS[EX.task]; }
+  function A(){ return EX.ans[EX.task]; }
+  function exRows(){ return EX.data[EX.task]; }
+  function labRows(k){
+    if(k==="b") return [];
+    return rows().filter(function(r){ return r.R!==null && (k==="c" || r.L!==null); }).map(function(r){ return {L:r.L,R:r.R,T:r.T,batt:r.batt}; });
+  }
+  function genRows(k){
+    if(k==="b") return [0.30,0.45,0.60,0.75,0.90,1.05].map(function(r){ return {r:r,T:Math.round(TAU*Math.sqrt(MST*r/(MH*G))*(1+gauss()*0.012)*1000)/1000}; });
+    var keep=s.S, out=[0.45,0.7,0.95,1.2,1.45,1.7].map(function(S){ s.S=S; var ss=steady(); return {L:Math.round((ss.L+gauss()*ERR.L)*1000)/1000, R:Math.round((ss.R+gauss()*ERR.R*0.6)*1000)/1000, T:Math.round(ss.T*(1+gauss()*0.004)*1000)/1000, batt:s.batt}; });
+    s.S=keep; return out;
+  }
+  function examDataChanged(){ if($("exTask")) renderExamDataNote(); }
+  function num(v){ var x=parseFloat(String(v).replace(",",".")); return isFinite(x)?x:null; }
+  function close(a,b,tol){ return a!=null && b!=null && Math.abs(a-b)<=Math.abs(b)*tol+1e-9; }
+  function orient(){ var a=A(); return a.by&&a.bx ? T().good(a.by,a.bx) : 0; }
+
+  // ---------- scoring ----------
+  function plotted(){ var a=A(); return (a.tbl||[]).map(function(p){return [num(p[0]),num(p[1])];}).filter(function(p){return p[0]!=null&&p[1]!=null;}); }
+  function lineSlope(){ var a=A(); if(!a.h1||!a.h2||a.h2[0]===a.h1[0]) return null; return (a.h2[1]-a.h1[1])/(a.h2[0]-a.h1[0]); }
+  function score(){
+    var a=A(), t=T(), o=orient(), rs=exRows(), pts={};
+    pts.A1=a.sA1?1:0; pts.A2=a.sA2?1:0;
+    pts.B1=o!==0?1:0;
+    pts.B2=(o!==0 && a.bmc!=null && +a.bmc===t.mcOk[String(o)])?1:0;
+    var yq=a.cy||a.by, okQ = yq && yq===a.by && a.cu===EXQ[yq].u;
+    pts.C1=(a.by && okQ)?1:0;
+    var pp=plotted();
+    var xs=pp.map(function(p){return p[0];}), ys=pp.map(function(p){return p[1];});
+    var xm=num(a.xmax), ym=num(a.ymax);
+    pts.C2=(xm&&ym&&pp.length && Math.max.apply(null,xs)<=xm && Math.max.apply(null,ys)<=ym && Math.max.apply(null,xs)>=xm*0.35 && Math.max.apply(null,ys)>=ym*0.35)?1:0;
+    var okVals=a.by&&a.bx&&rs.length&&pp.length===rs.length&&!a.assisted&&rs.every(function(r,i){ return close(pp[i][0],EXQ[a.bx].f(r),0.025)&&close(pp[i][1],EXQ[a.by].f(r),0.025); });
+    pts.C3=okVals?1:0;
+    var ls=lineSlope(), lf=pp.length>1?linfit(xs,ys):null, okLine=false;
+    if(ls!=null && lf){ var b0=a.h1[1]-ls*a.h1[0], res=pp.reduce(function(s2,p){return s2+Math.abs(p[1]-(ls*p[0]+b0));},0)/pp.length, span=Math.max.apply(null,ys)-Math.min.apply(null,ys)||1; okLine=close(ls,lf.m,0.12) && res<=0.08*span; }
+    pts.C4=okLine?1:0;
+    var sd=num(a.dslope), dv=num(a.dval);
+    pts.D1=(o!==0 && ls!=null && close(sd,ls,0.05) && dv!=null && close(dv,t.calc(sd,o),0.03))?1:0;
+    var tr=t.truth(rs);
+    pts.D2=(dv!=null && (t.tolAbs!=null ? Math.abs(dv-tr)<=t.tolAbs : Math.abs(dv-tr)<=tr*t.tol))?1:0;
+    return pts;
+  }
+  var PTNAME={A1:"Procedure: what is measured and how",A2:"A way to reduce uncertainty",B1:"Axes that give a straight line",B2:"How the slope gives the answer",C1:"Vertical axis labelled with quantity and unit",C2:"Linear scales that fit the data",C3:"Points calculated and plotted correctly",C4:"A best-fit line that follows the trend",D1:"Slope from your line, used in the right relationship",D2:"Final value in the accepted range"};
+
+  // ---------- UI ----------
+  function esc2(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
+  function renderExamDataNote(){
+    var n=labRows(EX.task).length, el=$("exLabNote"); if(!el) return;
+    if(!T().setup){ el.textContent="This setup is not in the simulation, so use a practice data set."; return; }
+    el.textContent = n>=4 ? "Your lab has "+n+" usable trials for this task ("+T().src+")." : "Your lab has "+n+" usable trials for this task. Collect at least 4 in "+T().src+", or generate a practice set.";
+  }
+  function qOpts(sel){ return '<option value="">choose…</option>'+T().qs.map(function(k){ return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+EXQ[k].lab+'</option>'; }).join(""); }
+  function renderExam(){
+    var t=T(), a=A(), rs=exRows(), o=orient();
+    var h='<div class="exhead"><div><p class="eyebrow">Exam practice · AP Physics 1 Experimental Design and Analysis</p><h2 class="rtitle">Practise the lab question the way it is scored</h2>'+
+      '<p class="note">Each task follows the four parts of the free-response lab question and is scored out of 10 points, the way the College Board scores it. Write your answers before you check them.</p></div></div>';
+    h+='<div class="seg extabs" id="exTask" role="group" aria-label="Task">'+Object.keys(TASKS).map(function(k){ return '<button type="button" data-ex="'+k+'" aria-pressed="'+(k===EX.task)+'">'+TASKS[k].name+': '+TASKS[k].short+'</button>'; }).join("")+'</div>';
+    h+='<div class="exscen"><p>'+esc2(t.intro)+'</p><p><b>Equipment available:</b> '+esc2(t.equip)+'.</p></div>';
+    // Part A
+    h+='<div class="expart"><h3>Part A</h3><div class="rfield"><label for="exA1">i. Describe an experimental procedure to collect the data needed to determine '+t.target+' using a linear graph. Name the quantities you measure and how you measure them.</label><textarea id="exA1" data-a="A1t" rows="4">'+esc2(a.A1t)+'</textarea></div>'+
+      '<div class="rfield"><label for="exA2">ii. Describe one way to reduce experimental uncertainty.</label><textarea id="exA2" data-a="A2t" rows="2">'+esc2(a.A2t)+'</textarea></div>'+
+      '<button type="button" class="exbtn" data-xa="checkA">Check part A</button>'+
+      (a.showA?'<div class="excheck"><p><b>Point A1</b> is earned for a procedure that measures the quantities needed for the graph, with the equipment listed. <b>Point A2</b> is earned for a reasonable way to reduce uncertainty, such as repeating and averaging.</p><p class="note"><b>Example response:</b> '+esc2(t.exA1)+' '+esc2(t.exA2)+'</p><label class="rrow"><input type="checkbox" data-self="sA1"'+(a.sA1?" checked":"")+'><span>My procedure earns A1</span></label><label class="rrow"><input type="checkbox" data-self="sA2"'+(a.sA2?" checked":"")+'><span>My answer earns A2</span></label></div>':'')+'</div>';
+    // Table 1
+    h+='<div class="expart"><h3>Data</h3><p class="note">The students’ data, Table 1. Use data you collected in the lab, or generate a practice set.</p><div class="btns">'+(t.setup?'<button type="button" class="exbtn" data-xa="useLab">Use my lab data</button><button type="button" class="exbtn" data-xa="setup">Go to the lab for this task</button>':'')+'<button type="button" class="exbtn" data-xa="gen">Generate a practice data set</button></div><p class="note" id="exLabNote"></p>';
+    if(rs.length){ h+='<div class="tablewrap"><table class="rtable"><thead><tr><th>Trial</th>'+t.cols.map(function(c){return '<th>'+c[1]+'</th>';}).join("")+'</tr></thead><tbody>'+rs.map(function(r,i){ return '<tr><td>'+(i+1)+'</td>'+t.cols.map(function(c){return '<td class="num">'+r[c[0]].toFixed(c[2])+'</td>';}).join("")+'</tr>'; }).join("")+'</tbody></table></div>'; }
+    h+='</div>';
+    // Part B
+    h+='<div class="expart"><h3>Part B</h3><p class="note">The students correctly determine that '+esc2(t.rel)+'.</p>'+
+      '<div class="axes"><label>i. Vertical axis<select data-a="by">'+qOpts(a.by)+'</select></label><label>Horizontal axis<select data-a="bx">'+qOpts(a.bx)+'</select></label></div>'+
+      '<div class="rfield"><label for="exBt">ii. Describe how the slope of your graph is related to '+t.target+'.</label><textarea id="exBt" data-a="Bt" rows="2">'+esc2(a.Bt)+'</textarea></div>'+
+      '<p class="note">Then choose the relationship that matches your axes:</p><div class="exmc">'+t.mc.map(function(m,i){ return '<label class="rrow"><input type="radio" name="exmc" data-mc="'+i+'"'+(+a.bmc===i&&a.bmc!=null?" checked":"")+'><span>'+esc2(m)+'</span></label>'; }).join("")+'</div>'+
+      '<button type="button" class="exbtn" data-xa="checkB">Check part B</button>'+
+      (a.showB?'<div class="excheck"><p>'+(o!==0?'<b class="ok">B1 earned.</b> These axes give a straight line.':'<b class="no">B1 not earned.</b> With these axes the graph would curve. Look at the relationship: which quantity is proportional to which?')+' '+(score().B2?'<b class="ok">B2 earned.</b>':'<b class="no">B2 not earned.</b> '+(o===0?'It depends on choosing straight-line axes first.':'For your axes, work out what the slope equals from the relationship.'))+'</p><p class="note"><b>Example response:</b> '+esc2(t.exB)+'</p></div>':'')+'</div>';
+    // Part C
+    var ycand=a.cy||a.by||"";
+    h+='<div class="expart"><h3>Part C</h3><p class="note">Create the graph. Label the vertical axis with the quantity and its unit, choose linear scales, calculate the values to plot (Table 2), plot them, and drag the two handles to draw your best-fit line.</p>'+
+      '<div class="axes"><label>Vertical axis quantity<select data-a="cy">'+qOpts(ycand)+'</select></label><label>Unit<select data-a="cu"><option value="">choose…</option>'+UNITS.map(function(u){return '<option'+(u===a.cu?' selected':'')+'>'+u+'</option>';}).join("")+'</select></label>'+
+      '<label>Vertical axis maximum<input type="text" inputmode="decimal" data-a="ymax" value="'+esc2(a.ymax)+'"></label><label>Horizontal axis maximum<input type="text" inputmode="decimal" data-a="xmax" value="'+esc2(a.xmax)+'"></label></div>';
+    if(rs.length && a.by && a.bx){
+      a.tbl=a.tbl&&a.tbl.length===rs.length?a.tbl:rs.map(function(){return ["",""];});
+      h+='<p class="note"><b>Table 2.</b> Calculate '+EXQ[a.bx].lab+' and '+EXQ[a.by].lab+' for each trial.</p><div class="tablewrap"><table class="rtable extbl"><thead><tr><th>Trial</th><th>'+EXQ[a.bx].lab+' ('+EXQ[a.bx].u+')</th><th>'+EXQ[a.by].lab+' ('+EXQ[a.by].u+')</th></tr></thead><tbody>'+
+        a.tbl.map(function(p,i){ return '<tr><td>'+(i+1)+'</td><td><input type="text" inputmode="decimal" data-tb="'+i+'" data-c="0" value="'+esc2(p[0])+'"></td><td><input type="text" inputmode="decimal" data-tb="'+i+'" data-c="1" value="'+esc2(p[1])+'"></td></tr>'; }).join("")+'</tbody></table></div>'+
+        '<div class="btns"><button type="button" class="exbtn primary" data-xa="plot">Plot my points</button><button type="button" class="exbtn" data-xa="assist">Calculate Table 2 for me (no credit for C3)</button></div>';
+    } else h+='<p class="note">Choose the axes in Part B and load data to fill in Table 2.</p>';
+    h+='<div class="exgraph"><svg id="exSvg" viewBox="0 0 560 390" role="img" aria-label="Your graph"></svg></div></div>';
+    // Part D
+    var ls=lineSlope();
+    h+='<div class="expart"><h3>Part D</h3><p class="note">Using your best-fit line, calculate an experimental value for '+t.target+'. Take the slope from two points on your line, not from data points.'+(ls!=null?' Your line passes through ('+fmt(a.h1[0])+', '+fmt(a.h1[1])+') and ('+fmt(a.h2[0])+', '+fmt(a.h2[1])+').':'')+'</p>'+
+      '<div class="axes"><label>Slope of your line<input type="text" inputmode="decimal" data-a="dslope" value="'+esc2(a.dslope)+'"></label><label>'+t.target+(t.tunit?' ('+t.tunit+')':'')+'<input type="text" inputmode="decimal" data-a="dval" value="'+esc2(a.dval)+'"></label></div>'+
+      '<div class="btns"><button type="button" class="exbtn primary" data-xa="score">Score my answer</button><button type="button" class="exbtn" data-xa="model">Show the model answer</button><button type="button" class="exbtn" data-xa="reset">Start this task again</button></div>';
+    if(a.showScore){ var sc=score(), tot=0; Object.keys(sc).forEach(function(k){tot+=sc[k];});
+      h+='<div class="exscore"><p class="exbig">'+tot+' / 10</p><ul>'+Object.keys(PTNAME).map(function(k){ return '<li class="'+(sc[k]?'ok':'no')+'"><b>'+k+'</b> '+(sc[k]?'✓':'✗')+' '+PTNAME[k]+((k==="A1"||k==="A2")?' (self-checked)':'')+(k==="C3"&&a.assisted?' (Table 2 was calculated for you)':'')+'</li>'; }).join("")+'</ul>'+
+        '<p class="note">The accepted range for '+t.target+' is '+(t.tolAbs!=null?fmt(t.truth(rs)-t.tolAbs)+' to '+fmt(t.truth(rs)+t.tolAbs):fmt(t.truth(rs)*(1-t.tol))+' to '+fmt(t.truth(rs)*(1+t.tol))+' '+t.tunit)+', set the way the scoring guidelines set a range.</p></div>'; }
+    if(a.showModel && rs.length){ var oo=1, xk=Object.keys(EXQ).filter(function(k){return t.good(k,"x")===1;}); var best=bestAxes(); var xs2=rs.map(EXQ[best.x].f), ys2=rs.map(EXQ[best.y].f), f=linfit(xs2,ys2);
+      h+='<div class="excheck"><p><b>Model answer</b></p><p class="note">'+esc2(t.exA1)+' '+esc2(t.exA2)+'</p><p class="note">'+esc2(t.exB)+'</p><p class="note">With this data, the best-fit slope is about '+fmt(f.m)+' '+EXQ[best.y].u+'/'+EXQ[best.x].u+', so '+t.target+' ≈ '+fmt(t.calc(f.m,1))+(t.tunit?' '+t.tunit:'')+'.</p></div>'; }
+    h+='</div>';
+    $("exam").innerHTML=h; renderExamDataNote(); drawExamGraph(); wireExam();
+  }
+  function bestAxes(){ var t=T(); for(var i=0;i<t.qs.length;i++) for(var j=0;j<t.qs.length;j++) if(t.good(t.qs[i],t.qs[j])===1) return {y:t.qs[i],x:t.qs[j]}; return {y:t.qs[0],x:t.qs[1]}; }
+  function wireExam(){
+    var root=$("exam"), a=A();
+    Array.prototype.forEach.call(root.querySelectorAll("[data-ex]"),function(b){ b.onclick=function(){ EX.task=b.dataset.ex; exSave(); renderExam(); }; });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-a]"),function(el){
+      var ev=el.tagName==="SELECT"?"change":"input";
+      el.addEventListener(ev,function(){ a[el.dataset.a]=el.value; if(el.dataset.a==="by"||el.dataset.a==="bx"){ a.tbl=null; a.assisted=false; if(el.dataset.a==="by") a.cy=el.value; } exSave(); if(el.tagName==="SELECT"||el.dataset.a==="ymax"||el.dataset.a==="xmax"){ if(el.tagName==="SELECT") renderExam(); else drawExamGraph(); } });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-tb]"),function(el){ el.addEventListener("input",function(){ a.tbl[+el.dataset.tb][+el.dataset.c]=el.value; a.assisted=false; exSave(); }); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-self]"),function(el){ el.addEventListener("change",function(){ a[el.dataset.self]=el.checked; exSave(); }); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-mc]"),function(el){ el.addEventListener("change",function(){ a.bmc=+el.dataset.mc; exSave(); }); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-xa]"),function(b){ b.onclick=function(){ exAct(b.dataset.xa); }; });
+  }
+  function exAct(act){
+    var a=A(), t=T();
+    if(act==="checkA"){ a.showA=true; }
+    if(act==="checkB"){ a.showB=true; }
+    if(act==="useLab"){ var lr=labRows(EX.task); if(lr.length<4){ renderExamDataNote(); $("exLabNote").textContent+=" Not enough yet."; return; } EX.data[EX.task]=lr; a.tbl=null; a.assisted=false; }
+    if(act==="gen"){ EX.data[EX.task]=genRows(EX.task); a.tbl=null; a.assisted=false; }
+    if(act==="setup"){ t.setup(); exSave(); $("bench").scrollIntoView({behavior:"smooth",block:"start"}); setStatus("Record at least 5 string lengths, measuring "+(EX.task==="a"?"L and R":"R")+" each time, then come back to Exam practice and tap \"Use my lab data\"."); return; }
+    if(act==="assist"){ var rs=exRows(); a.tbl=rs.map(function(r){ return [fmt(EXQ[a.bx].f(r)),fmt(EXQ[a.by].f(r))]; }); a.assisted=true; a.plotted=true; }
+    if(act==="plot"){ a.plotted=true; if(!a.h1){ var xm=num(a.xmax)||1, ym=num(a.ymax)||1; a.h1=[xm*0.1,ym*0.15]; a.h2=[xm*0.9,ym*0.75]; } }
+    if(act==="score"){ a.showScore=true; }
+    if(act==="model"){ a.showModel=true; }
+    if(act==="reset"){ EX.ans[EX.task]={}; }
+    exSave(); renderExam();
+  }
+  function drawExamGraph(){
+    var svg=$("exSvg"); if(!svg) return;
+    var a=A(), L=64, R0=540, T0=20, B=330, xm=num(a.xmax), ym=num(a.ymax);
+    var NS="http://www.w3.org/2000/svg", out=[];
+    for(var i=0;i<=10;i++){ var gx=L+(R0-L)*i/10, gy=B-(B-T0)*i/10;
+      out.push('<line x1="'+gx+'" x2="'+gx+'" y1="'+T0+'" y2="'+B+'" stroke="#d9e2ec"/>','<line x1="'+L+'" x2="'+R0+'" y1="'+gy+'" y2="'+gy+'" stroke="#d9e2ec"/>');
+      if(xm) out.push('<text x="'+gx+'" y="'+(B+16)+'" font-size="11" text-anchor="middle" fill="#5b6879">'+fmt(xm*i/10)+'</text>');
+      if(ym) out.push('<text x="'+(L-6)+'" y="'+(gy+4)+'" font-size="11" text-anchor="end" fill="#5b6879">'+fmt(ym*i/10)+'</text>'); }
+    out.push('<line x1="'+L+'" x2="'+R0+'" y1="'+B+'" y2="'+B+'" stroke="#5b6879"/>','<line x1="'+L+'" x2="'+L+'" y1="'+T0+'" y2="'+B+'" stroke="#5b6879"/>');
+    var yq=a.cy, xl=a.bx?EXQ[a.bx].lab+" ("+EXQ[a.bx].u+")":"horizontal axis";
+    out.push('<text x="'+((L+R0)/2)+'" y="'+(B+38)+'" font-size="13" text-anchor="middle" fill="#18212d">'+esc2(xl)+'</text>');
+    out.push('<text transform="rotate(-90 16 '+((T0+B)/2)+')" x="16" y="'+((T0+B)/2)+'" font-size="13" text-anchor="middle" fill="#18212d">'+esc2(yq?EXQ[yq].lab+(a.cu?" ("+a.cu+")":""):"vertical axis: label it")+'</text>');
+    var ok=xm&&ym;
+    if(ok && a.plotted){
+      var X=function(v){return L+v/xm*(R0-L);}, Y=function(v){return B-v/ym*(B-T0);};
+      plotted().forEach(function(p){ if(p[0]<=xm&&p[1]<=ym&&p[0]>=0&&p[1]>=0) out.push('<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" fill="#e8a93a" stroke="#7a4a05" stroke-width="1.2"/>'); });
+      if(a.h1&&a.h2){ var sl=(a.h2[1]-a.h1[1])/((a.h2[0]-a.h1[0])||1e-9), b0=a.h1[1]-sl*a.h1[0];
+        var xa=0, ya=b0, xb=xm, yb=b0+sl*xm;
+        out.push('<line x1="'+X(xa)+'" y1="'+Y(ya)+'" x2="'+X(xb)+'" y2="'+Y(yb)+'" stroke="#0e7489" stroke-width="2" clip-path="url(#exclip)"/>');
+        out.push('<circle data-h="1" cx="'+X(a.h1[0])+'" cy="'+Y(a.h1[1])+'" r="11" fill="#0e7489" fill-opacity="0.25" stroke="#0e7489" stroke-width="2" style="cursor:grab"/>');
+        out.push('<circle data-h="2" cx="'+X(a.h2[0])+'" cy="'+Y(a.h2[1])+'" r="11" fill="#0e7489" fill-opacity="0.25" stroke="#0e7489" stroke-width="2" style="cursor:grab"/>'); }
+    } else out.push('<text x="'+((L+R0)/2)+'" y="'+((T0+B)/2)+'" font-size="13" text-anchor="middle" fill="#5b6879">'+(ok?'Fill in Table 2 and tap "Plot my points".':'Set both axis maximums to draw the scales.')+'</text>');
+    svg.innerHTML='<defs><clipPath id="exclip"><rect x="'+L+'" y="'+T0+'" width="'+(R0-L)+'" height="'+(B-T0)+'"/></clipPath></defs>'+out.join("");
+  }
+  (function dragHandles(){
+    var drag=null;
+    document.addEventListener("pointerdown",function(e){ var h=e.target.closest&&e.target.closest("#exSvg [data-h]"); if(!h) return; e.preventDefault(); drag=h.getAttribute("data-h"); });
+    document.addEventListener("pointermove",function(e){ if(!drag) return; var svg=$("exSvg"), a=A(), xm=num(a.xmax), ym=num(a.ymax); if(!svg||!xm||!ym) return;
+      var pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; var p=pt.matrixTransform(svg.getScreenCTM().inverse());
+      var x=Math.max(0,Math.min(xm,(p.x-64)/(540-64)*xm)), y=Math.max(0,Math.min(ym,(330-p.y)/(330-20)*ym));
+      a[drag==="1"?"h1":"h2"]=[+x.toPrecision(3),+y.toPrecision(3)]; drawExamGraph(); });
+    document.addEventListener("pointerup",function(){ if(drag){ drag=null; exSave(); renderExam(); } });
+  })();
+  renderExam();
+
+  showMeas(); renderTable(); resize(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
