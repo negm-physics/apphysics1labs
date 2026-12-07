@@ -328,6 +328,41 @@ html[data-theme=dark] #exSvg [fill="#5b6879"]{fill:#9aa8b9}
 html[data-theme=dark] #exSvg [fill="#18212d"]{fill:#e6ecf3}
 html[data-theme=dark] #exSvg [stroke="#0e7489"]{stroke:#46b8cf}
 html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
+
+/* ---- one-button menus (phase / part) ---- */
+.topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;position:relative;z-index:30}
+.dd{position:relative;flex:1 1 220px}
+.ddbtn{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 14px;min-height:50px;border-radius:14px;background:var(--panel);border:2px solid var(--line)}
+.ddbtn[aria-expanded=true]{border-color:var(--brass)}
+.ddbtn .ddk{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.ddbtn b{flex:1;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddbtn .caret{color:var(--muted);transition:transform .15s}
+.ddbtn[aria-expanded=true] .caret{transform:rotate(180deg)}
+.ddmenu{position:absolute;left:0;right:0;top:calc(100% + 6px);display:grid !important;grid-template-columns:1fr;gap:6px;padding:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.22);min-width:240px}
+.ddmenu[hidden]{display:none !important}
+.ddmenu button{flex:none !important;min-width:0 !important;width:100%;text-align:left}
+.tabs.ddmenu{flex-wrap:wrap;overflow:visible}
+.wrap:not([data-phase=do]) #partDD{display:none}
+.topsetup{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));column-gap:20px;margin-bottom:12px}
+.topsetup h2,.topsetup .goal,.topsetup>.note{grid-column:1/-1;margin:0}
+.actionbar .btns{grid-auto-flow:row !important;grid-template-columns:2fr 1.5fr auto auto !important}
+.actionbar #runBtn,.actionbar #resetBtn{min-height:56px !important;font-size:1.1rem !important;font-weight:700;padding:10px 12px !important}
+.actionbar #slowBtn,.actionbar #pinBtn{font-size:.74rem !important;padding:4px 8px !important;min-height:0;align-self:center;opacity:.9}
+@media (max-width:560px){.dd{flex:1 1 140px}.ddbtn{padding:8px 10px;min-height:46px}.ddbtn b{font-size:.9rem}.ddbtn .ddk{display:none}.actionbar .btns{grid-template-columns:2fr 1.4fr auto auto !important}.actionbar #runBtn,.actionbar #resetBtn{min-height:52px !important;font-size:1rem !important}}
+.b3wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+#b3d{width:100%;height:400px;display:block;touch-action:none;cursor:grab}
+.b3wrap .vtag{position:absolute;left:10px;top:10px;font-size:.82rem;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
+.b3chips{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+.b3chips button{padding:6px 10px;min-height:34px;font-size:.85rem;background:rgba(255,255,255,.9);color:#1b2533}
+.b3tip{position:absolute;left:10px;bottom:8px;font-size:.75rem;color:var(--muted);pointer-events:none}
+@media (max-width:860px){#b3d{height:300px}}
+@media (max-width:560px){.b3chips{top:auto;bottom:8px}.b3tip{top:44px;bottom:auto}}
+.tphoto{margin:0;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.tphoto img{width:100%;height:150px;object-fit:cover;display:block}
+.tphoto figcaption{font-size:.7rem;color:var(--muted);padding:4px 8px}
+.tphoto figcaption a{color:inherit}
+.tcv.tall#msCv{height:230px}
+.tcv.cptall{height:300px}
 </style>
 </head>
 <body>
@@ -343,11 +378,25 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     </details>
   </header>
 
-  <nav class="phases" id="phaseNav" aria-label="Lab phases">
+  <div class="topbar" id="topbar">
+    <div class="dd" id="phaseDD">
+      <button type="button" class="ddbtn" id="phaseBtn" aria-haspopup="true" aria-expanded="false"><span class="ddk">Phase</span><b id="phaseLbl">3 · Let's do it</b><span class="caret" aria-hidden="true">▾</span></button>
+      <nav class="ddmenu phases" id="phaseNav" aria-label="Lab phases" hidden>
     <button type="button" data-phase="play"><span class="pn">1</span><span><b>Let's play</b><small>Try out the tools</small></span></button>
     <button type="button" data-phase="build"><span class="pn">2</span><span><b>Let's build</b><small>Set up the apparatus</small></span></button>
     <button type="button" data-phase="do"><span class="pn">3</span><span><b>Let's do it</b><small>Run the experiment</small></span></button>
-  </nav>
+      </nav>
+    </div>
+    <div class="dd" id="partDD">
+      <button type="button" class="ddbtn" id="partBtn" aria-haspopup="true" aria-expanded="false"><span class="ddk">Part</span><b id="partLbl">Part I: Level track</b><span class="caret" aria-hidden="true">▾</span></button>
+        <div class="ddmenu tabs" id="partMenu" role="group" aria-label="Lab part" hidden>
+    <button type="button" data-part="1" aria-pressed="true">Part I: Level track<small>Is the velocity constant?</small></button>
+    <button type="button" data-part="2" aria-pressed="false">Part II: Incline<small>Is the acceleration constant?</small></button>
+    <button type="button" data-part="3" aria-pressed="false">Part III: Launch<small>How does launch speed affect range?</small></button>
+    <button type="button" data-part="3" data-chal="1" class="chaltab" aria-pressed="false">🎯 Challenge<small>Land the ball on the target</small></button>
+      </div>
+    </div>
+  </div>
 
   <section class="phasebox" id="phasePlay" aria-label="Phase 1: Let's play">
     <div class="phhead">
@@ -356,7 +405,8 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     </div>
     <div class="toolgrid">
       <article class="card tool" data-tool="watch">
-        <h3><span class="tick">✓</span>Stopwatch</h3><p class="what">Measures time to 0.01 s. But your thumb is slower than that.</p>
+        <h3><span class="tick">✓</span>Stopwatch</h3>
+        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Stoppuhr_digital.jpg?width=640" alt="A digital stopwatch" onerror="this.parentNode.hidden=true"><figcaption>Photo: J. Lesselich, CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File:Stoppuhr_digital.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Measures time to 0.01 s. But your thumb is slower than that.</p>
         <div class="swface" id="swFace">0.00</div>
         <div class="btns"><button type="button" class="primary" id="swStart">Start</button><button type="button" id="swLap">Lap</button><button type="button" id="swReset">Reset</button></div>
         <p class="note" id="swLaps"></p>
@@ -364,30 +414,35 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
         <p class="out" id="swGameOut"></p>
       </article>
       <article class="card tool" data-tool="stick">
-        <h3><span class="tick">✓</span>Meterstick</h3><p class="what">Measures length to the nearest millimetre (± 0.1 cm).</p>
-        <canvas class="tcv" id="msCv"></canvas>
-        <div class="axes"><label>Length (cm)<input type="text" inputmode="decimal" id="msAns" placeholder="e.g. 7.3"></label><button type="button" id="msCheck">Check</button><button type="button" id="msNew">New object</button></div>
+        <h3><span class="tick">✓</span>Meterstick</h3>
+        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Meter_Rule.jpg?width=640" alt="A wooden metre rule with centimetre and millimetre marks" onerror="this.parentNode.hidden=true"><figcaption>Photo: author and licence on the file page · <a href="https://commons.wikimedia.org/wiki/File:Meter_Rule.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Reads position to the nearest millimetre (± 0.1 cm). Slide the ball; the magnifier shows the scale under its red index line.</p>
+        <canvas class="tcv tall" id="msCv"></canvas>
+        <div class="axes"><label>Your reading (cm)<input type="text" inputmode="decimal" id="msAns" placeholder="e.g. 6.4"></label><button type="button" id="msCheck">Check</button><button type="button" id="msNew">New target</button></div>
         <p class="out" id="msOut"></p>
       </article>
       <article class="card tool" data-tool="gate">
-        <h3><span class="tick">✓</span>Photogate</h3><p class="what">Times how long the ball blocks an invisible beam, to 0.001 s. Speed = ball width ÷ time.</p>
+        <h3><span class="tick">✓</span>Photogate</h3>
+        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Vernier_Photogate.jpg?width=640" alt="A photogate: a U-shaped sensor with an infrared beam across the gap" onerror="this.parentNode.hidden=true"><figcaption>Photo: author and licence on the file page · <a href="https://commons.wikimedia.org/wiki/File:Vernier_Photogate.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Times how long the ball blocks an invisible beam, to 0.001 s. Speed = ball width ÷ time.</p>
         <canvas class="tcv tall" id="pgCv"></canvas>
         <p class="out" id="pgOut">Swipe the ball through the gate fast, then slowly.</p>
       </article>
       <article class="card tool" data-tool="ramp">
-        <h3><span class="tick">✓</span>Ramp and blocks</h3><p class="what">Each block raises the top end by 3.5 cm. More blocks, steeper ramp.</p>
+        <h3><span class="tick">✓</span>Ramp and blocks</h3>
+        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Piano_inclinato_inv_1041_IF_21341.jpg?width=640" alt="A long wooden inclined plane from the Museo Galileo" onerror="this.parentNode.hidden=true"><figcaption>Inclined plane, Museo Galileo, Florence · <a href="https://commons.wikimedia.org/wiki/File:Piano_inclinato_inv_1041_IF_21341.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Our ramp is a metal channel; the wooden blocks under its top end raise it 3.5 cm each. More blocks, steeper ramp.</p>
         <canvas class="tcv" id="rbCv"></canvas>
         <div class="btns"><button type="button" id="rbMinus" aria-label="Remove a block">− block</button><span class="num rbn"><b id="rbN">4</b> blocks</span><button type="button" id="rbPlus" aria-label="Add a block">+ block</button><button type="button" class="primary" id="rbRoll">Roll the ball</button></div>
         <p class="out" id="rbOut"></p>
       </article>
       <article class="card tool" data-tool="level">
-        <h3><span class="tick">✓</span>Bubble level</h3><p class="what">Shows whether a surface is horizontal. A tilted track speeds the ball up or slows it down.</p>
+        <h3><span class="tick">✓</span>Bubble level</h3>
+        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Vodovaha_-_Spirit_level_-_Wasserwaage.jpg?width=640" alt="A spirit level with its bubble vial" onerror="this.parentNode.hidden=true"><figcaption>Photo: Matěj Baťha, CC BY-SA 2.5 · <a href="https://commons.wikimedia.org/wiki/File:Vodovaha_-_Spirit_level_-_Wasserwaage.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Shows whether a surface is horizontal. A tilted track speeds the ball up or slows it down.</p>
         <canvas class="tcv" id="lvCv"></canvas>
-        <p class="out">Get the bubble between the two lines.</p>
+        <p class="out">Drag the screw foot up or down. The bubble always floats to the <b>higher</b> end: get it between the two lines.</p>
       </article>
       <article class="card tool" data-tool="paper">
-        <h3><span class="tick">✓</span>Carbon paper</h3><p class="what">Leaves a mark where the ball lands, so you can measure exactly where it hit.</p>
-        <canvas class="tcv" id="cpCv"></canvas>
+        <h3><span class="tick">✓</span>Carbon paper</h3>
+        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Carbon_paper.jpg?width=640" alt="Sheets of carbon paper" onerror="this.parentNode.hidden=true"><figcaption>Photo: Pavel Krok, author and licence on the file page · <a href="https://commons.wikimedia.org/wiki/File:Carbon_paper.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Leaves a mark where the ball lands, so you can measure exactly where it hit.</p>
+        <canvas class="tcv cptall" id="cpCv"></canvas>
         <div class="btns"><button type="button" class="primary" id="cpDrop">Drop the ball</button><button type="button" id="cpClear">Clear marks</button></div>
         <p class="out" id="cpOut"></p>
       </article>
@@ -406,7 +461,11 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     <div class="buildgrid">
       <div class="card benchcard">
         <div class="tray" id="bTray" aria-label="Parts tray"></div>
-        <canvas id="bCv" aria-label="Your bench: drag parts here"></canvas>
+        <div class="b3wrap" id="b3wrap"><canvas id="b3d" aria-label="Your 3D bench: drag parts here; drag empty space to turn the view"></canvas>
+          <span class="vtag" id="b3info">Drag parts from the tray onto the bench</span>
+          <div class="b3chips"><button type="button" id="b3in" aria-label="Zoom in">＋</button><button type="button" id="b3out" aria-label="Zoom out">−</button><button type="button" id="b3view">Reset view</button></div>
+          <span class="b3tip">Drag empty space to turn · tap the blocks to remove one</span></div>
+        <canvas id="bCv" aria-label="Your bench: drag parts here" hidden></canvas>
         <p class="out" id="bHint" aria-live="polite">Start with the level track.</p>
         <div class="btns"><button type="button" id="bTest">▶ Test roll</button><button type="button" id="bReset">Clear bench</button></div>
       </div>
@@ -420,12 +479,37 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 
 
   <div class="labzone">
-  <div class="tabs" role="group" aria-label="Lab part">
-    <button type="button" data-part="1" aria-pressed="true">Part I: Level track<small>Is the velocity constant?</small></button>
-    <button type="button" data-part="2" aria-pressed="false">Part II: Incline<small>Is the acceleration constant?</small></button>
-    <button type="button" data-part="3" aria-pressed="false">Part III: Launch<small>How does launch speed affect range?</small></button>
-    <button type="button" data-part="3" data-chal="1" class="chaltab" aria-pressed="false">🎯 Challenge<small>Land the ball on the target</small></button>
-  </div>
+    <section class="card ctrl topsetup" aria-label="Setup">
+      <h2>Setup</h2>
+      <p class="goal" id="goal"></p>
+      <div class="row">
+        <label for="angle"><span>Ramp angle θ</span><span class="num" id="angleOut">8°</span></label>
+        <input type="range" id="angle" min="2" max="35" step="1" value="8">
+      </div>
+      <div class="row" id="objRow" hidden>
+        <span style="font-size:.95rem">Object on the ramp</span>
+        <div class="seg" role="group" aria-label="Object on the ramp">
+          <button type="button" data-obj="ball" aria-pressed="true">Steel ball (rolls)</button>
+          <button type="button" data-obj="block" aria-pressed="false">Wooden block (slides, with friction)</button>
+        </div>
+      </div>
+      <div class="row" id="relRow">
+        <label for="rel"><span>Release point (up the ramp)</span><span class="num" id="relOut">0.60 m</span></label>
+        <input type="range" id="rel" min="0.2" max="1" step="0.05" value="0.6">
+      </div>
+      <div class="row" id="gateRow">
+        <label for="gate"><span id="gateLabel">Gate B distance along track</span><span class="num" id="gateOut">0.50 m</span></label>
+        <input type="range" id="gate" min="0.1" max="1.2" step="0.05" value="0.5">
+      </div>
+      <div class="row">
+        <span style="font-size:.95rem">Timing method</span>
+        <div class="seg" role="group" aria-label="Timing method">
+          <button type="button" data-method="gate" aria-pressed="true">Photogates</button>
+          <button type="button" data-method="watch" aria-pressed="false">Stopwatch (you tap)</button>
+        </div>
+      </div>
+      <p class="note">With the stopwatch, use the big button under the animation: tap it at the first mark and again at the second.</p>
+    </section>
   <ol class="steps" id="steps" aria-label="Your progress in this part"></ol>
 
   <div class="bench pinned" id="bench">
@@ -464,37 +548,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   <section class="card chal" id="chalCard" hidden aria-label="Target challenge"></section>
 
   <div class="grid">
-    <section class="card ctrl" aria-label="Setup">
-      <h2>Setup</h2>
-      <p class="goal" id="goal"></p>
-      <div class="row">
-        <label for="angle"><span>Ramp angle θ</span><span class="num" id="angleOut">8°</span></label>
-        <input type="range" id="angle" min="2" max="35" step="1" value="8">
-      </div>
-      <div class="row" id="objRow" hidden>
-        <span style="font-size:.95rem">Object on the ramp</span>
-        <div class="seg" role="group" aria-label="Object on the ramp">
-          <button type="button" data-obj="ball" aria-pressed="true">Steel ball (rolls)</button>
-          <button type="button" data-obj="block" aria-pressed="false">Wooden block (slides, with friction)</button>
-        </div>
-      </div>
-      <div class="row" id="relRow">
-        <label for="rel"><span>Release point (up the ramp)</span><span class="num" id="relOut">0.60 m</span></label>
-        <input type="range" id="rel" min="0.2" max="1" step="0.05" value="0.6">
-      </div>
-      <div class="row" id="gateRow">
-        <label for="gate"><span id="gateLabel">Gate B distance along track</span><span class="num" id="gateOut">0.50 m</span></label>
-        <input type="range" id="gate" min="0.1" max="1.2" step="0.05" value="0.5">
-      </div>
-      <div class="row">
-        <span style="font-size:.95rem">Timing method</span>
-        <div class="seg" role="group" aria-label="Timing method">
-          <button type="button" data-method="gate" aria-pressed="true">Photogates</button>
-          <button type="button" data-method="watch" aria-pressed="false">Stopwatch (you tap)</button>
-        </div>
-      </div>
-      <p class="note">With the stopwatch, use the big button under the animation: tap it at the first mark and again at the second.</p>
-    </section>
+
 
     <section class="card" aria-label="Data">
       <h2>Data table</h2>
@@ -693,17 +747,19 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       cx.save(); cx.translate(c.x,c.y); cx.rotate(ang); cx.fillStyle="#b07d45"; cx.strokeStyle="#5a3a1c"; cx.lineWidth=1.2;
       cx.fillRect(-bw/2,-bhh-2,bw,bhh); cx.strokeRect(-bw/2,-bhh-2,bw,bhh); cx.restore();
     } else {
-    var grd=cx.createRadialGradient(bx-r*.35,by-r*.35,r*.1,bx,by,r);
-    grd.addColorStop(0,"#ffffff"); grd.addColorStop(.5,"#a9b6c8"); grd.addColorStop(1,"#4d5b70");
-    cx.fillStyle=grd; cx.beginPath(); cx.arc(bx,by,r,0,Math.PI*2); cx.fill();
-    var rot=(sp+relDist())/(BALL);
-    cx.strokeStyle="#2b3647"; cx.lineWidth=1.5; cx.beginPath(); cx.moveTo(bx,by); cx.lineTo(bx+Math.cos(rot)*r*.9,by+Math.sin(rot)*r*.9); cx.stroke();
+    var rot=(sp+relDist())/(BALL); if(s.part===3 && s.running && t>tEdge()) rot=(LH+relDist())/BALL+Math.min(t-tEdge(),tFlight())*vBottom()/BALL;  // keeps spinning in flight
+    redBall(cx,bx,by,r,rot);
     }
     $("liveT").textContent=(s.running?t:0).toFixed(3)+" s";
     $("liveS").textContent=sp.toFixed(2)+" m";
   }
 
 
+  // the ball: red with a yellow stripe, so you can see it roll
+  function redBall(c,x,y,r,rot){ var g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r); g.addColorStop(0,"#ff8a80"); g.addColorStop(.55,"#d32f2f"); g.addColorStop(1,"#7f1414");
+    c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill(); rot=rot||0;
+    c.save(); c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.clip(); c.strokeStyle="#ffd23a"; c.lineWidth=Math.max(1.5,r*0.28); c.lineCap="butt";
+    c.beginPath(); c.moveTo(x-Math.cos(rot)*r,y-Math.sin(rot)*r); c.lineTo(x+Math.cos(rot)*r,y+Math.sin(rot)*r); c.stroke(); c.restore(); }
   // ---------- progress steps ----------
   var STEPNAMES={1:"Part I",2:"Part II",3:"Part III"};
   function renderSteps(){
@@ -781,7 +837,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       if(s.tRun>=timesToEnd()){ s.tRun=timesToEnd(); s.done=true; if(s.part===3) landed(); $("runBtn").disabled=false; $("runBtn").textContent="Release"; }
     }
     if(s.watchOn) $("watchFace").textContent=((performance.now()-s.watchStart)/1000).toFixed(2);
-    draw(); safe3d();
+    draw(); if(!PHS||PHS.phase==="do") safe3d(); if(PHS&&PHS.phase==="build") b3Frame();
   }
   function landed(){
     var vb=vBottom(), R=vb*tFlight()+gauss()*0.006, t;
@@ -1120,8 +1176,8 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     var blockM=new THREE.MeshStandardMaterial({color:0x9a6b3c,roughness:0.85}), blocks=[];
     for(var i=0;i<36;i++){ var b=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.02,0.07),blockM); b.castShadow=true; b.receiveShadow=true; b.visible=false; scene.add(b); blocks.push(b); }
     // ball
-    var ball=new THREE.Mesh(new THREE.SphereGeometry(BR,32,20),new THREE.MeshStandardMaterial({color:0xd7dde4,metalness:0.95,roughness:0.18}));
-    var stripe=new THREE.Mesh(new THREE.TorusGeometry(BR*1.001,BR*0.08,6,24),new THREE.MeshStandardMaterial({color:0x2b3647}));
+    var ball=new THREE.Mesh(new THREE.SphereGeometry(BR,32,20),new THREE.MeshStandardMaterial({color:0xd32f2f,metalness:0.25,roughness:0.35}));
+    var stripe=new THREE.Mesh(new THREE.TorusGeometry(BR*1.002,BR*0.14,8,32),new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0x6a5200}));
     ball.add(stripe); ball.castShadow=true; scene.add(ball);
     var slider=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.03,0.04),new THREE.MeshStandardMaterial({color:0xb07d45,roughness:0.8})); slider.castShadow=true; slider.visible=false; scene.add(slider);
     // release flag
@@ -1809,14 +1865,26 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   try{ var ps=JSON.parse(localStorage.getItem("ap1-phase")||"null"); if(ps){ PHS.phase=ps.phase||"play"; PHS.tried=ps.tried||{}; } }catch(e){}
   function phSave(){ try{ localStorage.setItem("ap1-phase",JSON.stringify({phase:PHS.phase,tried:PHS.tried})); }catch(e){} }
   function setPhase(p, quiet){
-    PHS.phase=p; $("wrap").setAttribute("data-phase",p); phSave();
+    PHS.phase=p; $("wrap").setAttribute("data-phase",p); phSave(); if($("phaseLbl")) $("phaseLbl").textContent=PH_NAMES[p];
     Array.prototype.forEach.call(document.querySelectorAll("#phaseNav [data-phase]"),function(b){ b.setAttribute("aria-current", b.dataset.phase===p?"step":"false"); });
     if(p==="do"){ setTimeout(function(){ resize(); if(typeof resize3D==="function") resize3D(); },30); }
     if(p==="play") toolsResize();
     if(p==="build") bResize();
-    if(!quiet) $("phaseNav").scrollIntoView({behavior:"smooth",block:"start"});
+    if(!quiet) $("topbar").scrollIntoView({behavior:"smooth",block:"start"});
   }
   Array.prototype.forEach.call(document.querySelectorAll("#phaseNav [data-phase]"),function(b){ b.addEventListener("click",function(){ setPhase(b.dataset.phase); }); });
+  // ---- one-button menus ----
+  function ddClose(){ ["phase","part"].forEach(function(k){ var b=$(k+"Btn"), m=$(k==="phase"?"phaseNav":"partMenu"); if(b){ b.setAttribute("aria-expanded","false"); m.hidden=true; } }); }
+  function ddWire(k, menuId){ var b=$(k+"Btn"), m=$(menuId);
+    b.addEventListener("click",function(e){ e.stopPropagation(); var open=m.hidden; ddClose(); if(open){ m.hidden=false; b.setAttribute("aria-expanded","true"); } });
+    m.addEventListener("click",function(e){ if(e.target.closest("button")) setTimeout(ddClose,0); }); }
+  ddWire("phase","phaseNav"); ddWire("part","partMenu");
+  document.addEventListener("click",function(e){ if(!e.target.closest(".dd")) ddClose(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") ddClose(); });
+  var PH_NAMES={play:"1 · Let's play",build:"2 · Let's build","do":"3 · Let's do it"};
+  function partLabelSync(){ var on=document.querySelector("#partMenu button[aria-pressed=true]"); if(on) $("partLbl").textContent=on.firstChild.textContent.trim(); }
+  new MutationObserver(partLabelSync).observe($("partMenu"),{subtree:true,attributes:true,attributeFilter:["aria-pressed"]}); partLabelSync();
+
   function canvasFit(c){ var r=c.getBoundingClientRect(), d=window.devicePixelRatio||1; if(!r.width) return null; c.width=Math.round(r.width*d); c.height=Math.round(r.height*d); var x=c.getContext("2d"); x.setTransform(d,0,0,d,0,0); return {x:x,w:r.width,h:r.height}; }
   function relPt(c,e){ var r=c.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
 
@@ -1848,35 +1916,45 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   $("swGame").addEventListener("click",function(){ SW.game=!SW.game; this.setAttribute("aria-pressed",SW.game); $("swGameOut").textContent=SW.game?"Press Start, count one second in your head, then press Stop. The display hides while it runs.":""; markTried("watch"); });
 
   // meterstick: drag the object, read its length
-  var MS={len:0,obj:"block",x:2.0,drag:null};
-  function msNew(){ var r=Math.random(); if(r<0.5){ MS.obj="block"; MS.len=Math.round((5.5+Math.random()*4)*10)/10; } else { MS.obj="ball"; MS.len=1.8; } MS.x=1+Math.round(Math.random()*40)/10; $("msAns").value=""; $("msOut").textContent=""; msDraw(); }
+  var MS={x:3.0,target:null,drag:null};
+  function msNew(){ MS.target=Math.round((1.5+Math.random()*11)*10)/10; $("msAns").value=""; $("msOut").innerHTML='Slide the ball until its red index line is at <b>'+MS.target.toFixed(1)+' cm</b>. Then read the scale in the magnifier and type what you see.'; msDraw(); }
+  function msGeo(w,h){ var cm=(w-28)/14; return {cm:cm, x0:14, y0:h*0.72, br:Math.max(9,0.9*cm), R:Math.min(50,h*0.24)}; }
   function msDraw(){
-    var c=$("msCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, cm=(w-24)/14, x0=12, y0=h*0.52;
+    var c=$("msCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, G=msGeo(w,h), cm=G.cm, x0=G.x0, y0=G.y0;
     x.clearRect(0,0,w,h);
-    x.fillStyle="#e8c77a"; x.fillRect(x0-6,y0,w-x0,30); x.strokeStyle="#a37f2c"; x.strokeRect(x0-6,y0,w-x0,30);
-    x.fillStyle="#3b2a07"; x.font="10px 'IBM Plex Sans',sans-serif"; x.textAlign="center";
-    for(var i=0;i<=140;i++){ var px=x0+i/10*cm, L=i%10===0?14:(i%5===0?9:5); x.beginPath(); x.moveTo(px,y0); x.lineTo(px,y0+L); x.strokeStyle="#3b2a07"; x.lineWidth=1; x.stroke(); if(i%10===0) x.fillText(String(i/10),px,y0+25); }
-    var ox=x0+MS.x*cm, ow=MS.len*cm;
-    if(MS.obj==="block"){ x.fillStyle="#b07d45"; x.strokeStyle="#5a3a1c"; x.fillRect(ox,y0-34,ow,32); x.strokeRect(ox,y0-34,ow,32); }
-    else { var g=x.createRadialGradient(ox+ow*.35,y0-ow*.65,ow*.05,ox+ow/2,y0-ow/2,ow/2); g.addColorStop(0,"#fff"); g.addColorStop(.5,"#a9b6c8"); g.addColorStop(1,"#4d5b70"); x.fillStyle=g; x.beginPath(); x.arc(ox+ow/2,y0-ow/2-1,ow/2,0,Math.PI*2); x.fill(); }
-    // magnifier on right edge
-    var mx=Math.min(w-48,Math.max(48,ox+ow)), my=26, R=24, z=3;
+    // the stick, numbered every centimetre
+    x.fillStyle="#e8c77a"; x.fillRect(x0-8,y0,w-x0+2,30); x.strokeStyle="#a37f2c"; x.lineWidth=1; x.strokeRect(x0-8,y0,w-x0+2,30);
+    x.fillStyle="#3b2a07"; x.strokeStyle="#3b2a07"; x.font="10px 'IBM Plex Sans',sans-serif"; x.textAlign="center";
+    for(var i=0;i<=140;i++){ var px=x0+i/10*cm, L=i%10===0?13:(i%5===0?9:5); x.lineWidth=i%10===0?1.2:0.7; x.beginPath(); x.moveTo(px,y0); x.lineTo(px,y0+L); x.stroke(); if(i%10===0 && i<140) x.fillText(String(i/10),px,y0+25); }
+    // ball with its index line
+    var ox=x0+MS.x*cm, by=y0-G.br-1;
+    redBall(x,ox,by,G.br,Math.PI/2);
+    x.strokeStyle="#e0201b"; x.lineWidth=2; x.beginPath(); x.moveTo(ox,by+G.br-2); x.lineTo(ox,y0+16); x.stroke();
+    if(MS.target!==null){ var tx=x0+MS.target*cm; x.fillStyle=cssv("--cyan"); x.beginPath(); x.moveTo(tx,y0+31); x.lineTo(tx-5,y0+39); x.lineTo(tx+5,y0+39); x.fill(); }
+    // magnifier riding on the ball: numbered centimetres and millimetre ticks
+    var R=G.R, mx=Math.max(R+4,Math.min(w-R-4,ox)), my=Math.max(R+4,by-G.br-R-6), Z=Math.max(70,cm*4);
+    x.strokeStyle=cssv("--muted"); x.lineWidth=3; x.beginPath(); x.moveTo(ox,by-G.br+1); x.lineTo(mx,my+R); x.stroke();
     x.save(); x.beginPath(); x.arc(mx,my,R,0,Math.PI*2); x.clip(); x.fillStyle=cssv("--panel"); x.fillRect(mx-R,my-R,2*R,2*R);
-    x.translate(mx,my); x.scale(z,z); x.translate(-(ox+ow),-(y0));
-    x.fillStyle="#e8c77a"; x.fillRect(ox+ow-20,y0,40,30); for(var k=-20;k<=20;k++){ var tx=x0+Math.round(((ox+ow-x0)/cm*10)+k)/10*cm; x.beginPath(); x.moveTo(tx,y0); x.lineTo(tx,y0+5); x.strokeStyle="#3b2a07"; x.lineWidth=0.4; x.stroke(); }
-    x.fillStyle=MS.obj==="block"?"#b07d45":"#7d8da3"; x.fillRect(ox+ow-20,y0-12,20,12); x.restore();
-    x.strokeStyle=cssv("--muted"); x.lineWidth=1.5; x.beginPath(); x.arc(mx,my,R,0,Math.PI*2); x.stroke();
-    x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("drag the "+(MS.obj==="block"?"block":"ball")+" along the stick",8,h-6);
+    var sy=my-R*0.35; x.fillStyle="#e8c77a"; x.fillRect(mx-R,sy,2*R,2*R);
+    x.strokeStyle="#3b2a07"; x.fillStyle="#3b2a07"; x.textAlign="center";
+    var lo=Math.floor((MS.x-R/Z)*10)-1, hi=Math.ceil((MS.x+R/Z)*10)+1;
+    for(var k=lo;k<=hi;k++){ if(k<0||k>140) continue; var qx=mx+(k/10-MS.x)*Z, L2=k%10===0?R*0.55:(k%5===0?R*0.38:R*0.22); x.lineWidth=k%10===0?2:1; x.beginPath(); x.moveTo(qx,sy); x.lineTo(qx,sy+L2); x.stroke();
+      if(k%10===0){ x.font="700 17px 'IBM Plex Sans',sans-serif"; x.fillText(String(k/10),qx,sy+R*0.55+17); } else if(k%5===0){ x.font="11px 'IBM Plex Sans',sans-serif"; x.fillText((k/10).toFixed(1),qx,sy+R*0.38+12); } }
+    x.strokeStyle="#e0201b"; x.lineWidth=2; x.beginPath(); x.moveTo(mx,my-R); x.lineTo(mx,sy+R*0.7); x.stroke();
+    x.restore();
+    x.strokeStyle=cssv("--muted"); x.lineWidth=3; x.beginPath(); x.arc(mx,my,R,0,Math.PI*2); x.stroke();
+    x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("cm",w-22,y0+25);
   }
   (function(){ var c=$("msCv");
-    c.addEventListener("pointerdown",function(e){ var p=relPt(c,e), w=c.getBoundingClientRect().width, cm=(w-24)/14, ox=12+MS.x*cm; if(p.x>ox-10 && p.x<ox+MS.len*cm+10){ MS.drag={dx:p.x-ox,cm:cm}; c.setPointerCapture(e.pointerId); e.preventDefault(); markTried("stick"); } });
-    c.addEventListener("pointermove",function(e){ if(!MS.drag) return; var p=relPt(c,e); MS.x=Math.max(-0.5,Math.min(14-MS.len,(p.x-MS.drag.dx-12)/MS.drag.cm)); msDraw(); });
+    c.addEventListener("pointerdown",function(e){ var p=relPt(c,e), r=c.getBoundingClientRect(), G=msGeo(r.width,r.height), ox=G.x0+MS.x*G.cm; if(Math.abs(p.x-ox)<Math.max(G.R,G.br)+14 && p.y<G.y0+10){ MS.drag={dx:p.x-ox,G:G}; c.setPointerCapture(e.pointerId); e.preventDefault(); markTried("stick"); } });
+    c.addEventListener("pointermove",function(e){ if(!MS.drag) return; var p=relPt(c,e), G=MS.drag.G; MS.x=Math.max(0,Math.min(14,(p.x-MS.drag.dx-G.x0)/G.cm)); msDraw(); });
     c.addEventListener("pointerup",function(){ MS.drag=null; });
   })();
-  $("msCheck").addEventListener("click",function(){ markTried("stick"); var v=parseFloat(String($("msAns").value).replace(",",".")); if(!isFinite(v)){ $("msOut").textContent="Type the length in centimetres first."; return; }
-    var ok=Math.abs(v-MS.len)<=0.1; var L=Math.round(MS.x*10)/10, Rr=Math.round((MS.x+MS.len)*10)/10;
-    $("msOut").innerHTML= ok ? '<span class="ok">✓ Correct: '+MS.len.toFixed(1)+' cm.</span> A meterstick reads to the nearest millimetre, so write it as '+MS.len.toFixed(1)+' ± 0.1 cm.'
-      : '<span class="no">Not quite.</span> Read <b>both</b> ends: the left edge is at '+L.toFixed(1)+' cm and the right edge at '+Rr.toFixed(1)+' cm, so the length is the difference. Or slide the left edge to 0 first.'; });
+  $("msCheck").addEventListener("click",function(){ markTried("stick"); var v=parseFloat(String($("msAns").value).replace(",",".")); if(!isFinite(v)){ $("msOut").textContent="Type the reading in centimetres first."; return; }
+    var exact=MS.x, rd=Math.round(exact*10)/10, ok=Math.abs(v-exact)<=0.1, tgt="";
+    if(MS.target!==null) tgt = Math.abs(rd-MS.target)<0.05 ? ' You also stopped on the target, '+MS.target.toFixed(1)+' cm. 🎯' : ' The target was '+MS.target.toFixed(1)+' cm: slide a little '+(rd<MS.target?'right':'left')+' and try again.';
+    $("msOut").innerHTML= ok ? '<span class="ok">✓ Correct.</span> The index line is at '+exact.toFixed(2)+' cm; a meterstick reads to the nearest millimetre, so write <b>'+rd.toFixed(1)+' ± 0.1 cm</b>.'+tgt
+      : '<span class="no">Not quite.</span> You typed '+v.toFixed(1)+' cm, but the index line is at about <b>'+rd.toFixed(1)+' cm</b>. Find the last numbered centimetre to the left of the red line, then count the small millimetre ticks after it.'+tgt; });
   $("msNew").addEventListener("click",msNew);
 
   // photogate: swipe the ball through the beam
@@ -1889,7 +1967,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     x.fillStyle="#2d3b4f"; x.fillRect(gx-6,h*0.18,12,10); x.fillRect(gx-6,h*0.82,12,10); x.fillRect(gx-30,h*0.18,10,h*0.64+10); x.fillRect(gx-30,h*0.18,30,8); x.fillRect(gx-30,h*0.82+2,30,8);
     x.strokeStyle=PG.blocked?"rgba(214,69,69,.35)":"rgba(214,69,69,.85)"; x.lineWidth=2; x.beginPath(); x.moveTo(gx,h*0.18+10); x.lineTo(gx,h*0.82); x.stroke();
     x.fillStyle=PG.blocked?"#1d8f50":cssv("--muted"); x.beginPath(); x.arc(gx-25,h*0.12,6,0,Math.PI*2); x.fill();
-    var g=x.createRadialGradient(PG.bx-r*.35,PG.by-r*.35,r*.1,PG.bx,PG.by,r); g.addColorStop(0,"#fff"); g.addColorStop(.5,"#a9b6c8"); g.addColorStop(1,"#4d5b70"); x.fillStyle=g; x.beginPath(); x.arc(PG.bx,PG.by,r,0,Math.PI*2); x.fill();
+    redBall(x,PG.bx,PG.by,r,PG.bx/r);
     x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("drag the ball through the beam",8,h-6);
     var inb=Math.abs(PG.bx-gx)<r && PG.by>h*0.18 && PG.by<h*0.82;
     if(inb && !PG.prevIn){ PG.blocked=true; PG.tb=performance.now(); }
@@ -1915,7 +1993,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     x.fillStyle=cssv("--text"); x.font="600 14px 'IBM Plex Sans',sans-serif"; x.textAlign="right"; x.fillText("θ = "+(th*180/Math.PI).toFixed(1)+"°",w-10,20);
     var a=5/7*9.81*Math.sin(th), sPos=0;
     if(RB.run){ var t=(performance.now()-RB.t0)/1000, tb=Math.sqrt(2*1/a); sPos=Math.min(1,0.5*a*t*t); if(t>=tb){ RB.run=false; $("rbOut").innerHTML='Reached the bottom in <b>'+tb.toFixed(2)+' s</b> at θ = '+(th*180/Math.PI).toFixed(1)+'°. More blocks, steeper ramp, faster ball.'; } }
-    var px=tx+(bx-tx)*sPos, py=ty+(by-ty)*sPos, r=7; x.fillStyle="#7d8da3"; x.beginPath(); x.arc(px+Math.sin(th)*r,py-Math.cos(th)*r,r,0,Math.PI*2); x.fill();
+    var px=tx+(bx-tx)*sPos, py=ty+(by-ty)*sPos, r=7; redBall(x,px+Math.sin(th)*r,py-Math.cos(th)*r,r,sPos*Math.hypot(bx-tx,by-ty)/r);
     if(RB.run) requestAnimationFrame(rbDraw);
   }
   $("rbPlus").addEventListener("click",function(){ RB.n=Math.min(16,RB.n+1); RB.run=false; markTried("ramp"); rbDraw(); $("rbN").textContent=RB.n; });
@@ -1932,26 +2010,49 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     x.fillStyle="#eef7d8"; x.fillRect(-36,-18,72,14); x.strokeStyle="#333"; x.beginPath(); x.moveTo(-8,-18); x.lineTo(-8,-4); x.moveTo(8,-18); x.lineTo(8,-4); x.stroke();
     var bxp=Math.max(-28,Math.min(28,LV.tilt*14)); x.fillStyle="rgba(255,255,255,.95)"; x.strokeStyle="#6b8f2c"; x.beginPath(); x.ellipse(bxp,-11,7,4.5,0,0,Math.PI*2); x.fill(); x.stroke();
     x.restore();
-    var ok=Math.abs(LV.tilt)<0.1; x.fillStyle="#5d6b7e"; x.beginPath(); x.arc(cx0+L/2*Math.cos(th)-4,cy0-L/2*Math.sin(th)+16,9,0,Math.PI*2); x.fill();
+    var ok=Math.abs(LV.tilt)<0.1; var fx=cx0+L/2*Math.cos(th)-6, fy=cy0-L/2*Math.sin(th); x.fillStyle="#5d6b7e"; x.fillRect(fx-2,fy+8,4,cy0+30-fy); x.fillStyle=cssv("--brass"); x.beginPath(); x.arc(fx,fy+16,11,0,Math.PI*2); x.fill(); x.fillStyle="#1a1205"; x.font="700 13px 'IBM Plex Sans',sans-serif"; x.textAlign="center"; x.fillText("⇕",fx,fy+21);
     x.fillStyle=ok?"#1d8f50":cssv("--text"); x.font="600 13px 'IBM Plex Sans',sans-serif"; x.textAlign="center";
-    x.fillText(ok?"Level ✓":"Tilt "+(LV.tilt>0?"right end low":"right end high")+" "+Math.abs(LV.tilt).toFixed(2)+"°",cx0,22);
+    x.fillText(ok?"Level ✓":(LV.tilt>0?"Right end high":"Right end low")+" by "+Math.abs(LV.tilt).toFixed(2)+"°",cx0,22);
     x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("drag the right end (the screw foot) up or down",8,h-6);
   }
   (function(){ var c=$("lvCv");
     c.addEventListener("pointerdown",function(e){ var p=relPt(c,e), r=c.getBoundingClientRect(); if(p.x>r.width*0.55){ LV.drag={y:p.y,t:LV.tilt}; c.setPointerCapture(e.pointerId); e.preventDefault(); markTried("level"); } });
-    c.addEventListener("pointermove",function(e){ if(!LV.drag) return; var p=relPt(c,e); LV.tilt=Math.max(-3,Math.min(3,LV.drag.t+(p.y-LV.drag.y)*0.03)); if(Math.abs(LV.tilt)<0.06) LV.tilt=0; lvDraw(); });
+    c.addEventListener("pointermove",function(e){ if(!LV.drag) return; var p=relPt(c,e); LV.tilt=Math.max(-3,Math.min(3,LV.drag.t-(p.y-LV.drag.y)*0.03)); if(Math.abs(LV.tilt)<0.06) LV.tilt=0; lvDraw(); });
     c.addEventListener("pointerup",function(){ LV.drag=null; });
   })();
 
   // carbon paper drops
   var CP={marks:[],anim:null};
   function cpDraw(){
-    var c=$("cpCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, cmpx=Math.min(w,h)/7, cx0=w/2, cy0=h/2;
-    x.clearRect(0,0,w,h); x.fillStyle="#ffffff"; x.fillRect(cx0-3.2*cmpx,cy0-2.4*cmpx,6.4*cmpx,4.8*cmpx); x.fillStyle="#2b2f36"; x.fillRect(cx0-3*cmpx,cy0-2.2*cmpx,6*cmpx,4.4*cmpx);
-    x.strokeStyle="rgba(255,255,255,.25)"; x.beginPath(); x.moveTo(cx0-3*cmpx,cy0); x.lineTo(cx0+3*cmpx,cy0); x.moveTo(cx0,cy0-2.2*cmpx); x.lineTo(cx0,cy0+2.2*cmpx); x.stroke();
-    CP.marks.forEach(function(m){ x.fillStyle="#f4f6f9"; x.beginPath(); x.arc(cx0+m.x*cmpx,cy0+m.y*cmpx,3,0,Math.PI*2); x.fill(); });
-    if(CP.anim){ var k=Math.min(1,(performance.now()-CP.anim.t0)/450), rr=4+22*(1-k); x.fillStyle="rgba(120,140,165,"+(0.35+0.5*k)+")"; x.beginPath(); x.arc(cx0+CP.anim.x*cmpx,cy0+CP.anim.y*cmpx,rr,0,Math.PI*2); x.fill(); if(k<1) requestAnimationFrame(cpDraw); else { CP.marks.push({x:CP.anim.x,y:CP.anim.y}); CP.anim=null; cpStats(); cpDraw(); } }
-    x.fillStyle="rgba(255,255,255,.7)"; x.font="10px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("1 cm grid lines: centre cross",cx0-3*cmpx+4,cy0+2.2*cmpx-5);
+    var c=$("cpCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, sideH=Math.round(h*0.4), cx0=w/2, cmpx=Math.min(w/9.5,(h-sideH-46)/4.8);
+    x.clearRect(0,0,w,h);
+    var anim=CP.anim, k=anim?Math.min(1,(performance.now()-anim.t0)/450):1;
+    // ---- side view ----
+    x.fillStyle=cssv("--text"); x.font="600 12px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("Side view",8,16);
+    var yF=sideH-12, pw=3.2*cmpx;
+    x.strokeStyle=cssv("--muted"); x.lineWidth=1; x.beginPath(); x.moveTo(0,yF); x.lineTo(w,yF); x.stroke();
+    x.fillStyle="#ffffff"; x.strokeStyle="#aab3bf"; x.fillRect(cx0-pw,yF-3,2*pw,3); x.strokeRect(cx0-pw,yF-3,2*pw,3);
+    var press=anim && k>0.92; x.fillStyle="#2b2f36"; x.fillRect(cx0-pw+6,yF-(press?6:8),2*pw-12,3);
+    CP.marks.forEach(function(m){ x.fillStyle="#1b1f26"; x.fillRect(cx0+m.x*cmpx-2,yF-3,4,2); });
+    var lab=function(t,tx,ty,ax,ay){ x.fillStyle=cssv("--muted"); x.font="10px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText(t,tx,ty); x.strokeStyle=cssv("--muted"); x.lineWidth=0.8; x.beginPath(); x.moveTo(tx-2,ty-3); x.lineTo(ax,ay); x.stroke(); };
+    lab("carbon paper, ink side down",cx0+pw-60,yF-34,cx0+pw-20,yF-9);
+    lab("white paper",cx0+pw+6,yF+11,cx0+pw-4,yF-2);
+    x.fillStyle=cssv("--muted"); x.textAlign="left"; x.fillText("floor",6,yF+11);
+    var br=7, bxS=cx0+(anim?anim.x:(CP.marks.length?CP.marks[CP.marks.length-1].x:0))*cmpx;
+    if(anim){ var by=22+(yF-8-br-22)*k*k; redBall(x,bxS,by,br,k*6); x.strokeStyle="rgba(232,169,58,.7)"; x.setLineDash([3,3]); x.beginPath(); x.moveTo(bxS,22); x.lineTo(bxS,by-br); x.stroke(); x.setLineDash([]); }
+    // ---- bird's-eye view ----
+    var ty0=sideH+8; x.fillStyle=cssv("--text"); x.font="600 12px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("Bird's-eye view (carbon lifted)",8,ty0+10);
+    var cy0=ty0+16+2.4*cmpx;
+    x.fillStyle="#ffffff"; x.strokeStyle="#aab3bf"; x.fillRect(cx0-3.2*cmpx,cy0-2.4*cmpx,6.4*cmpx,4.8*cmpx); x.strokeRect(cx0-3.2*cmpx,cy0-2.4*cmpx,6.4*cmpx,4.8*cmpx);
+    x.strokeStyle="rgba(0,0,0,.18)"; for(var g=-3;g<=3;g++){ x.beginPath(); x.moveTo(cx0+g*cmpx,cy0-2.4*cmpx); x.lineTo(cx0+g*cmpx,cy0+2.4*cmpx); x.stroke(); }
+    for(var g2=-2;g2<=2;g2++){ x.beginPath(); x.moveTo(cx0-3.2*cmpx,cy0+g2*cmpx); x.lineTo(cx0+3.2*cmpx,cy0+g2*cmpx); x.stroke(); }
+    x.strokeStyle="#d32f2f"; x.lineWidth=1.5; x.beginPath(); x.moveTo(cx0-8,cy0); x.lineTo(cx0+8,cy0); x.moveTo(cx0,cy0-8); x.lineTo(cx0,cy0+8); x.stroke(); x.lineWidth=1;
+    // the carbon sheet folded back along the right edge
+    x.fillStyle="#2b2f36"; x.beginPath(); x.moveTo(cx0+3.2*cmpx,cy0-2.4*cmpx); x.lineTo(cx0+3.9*cmpx,cy0-2.0*cmpx); x.lineTo(cx0+3.9*cmpx,cy0+2.8*cmpx); x.lineTo(cx0+3.2*cmpx,cy0+2.4*cmpx); x.fill();
+    CP.marks.forEach(function(m){ x.fillStyle="#1b1f26"; x.beginPath(); x.arc(cx0+m.x*cmpx,cy0+m.y*cmpx,3.2,0,Math.PI*2); x.fill(); });
+    if(anim){ var rr=4+22*(1-k); x.fillStyle="rgba(211,47,47,"+(0.25+0.5*k)+")"; x.beginPath(); x.arc(cx0+anim.x*cmpx,cy0+anim.y*cmpx,rr,0,Math.PI*2); x.fill(); }
+    x.fillStyle=cssv("--muted"); x.font="10px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("grid: 1 cm · red cross: aim point",cx0-3.2*cmpx,cy0+2.4*cmpx+12);
+    if(anim){ if(k<1) requestAnimationFrame(cpDraw); else { CP.marks.push({x:anim.x,y:anim.y}); CP.anim=null; cpStats(); cpDraw(); } }
   }
   function cpStats(){ if(CP.marks.length<2){ $("cpOut").textContent="Drop again from the same spot. Do the marks land in the same place?"; return; }
     var xs=CP.marks.map(function(m){return m.x;}), spread=Math.max.apply(null,xs)-Math.min.apply(null,xs), mean=xs.reduce(function(a,b){return a+b;},0)/xs.length;
@@ -2017,25 +2118,153 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     // flag
     if(B.flag){ var fp=B.flag.on?pathPt(B.flag.s):{x:B.flag.x,y:0}, fq=W2P(fp.x,fp.y); x.fillStyle="#d48a12"; x.beginPath(); x.moveTo(fq.x,fq.y-6); x.lineTo(fq.x-6,fq.y-16); x.lineTo(fq.x+6,fq.y-16); x.fill(); x.fillStyle=cssv("--muted"); x.textAlign="center"; x.fillText("release",fq.x,fq.y-20); }
     // level
-    if(B.level){ var lp=B.level.on?pathPt(B.level.s):{x:B.level.x,y:0}, lq=W2P(lp.x,lp.y); x.fillStyle="#d8c03a"; x.fillRect(lq.x-22,lq.y-16,44,10); x.strokeStyle="#7a6a10"; x.strokeRect(lq.x-22,lq.y-16,44,10); var bb=Math.max(-14,Math.min(14,B.tilt*8)); x.fillStyle="#fff"; x.beginPath(); x.ellipse(lq.x+bb,lq.y-11,4,2.6,0,0,Math.PI*2); x.fill();
+    if(B.level){ var lp=B.level.on?pathPt(B.level.s):{x:B.level.x,y:0}, lq=W2P(lp.x,lp.y); x.fillStyle="#d8c03a"; x.fillRect(lq.x-22,lq.y-16,44,10); x.strokeStyle="#7a6a10"; x.strokeRect(lq.x-22,lq.y-16,44,10); var bb=Math.max(-14,Math.min(14,-B.tilt*8)); x.fillStyle="#fff"; x.beginPath(); x.ellipse(lq.x+bb,lq.y-11,4,2.6,0,0,Math.PI*2); x.fill();
       if(B.track){ var ft=W2P(B.track.x0+LH-0.02,0); x.fillStyle=cssv("--brass"); x.beginPath(); x.arc(ft.x,ft.y+14,9,0,Math.PI*2); x.fill(); x.fillStyle="#1a1205"; x.font="600 11px 'IBM Plex Sans',sans-serif"; x.fillText("⇕",ft.x,ft.y+18); x.font="11px 'IBM Plex Sans',sans-serif"; } }
     // gates
     B.gates.forEach(function(g){ var gp=g.on?pathPt(g.s):{x:g.x,y:0}, q=W2P(gp.x,gp.y), rot=(g.on&&g.s<0)?-th:0; x.save(); x.translate(q.x,q.y); x.rotate(rot); x.strokeStyle=g.on?cssv("--cyan"):"#b3261e"; x.lineWidth=2; x.beginPath(); x.moveTo(0,2); x.lineTo(0,-30); x.stroke(); x.fillStyle=x.strokeStyle; x.fillRect(-5,-36,10,8); x.restore(); x.fillStyle=x.strokeStyle; x.textAlign="center"; x.font="600 12px 'IBM Plex Sans',sans-serif"; x.fillText(g.id,q.x,q.y-42); x.font="11px 'IBM Plex Sans',sans-serif"; });
     // test run ball
-    if(B.test){ var T=B.test, bp=W2P(T.x,T.y); x.fillStyle="#7d8da3"; x.beginPath(); x.arc(bp.x,bp.y-6,6,0,Math.PI*2); x.fill(); T.marks.forEach(function(m){ var mp=W2P(m,-HT); x.fillStyle="#e8a93a"; x.beginPath(); x.arc(mp.x,fl-2,4,0,Math.PI*2); x.fill(); }); }
+    if(B.test){ var T=B.test, bp=W2P(T.x,T.y); redBall(x,bp.x,bp.y-6,6,(bp.x)/6); T.marks.forEach(function(m){ var mp=W2P(m,-HT); x.fillStyle="#e8a93a"; x.beginPath(); x.arc(mp.x,fl-2,4,0,Math.PI*2); x.fill(); }); }
     // drag ghost
     if(B.drag && B.drag.ghost){ var gq=B.drag.ghost; x.globalAlpha=0.6; x.fillStyle=cssv("--brass"); x.beginPath(); x.arc(gq.x,gq.y,10,0,Math.PI*2); x.fill(); x.globalAlpha=1; }
   }
 
+  // ---------------- 3D bench for phase 2 (same parts as the "Let's do it" view) ----------------
+  var B3=null, b3cam={az:16,el:24,zoom:1,drag:null}, b3T0=performance.now();
+  function b3Fail(){ B3=false; $("b3wrap").hidden=true; $("bCv").hidden=false; setTimeout(bResize,20); }
+  function b3Init(){
+    var cv=$("b3d"), r;
+    try{ r=new THREE.WebGLRenderer({canvas:cv,antialias:!TOUCH,powerPreference:"low-power"}); }catch(e){ b3Fail(); return; }
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,TOUCH?1.5:2)); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; if(r.outputEncoding!==undefined) r.outputEncoding=THREE.sRGBEncoding;
+    cv.addEventListener("webglcontextlost",function(ev){ ev.preventDefault(); b3Fail(); },false);
+    var sc=new THREE.Scene(); sc.background=new THREE.Color(0xeef2f6); var cam=new THREE.PerspectiveCamera(35,1,0.02,30);
+    sc.add(new THREE.HemisphereLight(0xffffff,0xb8c2cf,0.75));
+    var sun=new THREE.DirectionalLight(0xffffff,0.85); sun.position.set(1.2,3,2.2); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+    var shc=sun.shadow.camera; shc.left=-2.2; shc.right=2.8; shc.top=2; shc.bottom=-1.5; shc.near=0.5; shc.far=8; sc.add(sun);
+    var floorTex=texCanvas(512,512,function(g,w,h){ g.fillStyle="#d9dee5"; g.fillRect(0,0,w,h); g.strokeStyle="#c6ccd5"; g.lineWidth=3; for(var i=0;i<=4;i++){ g.beginPath(); g.moveTo(i*w/4,0); g.lineTo(i*w/4,h); g.stroke(); g.beginPath(); g.moveTo(0,i*h/4); g.lineTo(w,i*h/4); g.stroke(); } });
+    floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping; floorTex.repeat.set(6,6);
+    var floor=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshStandardMaterial({map:floorTex,roughness:0.9})); floor.rotation.x=-Math.PI/2; floor.position.y=-HT; floor.receiveShadow=true; sc.add(floor);
+    var wall=new THREE.Mesh(new THREE.PlaneGeometry(12,5),new THREE.MeshStandardMaterial({color:0xf5f6f2,roughness:1})); wall.position.set(0,0.8,-1.4); sc.add(wall);
+    var wood=new THREE.MeshStandardMaterial({color:0xa98256,roughness:0.75}), legM=new THREE.MeshStandardMaterial({color:0x6c7684,roughness:0.5,metalness:0.4});
+    var tLen=E+1.45, top=new THREE.Mesh(new THREE.BoxGeometry(tLen,0.04,0.8),wood); top.position.set(E-tLen/2,-0.02,0); top.receiveShadow=true; top.castShadow=true; sc.add(top);
+    [[E-0.06,0.33],[E-0.06,-0.33],[E-tLen+0.06,0.33],[E-tLen+0.06,-0.33]].forEach(function(p){ var l=new THREE.Mesh(new THREE.BoxGeometry(0.05,HT-0.04,0.05),legM); l.position.set(p[0],-HT+(HT-0.04)/2,p[1]); l.castShadow=true; sc.add(l); });
+    function channel(len,mat){ var g=new THREE.Group();
+      var base=new THREE.Mesh(new THREE.BoxGeometry(len,0.003,0.026),mat); base.position.set(0,0.0015,0);
+      var l1=new THREE.Mesh(new THREE.BoxGeometry(len,TRK,0.003),mat), l2=l1.clone(); l1.position.set(0,TRK/2,0.0125); l2.position.set(0,TRK/2,-0.0125);
+      [base,l1,l2].forEach(function(o){ o.castShadow=true; o.receiveShadow=true; g.add(o); }); return g; }
+    var alu=new THREE.MeshStandardMaterial({color:0xb9c2cc,metalness:0.75,roughness:0.32}), rampM=alu.clone();
+    var trk=new THREE.Group(), tch=channel(LH,alu); tch.position.x=LH/2; trk.add(tch);
+    var stopper=new THREE.Mesh(new THREE.BoxGeometry(0.006,0.03,0.03),alu); stopper.position.set(LH-0.003,0.015,0); trk.add(stopper);
+    var stk=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.028),new THREE.MeshStandardMaterial({map:rulerTex(1.2,false),roughness:0.8})); stk.rotation.x=-Math.PI/2; stk.position.set(0.6,0.002,0.04); trk.add(stk); sc.add(trk);
+    var brass=new THREE.MeshStandardMaterial({color:0xe8a93a,metalness:0.6,roughness:0.35,emissive:0x000000});
+    var foot=new THREE.Group(), knob=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.018,20),brass); knob.position.y=0.03; var screw=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.005,0.03,8),legM); screw.position.y=0.012; foot.add(knob,screw); sc.add(foot);
+    var rmp=new THREE.Group(), rch=channel(LIN,rampM); rch.position.x=-LIN/2; rmp.add(rch); sc.add(rmp);
+    var blockM=new THREE.MeshStandardMaterial({color:0x9a6b3c,roughness:0.85}), blocks=[];
+    for(var i=0;i<16;i++){ var bk=new THREE.Mesh(new THREE.BoxGeometry(0.09,BLK*0.96,0.07),blockM); bk.castShadow=true; bk.receiveShadow=true; bk.visible=false; sc.add(bk); blocks.push(bk); }
+    var gA=makeGate(), gB=makeGate(), lA=labelSprite("A","#0f7f95"), lB=labelSprite("B","#0f7f95"); sc.add(gA,gB,lA,lB);
+    var lv=new THREE.Group(), lvBody=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.022,0.03),new THREE.MeshStandardMaterial({color:0xd8c03a,roughness:0.5}));
+    lvBody.position.y=0.011; var vial=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.012,0.018),new THREE.MeshStandardMaterial({color:0xd9f0b0,transparent:true,opacity:0.85})); vial.position.y=0.026;
+    var bub=new THREE.Mesh(new THREE.SphereGeometry(0.0065,14,10),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x777777})); bub.scale.set(1.6,0.8,1); bub.position.y=0.03;
+    var mk1=new THREE.Mesh(new THREE.BoxGeometry(0.0015,0.014,0.02),new THREE.MeshBasicMaterial({color:0x222222})), mk2=mk1.clone(); mk1.position.set(-0.012,0.027,0); mk2.position.set(0.012,0.027,0);
+    lvBody.castShadow=true; lv.add(lvBody,vial,bub,mk1,mk2); sc.add(lv);
+    var flag=new THREE.Group(), pole=new THREE.Mesh(new THREE.CylinderGeometry(0.002,0.002,0.08,6),legM); pole.position.y=0.04;
+    var cloth=new THREE.Mesh(new THREE.PlaneGeometry(0.035,0.022),new THREE.MeshStandardMaterial({color:0xe8a93a,side:THREE.DoubleSide})); cloth.position.set(0.018,0.07,0); flag.add(pole,cloth); sc.add(flag);
+    var plumb=new THREE.Group(), str=new THREE.Mesh(new THREE.CylinderGeometry(0.0012,0.0012,1,4),new THREE.MeshBasicMaterial({color:0x3d4756})), bob=new THREE.Mesh(new THREE.ConeGeometry(0.012,0.03,12),legM), clamp=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.015,0.03),legM);
+    bob.rotation.x=Math.PI; clamp.position.y=0.008; plumb.add(str,bob,clamp); sc.add(plumb);
+    var paper=new THREE.Group(), under=new THREE.Mesh(new THREE.PlaneGeometry(0.8,0.47),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1})), carb=new THREE.Mesh(new THREE.PlaneGeometry(0.75,0.42),new THREE.MeshStandardMaterial({color:0x2b2f36,roughness:0.95}));
+    under.rotation.x=carb.rotation.x=-Math.PI/2; under.position.y=0.0006; carb.position.y=0.0012; carb.receiveShadow=true; paper.add(under,carb); sc.add(paper);
+    var ball=new THREE.Mesh(new THREE.SphereGeometry(0.014,24,16),new THREE.MeshStandardMaterial({color:0xd32f2f,metalness:0.25,roughness:0.35})); ball.castShadow=true; ball.add(new THREE.Mesh(new THREE.TorusGeometry(0.0141,0.002,8,32),new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0x6a5200}))); sc.add(ball);
+    var marks=new THREE.Group(); sc.add(marks);
+    var ghost=new THREE.Mesh(new THREE.SphereGeometry(0.035,16,12),new THREE.MeshBasicMaterial({color:0xe8a93a,transparent:true,opacity:0.55})); sc.add(ghost);
+    B3={r:r,sc:sc,cam:cam,wall:wall,floor:floor,trk:trk,foot:foot,knob:knob,rmp:rmp,rampM:rampM,blocks:blocks,gA:gA,gB:gB,lA:lA,lB:lB,lv:lv,bub:bub,flag:flag,plumb:plumb,str:str,bob:bob,paper:paper,ball:ball,marks:marks,nMarks:-1,ghost:ghost,w:0,h:0};
+  }
+  var B3TILT=2;   // the track's tilt is drawn twice as big so you can see it
+  function b3Draw(){
+    var T=B3, cv=$("b3d"), rc=cv.getBoundingClientRect(); if(!rc.width||!rc.height) return;
+    if(T.w!==rc.width||T.h!==rc.height){ T.r.setSize(rc.width,rc.height,false); T.cam.aspect=rc.width/rc.height; T.cam.updateProjectionMatrix(); T.w=rc.width; T.h=rc.height; }
+    var dk=THEME==="dark"; T.sc.background.setHex(dk?0x121b26:0xeef2f6); T.wall.material.color.setHex(dk?0x1a2330:0xf5f6f2); T.floor.material.color.setHex(dk?0x3c4552:0xffffff);
+    var th=bTheta(), x0=bTrackX0(), tv=B.tilt*Math.PI/180*B3TILT;
+    T.trk.visible=T.foot.visible=!!B.track;
+    if(B.track){ T.trk.position.set(x0,0,0); T.trk.rotation.z=-tv; T.foot.position.set(x0+LH-0.05,-0.004,0.045);
+      var cue=!!B.level && Math.abs(B.tilt)>=0.1; T.knob.material.emissive.setHex(cue && (performance.now()%1000<500)?0x6a4200:0x000000); }
+    function onPath(o){ return o.on?pathPt(o.s):{x:o.x,y:0}; }
+    function trackY(p,o){ return (o&&o.on&&o.s>=0) ? -(p.x-x0)*Math.sin(tv) : p.y; }
+    function rot(o){ return (o&&o.on) ? (o.s<0 ? -th : -tv) : 0; }
+    T.rmp.visible=!!B.ramp;
+    if(B.ramp){ if(B.ramp.att){ T.rmp.position.set(x0,0,0); T.rmp.rotation.z=-th; T.rampM.color.setHex(0xb9c2cc); }
+      else { T.rmp.position.set(B.ramp.x+LIN/2,0,0.12); T.rmp.rotation.z=0; T.rampM.color.setHex(0xd9827a); } }
+    var topP=pathPt(-LIN);
+    T.blocks.forEach(function(bk,i){ var on=!!(B.ramp&&B.ramp.att)&&i<B.n; bk.visible=on; if(on) bk.position.set(topP.x+0.03,BLK*(i+0.5),0); });
+    [[T.gA,T.lA,"A"],[T.gB,T.lB,"B"]].forEach(function(q){ var g=B.gates.filter(function(z){return z.id===q[2];})[0]; q[0].visible=q[1].visible=!!g; if(!g) return;
+      var p=onPath(g), y=trackY(p,g); q[0].position.set(p.x,y,0); q[0].rotation.z=rot(g); q[1].position.set(p.x,y+0.17,0);
+      var col=g.on?0x0f7f95:0xb3261e; q[0].userData.led.material.color.setHex(col); q[0].userData.led.material.emissive.setHex(col); });
+    T.lv.visible=!!B.level;
+    if(B.level){ var lp=onPath(B.level); T.lv.position.set(lp.x,trackY(lp,B.level)+(B.level.on?TRK:0),0.0); T.lv.rotation.z=rot(B.level);
+      var bx=0; if(B.level.on) bx = B.level.s<0 ? -0.036 : Math.max(-0.036,Math.min(0.036,-B.tilt*0.022)); T.bub.position.x=bx; }
+    T.flag.visible=!!B.flag; if(B.flag){ var fp=onPath(B.flag); T.flag.position.set(fp.x,trackY(fp,B.flag)+0.01,-0.03); }
+    T.plumb.visible=!!B.plumb; if(B.plumb){ var L=HT-0.03; T.plumb.position.set(B.plumb.x,0,0.0); T.str.scale.y=L; T.str.position.y=-L/2; T.bob.position.y=-HT+0.017; }
+    T.paper.visible=!!B.paper; if(B.paper) T.paper.position.set(B.paper.x,-HT,0);
+    T.ball.visible=!!B.test; if(B.test){ T.ball.position.set(B.test.x,B.test.y+0.014,0); T.ball.rotation.z=-(B.test.x-x0)/0.014; }
+    var nm=B.test?B.test.marks.length:0; if(nm!==T.nMarks){ T.nMarks=nm; while(T.marks.children.length) T.marks.remove(T.marks.children[0]);
+      if(B.test) B.test.marks.forEach(function(m,k){ var d=new THREE.Mesh(new THREE.CircleGeometry(0.008,16),new THREE.MeshBasicMaterial({color:0xf4f6f9})); d.rotation.x=-Math.PI/2; d.position.set(m,-HT+0.003,((k%5)-2)*0.008); T.marks.add(d); }); }
+    var gw=B.drag&&B.drag.ghostW; T.ghost.visible=!!gw; if(gw) T.ghost.position.set(gw.x,gw.y+0.03,0);
+    var asp=T.cam.aspect||1.6, tf=Math.tan(T.cam.fov*Math.PI/360), z=b3cam.zoom*(B.goal===3?0.9:0.74), k=Math.max(0,Math.min(1,(1-z)/0.6));
+    var dist=Math.max(3.6/(2*tf*asp),1.6/(2*tf))*z, target=B.goal===3?new THREE.Vector3(0.55-0.4*k,-0.28+0.3*k,0):new THREE.Vector3(0.06+0.2*k,0.02,0);
+    var az=b3cam.az*Math.PI/180, el=b3cam.el*Math.PI/180;
+    T.cam.position.set(target.x+dist*Math.cos(el)*Math.sin(az), target.y+dist*Math.sin(el), dist*Math.cos(el)*Math.cos(az)); T.cam.lookAt(target);
+    T.r.render(T.sc,T.cam);
+    $("b3info").textContent = (B.ramp&&B.ramp.att&&B.n>0) ? "θ = "+(th*180/Math.PI).toFixed(1)+"° ("+B.n+" block"+(B.n>1?"s":"")+")" : "Drag parts from the tray onto the bench";
+  }
+  function b3Frame(){
+    if(B3===false) return;
+    if(!B3){ if(window.THREE){ try{ b3Init(); }catch(e){ console.warn(e); b3Fail(); return; } } else { if(performance.now()-b3T0>9000) b3Fail(); return; } }
+    try{ b3Draw(); }catch(e){ console.warn("3D bench stopped:",e); b3Fail(); }
+  }
+  function b3Px(x,y,z){ var v=new THREE.Vector3(x,y,z||0).project(B3.cam); return {x:(v.x+1)/2*B3.w, y:(1-v.y)/2*B3.h}; }
+  function b3World(cx,cy){ var rc=$("b3d").getBoundingClientRect(), v=new THREE.Vector2((cx-rc.left)/rc.width*2-1, -((cy-rc.top)/rc.height)*2+1), rc2=new THREE.Raycaster();
+    rc2.setFromCamera(v,B3.cam); var pt=new THREE.Vector3(); if(!rc2.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),pt)) return null; return {x:pt.x,y:pt.y}; }
+  function b3Hit(px){
+    var best=null, R=TOUCH?36:28, x0=bTrackX0(), tv=B.tilt*Math.PI/180*B3TILT;
+    function test(kind,obj,w,rad){ var q=b3Px(w.x,w.y,w.z), d=Math.hypot(q.x-px.x,q.y-px.y); if(d<(rad||R) && (!best||d<best.d)) best={kind:kind,obj:obj,d:d}; }
+    function P(o){ var p=o.on?pathPt(o.s):{x:o.x,y:0}; if(o.on&&o.s>=0) p.y=-(p.x-x0)*Math.sin(tv); return p; }
+    B.gates.forEach(function(g){ var p=P(g); test("gate",g,{x:p.x,y:p.y+0.07}); });
+    if(B.flag){ var fp=P(B.flag); test("flag",B.flag,{x:fp.x,y:fp.y+0.06,z:-0.03}); }
+    if(B.level){ var lp=P(B.level); test("level",B.level,{x:lp.x,y:lp.y+0.03}); }
+    if(B.track){ test("foot",null,{x:x0+LH-0.05,y:0.03,z:0.045}); }
+    if(B.plumb) test("plumb",B.plumb,{x:B.plumb.x,y:-HT/2});
+    if(B.paper) test("paper",B.paper,{x:B.paper.x,y:-HT},R+14);
+    if(B.ramp&&B.ramp.att&&B.n>0){ var tp=pathPt(-LIN); test("blocks",null,{x:tp.x+0.03,y:B.n*BLK/2},R); }
+    function seg(kind,obj,a,b,z){ var p=b3Px(a.x,a.y,z), q=b3Px(b.x,b.y,z), dx=q.x-p.x, dy=q.y-p.y, L2=dx*dx+dy*dy||1, u=Math.max(0,Math.min(1,((px.x-p.x)*dx+(px.y-p.y)*dy)/L2)), d=Math.hypot(p.x+u*dx-px.x,p.y+u*dy-px.y); if(d<18 && !best) best={kind:kind,obj:obj,d:d}; }
+    if(B.track) seg("track",B.track,{x:x0,y:0},{x:x0+LH,y:-LH*Math.sin(tv)},0);
+    if(B.ramp&&!B.ramp.att) seg("ramp",B.ramp,{x:B.ramp.x-LIN/2,y:0},{x:B.ramp.x+LIN/2,y:0},0.12);
+    return best;
+  }
+  (function(){ var c=$("b3d");
+    c.addEventListener("pointerdown",function(e){ if(!B3) return; var rc=c.getBoundingClientRect(), p={x:e.clientX-rc.left,y:e.clientY-rc.top}, h=b3Hit(p); e.preventDefault(); c.setPointerCapture(e.pointerId);
+      if(!h){ b3cam.drag={x:e.clientX,y:e.clientY,az:b3cam.az,el:b3cam.el}; return; }
+      if(h.kind==="blocks"){ B.n=Math.max(0,B.n-1); bHint("Removed a block. Drag or tap \"Wooden block\" to add one."); bDraw(); bCheck(); return; }
+      var w=b3World(e.clientX,e.clientY)||{x:0,y:0}; B.drag={kind:h.kind,obj:h.obj,y0:p.y,t0:B.tilt,dx:h.kind==="track"?w.x-B.track.x0:0}; });
+    c.addEventListener("pointermove",function(e){ if(!B3) return;
+      if(b3cam.drag){ var d=b3cam.drag; b3cam.az=Math.max(-80,Math.min(80,d.az-(e.clientX-d.x)*0.35)); b3cam.el=Math.max(3,Math.min(75,d.el+(e.clientY-d.y)*0.25)); return; }
+      if(!B.drag||B.drag.fromTray) return; var rc=c.getBoundingClientRect(), w=b3World(e.clientX,e.clientY); if(!w) return; bMove(B.drag,w,e.clientY-rc.top); });
+    function end(){ b3cam.drag=null; if(B.drag&&!B.drag.fromTray) bEnd(); }
+    c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
+    c.addEventListener("wheel",function(e){ e.preventDefault(); b3cam.zoom=Math.max(0.35,Math.min(1.3,b3cam.zoom*(e.deltaY>0?1.1:0.9))); },{passive:false});
+    $("b3in").addEventListener("click",function(){ b3cam.zoom=Math.max(0.35,b3cam.zoom*0.8); });
+    $("b3out").addEventListener("click",function(){ b3cam.zoom=Math.min(1.3,b3cam.zoom/0.8); });
+    $("b3view").addEventListener("click",function(){ b3cam.az=16; b3cam.el=24; b3cam.zoom=1; });
+  })();
+  window.__b3px=function(x,y,z){ return B3?b3Px(x,y,z):null; };   // used by the automated tests
+  window.__b3dbg=function(px,py){ var h=B3?b3Hit({x:px,y:py}):null; return {hit:h&&h.kind, tilt:B.tilt, az:b3cam.az, x0:bTrackX0()}; };
+  function bBenchEl(){ return B3 ? $("b3d") : $("bCv"); }
   // tray: drag from the tray onto the bench, or tap to drop a part in the middle of the table
   var TRAY=[["track","Level track"],["ramp","Ramp"],["block","Wooden block"],["gate","Photogate"],["level","Bubble level"],["flag","Release marker"],["plumb","Plumb line"],["paper","Carbon paper"]];
   $("bTray").innerHTML=TRAY.map(function(t){ return '<button type="button" class="tpart" data-part-type="'+t[0]+'"><span class="ti ti-'+t[0]+'" aria-hidden="true"></span>'+t[1]+'</button>'; }).join("");
   var TAPDROP={track:{x:0.5,y:0},ramp:{x:-0.5,y:0},block:null,gate:{x:0.5,y:0},level:{x:0.9,y:0},flag:{x:-0.6,y:0.05},plumb:{x:E,y:0},paper:{x:E+0.6,y:-HT}};
   Array.prototype.forEach.call(document.querySelectorAll("#bTray .tpart"),function(btn){
     btn.addEventListener("pointerdown",function(e){ var type=btn.dataset.partType; B.drag={type:type,fromTray:true,sx:e.clientX,sy:e.clientY,moved:false}; btn.setPointerCapture(e.pointerId); });
-    btn.addEventListener("pointermove",function(e){ if(!B.drag||!B.drag.fromTray) return; if(Math.abs(e.clientX-B.drag.sx)+Math.abs(e.clientY-B.drag.sy)>8) B.drag.moved=true; var c=$("bCv").getBoundingClientRect(); if(e.clientX>=c.left&&e.clientX<=c.right&&e.clientY>=c.top&&e.clientY<=c.bottom){ B.drag.ghost={x:e.clientX-c.left,y:e.clientY-c.top}; } else B.drag.ghost=null; bDraw(); });
-    btn.addEventListener("pointerup",function(e){ if(!B.drag) return; var d=B.drag; B.drag=null; var c=$("bCv").getBoundingClientRect();
-      if(d.moved && e.clientX>=c.left&&e.clientX<=c.right&&e.clientY>=c.top&&e.clientY<=c.bottom){ bDrop(d.type,P2W(e.clientX-c.left,e.clientY-c.top)); }
+    btn.addEventListener("pointermove",function(e){ if(!B.drag||!B.drag.fromTray) return; if(Math.abs(e.clientX-B.drag.sx)+Math.abs(e.clientY-B.drag.sy)>8) B.drag.moved=true; var c=bBenchEl().getBoundingClientRect(); B.drag.ghost=B.drag.ghostW=null; if(e.clientX>=c.left&&e.clientX<=c.right&&e.clientY>=c.top&&e.clientY<=c.bottom){ if(B3) B.drag.ghostW=b3World(e.clientX,e.clientY); else B.drag.ghost={x:e.clientX-c.left,y:e.clientY-c.top}; } bDraw(); });
+    btn.addEventListener("pointerup",function(e){ if(!B.drag) return; var d=B.drag; B.drag=null; var c=bBenchEl().getBoundingClientRect();
+      if(d.moved && e.clientX>=c.left&&e.clientX<=c.right&&e.clientY>=c.top&&e.clientY<=c.bottom){ var w=B3?b3World(e.clientX,e.clientY):P2W(e.clientX-c.left,e.clientY-c.top); if(w) bDrop(d.type,w); }
       else if(!d.moved){ var p=TAPDROP[d.type]; if(d.type==="block"){ if(B.ramp&&B.ramp.att){ var top=pathPt(-LIN); bDrop("block",top); } else bHint("Attach the ramp to the track first, then stack blocks under its top end."); } else bDrop(d.type,p); }
       bDraw(); });
   });
@@ -2059,19 +2288,21 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     c.addEventListener("pointerdown",function(e){ var p=relPt(c,e), w=P2W(p.x,p.y), h=bHit(w,p); if(!h) return; e.preventDefault(); c.setPointerCapture(e.pointerId);
       if(h.kind==="blocks"){ B.n=Math.max(0,B.n-1); bHint("Removed a block. Drag or tap \"Wooden block\" to add one."); bDraw(); bCheck(); return; }
       B.drag={kind:h.kind,obj:h.obj,y0:p.y,t0:B.tilt,dx:h.kind==="track"?w.x-B.track.x0:0}; });
-    c.addEventListener("pointermove",function(e){ if(!B.drag||B.drag.fromTray) return; var p=relPt(c,e), w=P2W(p.x,p.y), d=B.drag;
-      if(d.kind==="foot"){ B.tilt=Math.max(-3,Math.min(3,d.t0+(p.y-d.y0)*0.02)); if(Math.abs(B.tilt)<0.08) B.tilt=0; }
+    c.addEventListener("pointermove",function(e){ if(!B.drag||B.drag.fromTray) return; var p=relPt(c,e); bMove(B.drag,P2W(p.x,p.y),p.y); });
+    c.addEventListener("pointerup",function(){ if(!B.drag||B.drag.fromTray) return; bEnd(); });
+  })();
+  function bMove(d,w,py){
+      if(d.kind==="foot"){ B.tilt=Math.max(-3,Math.min(3,d.t0+(py-d.y0)*0.02)); if(Math.abs(B.tilt)<0.08) B.tilt=0; }
       else if(d.kind==="track"){ var x0=Math.max(BW.x0+0.1+LIN,Math.min(E-LH,w.x-d.dx)); if(Math.abs(x0+LH-E)<0.03) x0=E-LH; B.track.x0=x0; }
       else if(d.kind==="ramp"){ d.obj.x=w.x; }
       else if(d.kind==="paper"){ d.obj.x=Math.max(E+0.1,Math.min(BW.x1-0.4,w.x)); }
       else if(d.kind==="plumb"){ d.obj.x=w.x; }
       else { d.obj.on=false; d.obj.x=w.x; d.obj.live=w; var np=nearestOnPath(w); if(np&&np.dist<0.14){ d.obj.on=true; d.obj.s=np.s; } }
-      bDraw(); bCheck(); });
-    c.addEventListener("pointerup",function(){ if(!B.drag||B.drag.fromTray) return; var d=B.drag; B.drag=null;
+      bDraw(); bCheck(); }
+  function bEnd(){ var d=B.drag; B.drag=null;
       if(d.kind==="ramp") bAttachRamp(d.obj.x);
       if(d.kind==="plumb" && Math.abs(d.obj.x-E)<0.12) d.obj.x=E;
-      bDraw(); bCheck(); });
-  })();
+      bDraw(); bCheck(); }
 
   function vLaunch(){ var th=bTheta(), rel=(B.flag&&B.flag.on&&B.flag.s<0)?-B.flag.s:0; if(!th||!rel) return 0; return Math.sqrt(2*(5/7)*G*Math.sin(th)*rel); }
   function bItems(){
@@ -2144,7 +2375,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     if(B.goal===2) set("gate",rnd(-gs[0],0.1,1.0));
     if(B.goal===3) set("gate",rnd(Math.abs(gs[1]-gs[0]),0.1,1.1));
     setStatus("Using your build: ramp at "+ang+"° ("+B.n+" blocks). Press Release to start collecting data.");
-    $("phaseNav").scrollIntoView({behavior:"smooth",block:"start"});
+    $("topbar").scrollIntoView({behavior:"smooth",block:"start"});
   });
 
   window.addEventListener("resize",function(){ if(PHS.phase==="play") toolsResize(); if(PHS.phase==="build") bResize(); });
