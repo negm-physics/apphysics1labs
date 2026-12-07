@@ -192,6 +192,103 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .stage .live{top:6px;left:8px;font-size:.75rem;padding:3px 8px;gap:10px}
 }
 
+
+/* ---- experiment-first touches ---- */
+.intro{margin-top:6px;max-width:760px}
+.intro summary{cursor:pointer;color:var(--cyan);font-size:.92rem;font-weight:500;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.intro summary::-webkit-details-marker{display:none}
+.intro summary::before{content:"ⓘ";font-size:1rem}
+.intro[open] summary{margin-bottom:4px}
+.steps{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.steps li{flex:1 0 auto;display:flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:.84rem;color:var(--muted);white-space:nowrap}
+.steps li .dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:600;border:1.5px solid var(--line);color:var(--muted);flex:none}
+.steps li.now{border-color:var(--brass);color:var(--text)}
+.steps li.now .dot{border-color:var(--brass);color:var(--accent-ink)}
+.steps li.done{color:var(--text)}
+.steps li.done .dot{background:var(--good);border-color:var(--good);color:#fff}
+.steps li .mini{display:inline-block;width:34px;height:5px;border-radius:3px;background:var(--line);overflow:hidden;vertical-align:middle}
+.steps li .mini i{display:block;height:100%;background:var(--brass)}
+.steps.allDone li{border-color:var(--good)}
+.chaltab{background:linear-gradient(135deg,#fff4dd,#ffe9ef)}
+.chaltab[aria-pressed=true]{background:var(--brass)}
+html[data-theme=dark] .chaltab{background:linear-gradient(135deg,#3a2c12,#3a1c26)}
+html[data-theme=dark] .chaltab[aria-pressed=true]{background:var(--brass);color:#1a1205}
+@keyframes pop{0%{background:rgba(232,169,58,.55)}100%{background:transparent}}
+tr.pop td{animation:pop 1.6s ease-out}
+.chal{display:grid;gap:12px}
+.chal h2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chal .total{font-size:.9rem;font-weight:500;color:var(--muted)}
+.chal .mission{font-size:1.05rem;margin:0}
+.chal .mission b{color:var(--accent-ink)}
+.chal .tries{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chal .try{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:.85rem;min-height:58px}
+.chal .try b{display:block;font-size:.78rem;color:var(--muted);font-weight:500}
+.chal .try.hit{border:1.5px solid var(--good);background:rgba(29,143,80,.08)}
+.chal .try.miss{border-style:solid}
+.chal .predrow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.chal .predrow label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+.chal .predrow input{font:inherit;font-size:16px;width:120px;border:1px solid #c5cfdb;border-radius:8px;padding:6px 8px;background:#fff;color:var(--text)}
+html[data-theme=dark] .chal .predrow input{background:#0f1620;border-color:#3a4757}
+.chal .verdict{border-radius:12px;padding:12px 14px;background:var(--soft);display:grid;gap:6px}
+.chal .stars{font-size:1.8rem;letter-spacing:4px;color:var(--brass);line-height:1}
+.chal .stars .off{color:var(--line)}
+.chal details summary{cursor:pointer;color:var(--cyan);font-size:.9rem}
+@keyframes burst{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.chal .verdict.win .stars{animation:burst .6s ease-out}
+@media (max-width:760px){.chal .tries{grid-template-columns:1fr 1fr 1fr}.chal .try{padding:6px 7px;font-size:.78rem}}
+
+/* ---- phases: play / build / do ---- */
+.wrap[data-phase=play] .labzone,.wrap[data-phase=play] #examCard,.wrap[data-phase=play] #reportCard,.wrap[data-phase=play] #phaseBuild,
+.wrap[data-phase=build] .labzone,.wrap[data-phase=build] #examCard,.wrap[data-phase=build] #reportCard,.wrap[data-phase=build] #phasePlay,
+.wrap[data-phase=do] #phasePlay,.wrap[data-phase=do] #phaseBuild{display:none}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;scroll-margin-top:8px}
+.phases button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;min-height:58px;background:var(--panel)}
+.phases button b{display:block;font-size:1rem}
+.phases button small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.phases .pn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--line);flex:none;color:var(--muted)}
+.phases button[aria-current=step]{border:2px solid var(--brass);background:linear-gradient(135deg,rgba(232,169,58,.18),rgba(232,169,58,.05))}
+.phases button[aria-current=step] .pn{background:var(--brass);border-color:var(--brass);color:#1a1205}
+.phasebox{display:grid;gap:14px}
+.phhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.phhead h2{margin:0 0 2px;font-size:1.3rem}
+.phprog{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.pbar{display:inline-block;width:110px;height:8px;border-radius:5px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--good);transition:width .4s}
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tool{display:grid;gap:10px;align-content:start;position:relative}
+.tool h3{margin:0;font-size:1.08rem;display:flex;align-items:center;gap:8px}
+.tool .tick{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;border:1.5px solid var(--line);color:transparent}
+.tool.tried{border-color:rgba(29,143,80,.55)}
+.tool.tried .tick{background:var(--good);border-color:var(--good);color:#fff}
+.tool .what{margin:0;color:var(--muted);font-size:.9rem}
+.tool .out{margin:0;font-size:.9rem;min-height:1.4em}
+.tcv{width:100%;height:150px;display:block;border-radius:10px;background:var(--soft);touch-action:none}
+.tcv.tall{height:190px}
+.swface{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:3rem;text-align:center;padding:10px;border-radius:12px;background:#111821;color:#9ff0b6;letter-spacing:2px}
+.swface.hide{color:transparent;text-shadow:0 0 14px rgba(159,240,182,.6)}
+#swStart.on{background:#b3261e;color:#fff;border-color:#b3261e}
+.rbn{align-self:center;padding:0 4px}
+.bgoal{max-width:640px}
+.buildgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.benchcard{display:grid;gap:10px}
+.tray{display:flex;gap:6px;flex-wrap:wrap}
+.tpart{touch-action:none;display:inline-flex;align-items:center;gap:6px;font-size:.85rem;padding:6px 10px;cursor:grab;user-select:none;-webkit-user-select:none}
+.ti{width:18px;height:14px;display:inline-block;border-radius:3px;background:var(--muted)}
+.ti-track{height:4px;background:#7c8899}.ti-ramp{height:4px;background:#7c8899;transform:rotate(-20deg)}.ti-block{background:#9a6b3c}.ti-gate{width:6px;height:16px;background:var(--cyan)}
+.ti-level{background:#d8c03a;height:8px}.ti-flag{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #d48a12;background:none;border-radius:0}
+.ti-plumb{width:2px;height:16px;background:#5d6b7e}.ti-paper{background:#2b2f36;height:6px;outline:1.5px solid #fff;box-shadow:0 0 0 2.5px #8996a6}
+#bCv{width:100%;height:340px;display:block;border-radius:10px;background:var(--panel);border:1px solid var(--line);touch-action:none}
+.checkcard{display:grid;gap:10px;position:sticky;top:10px}
+.checkcard h3{margin:0;font-size:1.05rem;display:flex;justify-content:space-between}
+.blist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.blist li{display:flex;gap:9px;align-items:flex-start;font-size:.9rem}
+.blist li .dot{width:20px;height:20px;border-radius:50%;flex:none;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.72rem;color:#fff;margin-top:1px}
+.blist li.done .dot{background:var(--good);border-color:var(--good)}
+.blist li small{color:var(--muted);font-size:.82rem}
+#bGo:disabled{opacity:.55;cursor:not-allowed}
+@media (max-width:860px){.buildgrid{grid-template-columns:1fr}.checkcard{position:static}#bCv{height:260px}}
+@media (max-width:560px){.phases{gap:6px}.phases button{padding:8px;gap:6px;min-height:52px}.phases button small{display:none}.phases .pn{width:24px;height:24px;font-size:.8rem}.phases button b{font-size:.88rem}.toolgrid{grid-template-columns:1fr}.swface{font-size:2.4rem}}
 /* ---- dark theme (toggled from the header) ---- */
 .hdtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .themebtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;font-size:.85rem;border-radius:20px}
@@ -234,22 +331,102 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="wrap" data-phase="do">
   <header>
     <div class="hdtop">
       <p class="eyebrow">AP Physics 1 · Investigation 1 · 1D and 2D Kinematics</p>
       <button type="button" class="themebtn" id="themeBtn" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="themeIco" fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="themeTxt">Dark mode</span></button>
     </div>
     <h1>How does a ball move down a ramp, along a track, and through the air?</h1>
-    <p class="sub">A steel ball rolls down an incline, across a horizontal track, and off the table edge. Using only a timer and a meterstick, describe each stage of the motion and back every claim with a graph. The 3D view shows the setup as it looks on a lab bench; the 2D diagram shows the same run with its scale.</p>
+    <details class="intro"><summary>About this lab</summary>
+      <p class="sub">A steel ball rolls down an incline, across a horizontal track, and off the table edge. Using only a timer and a meterstick, describe each stage of the motion and back every claim with a graph. The 3D view shows the setup as it looks on a lab bench; the 2D diagram shows the same run with its scale.</p>
+    </details>
   </header>
+
+  <nav class="phases" id="phaseNav" aria-label="Lab phases">
+    <button type="button" data-phase="play"><span class="pn">1</span><span><b>Let's play</b><small>Try out the tools</small></span></button>
+    <button type="button" data-phase="build"><span class="pn">2</span><span><b>Let's build</b><small>Set up the apparatus</small></span></button>
+    <button type="button" data-phase="do"><span class="pn">3</span><span><b>Let's do it</b><small>Run the experiment</small></span></button>
+  </nav>
+
+  <section class="phasebox" id="phasePlay" aria-label="Phase 1: Let's play">
+    <div class="phhead">
+      <div><h2>Meet your tools</h2><p class="note">Play with each one. Find out what it measures, how precisely, and what can go wrong.</p></div>
+      <div class="phprog"><span id="toolCount">0 of 6 tools tried</span><span class="pbar"><i id="toolBar"></i></span><button type="button" id="toBuild">Next: build the apparatus →</button></div>
+    </div>
+    <div class="toolgrid">
+      <article class="card tool" data-tool="watch">
+        <h3><span class="tick">✓</span>Stopwatch</h3><p class="what">Measures time to 0.01 s. But your thumb is slower than that.</p>
+        <div class="swface" id="swFace">0.00</div>
+        <div class="btns"><button type="button" class="primary" id="swStart">Start</button><button type="button" id="swLap">Lap</button><button type="button" id="swReset">Reset</button></div>
+        <p class="note" id="swLaps"></p>
+        <div class="btns"><button type="button" id="swGame" aria-pressed="false">⏱ Reaction test: stop at exactly 1.00 s</button></div>
+        <p class="out" id="swGameOut"></p>
+      </article>
+      <article class="card tool" data-tool="stick">
+        <h3><span class="tick">✓</span>Meterstick</h3><p class="what">Measures length to the nearest millimetre (± 0.1 cm).</p>
+        <canvas class="tcv" id="msCv"></canvas>
+        <div class="axes"><label>Length (cm)<input type="text" inputmode="decimal" id="msAns" placeholder="e.g. 7.3"></label><button type="button" id="msCheck">Check</button><button type="button" id="msNew">New object</button></div>
+        <p class="out" id="msOut"></p>
+      </article>
+      <article class="card tool" data-tool="gate">
+        <h3><span class="tick">✓</span>Photogate</h3><p class="what">Times how long the ball blocks an invisible beam, to 0.001 s. Speed = ball width ÷ time.</p>
+        <canvas class="tcv tall" id="pgCv"></canvas>
+        <p class="out" id="pgOut">Swipe the ball through the gate fast, then slowly.</p>
+      </article>
+      <article class="card tool" data-tool="ramp">
+        <h3><span class="tick">✓</span>Ramp and blocks</h3><p class="what">Each block raises the top end by 3.5 cm. More blocks, steeper ramp.</p>
+        <canvas class="tcv" id="rbCv"></canvas>
+        <div class="btns"><button type="button" id="rbMinus" aria-label="Remove a block">− block</button><span class="num rbn"><b id="rbN">4</b> blocks</span><button type="button" id="rbPlus" aria-label="Add a block">+ block</button><button type="button" class="primary" id="rbRoll">Roll the ball</button></div>
+        <p class="out" id="rbOut"></p>
+      </article>
+      <article class="card tool" data-tool="level">
+        <h3><span class="tick">✓</span>Bubble level</h3><p class="what">Shows whether a surface is horizontal. A tilted track speeds the ball up or slows it down.</p>
+        <canvas class="tcv" id="lvCv"></canvas>
+        <p class="out">Get the bubble between the two lines.</p>
+      </article>
+      <article class="card tool" data-tool="paper">
+        <h3><span class="tick">✓</span>Carbon paper</h3><p class="what">Leaves a mark where the ball lands, so you can measure exactly where it hit.</p>
+        <canvas class="tcv" id="cpCv"></canvas>
+        <div class="btns"><button type="button" class="primary" id="cpDrop">Drop the ball</button><button type="button" id="cpClear">Clear marks</button></div>
+        <p class="out" id="cpOut"></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="phasebox" id="phaseBuild" aria-label="Phase 2: Let's build">
+    <div class="phhead">
+      <div><h2>Build the apparatus</h2><p class="note">Choose what you are investigating, then drag parts from the tray onto the bench (or tap a part to drop it). The checklist tells you what is still missing.</p></div>
+    </div>
+    <div class="seg bgoal" role="group" aria-label="What are you building for?">
+      <button type="button" data-bgoal="1" aria-pressed="true">Part I: Level track</button>
+      <button type="button" data-bgoal="2" aria-pressed="false">Part II: Incline</button>
+      <button type="button" data-bgoal="3" aria-pressed="false">Part III: Launch</button>
+    </div>
+    <div class="buildgrid">
+      <div class="card benchcard">
+        <div class="tray" id="bTray" aria-label="Parts tray"></div>
+        <canvas id="bCv" aria-label="Your bench: drag parts here"></canvas>
+        <p class="out" id="bHint" aria-live="polite">Start with the level track.</p>
+        <div class="btns"><button type="button" id="bTest">▶ Test roll</button><button type="button" id="bReset">Clear bench</button></div>
+      </div>
+      <div class="card checkcard">
+        <h3>Checklist <span class="note" id="bScore"></span></h3>
+        <ol class="blist" id="bList"></ol>
+        <button type="button" id="bGo" disabled>Start the experiment →</button>
+      </div>
+    </div>
+  </section>
+
 
   <div class="labzone">
   <div class="tabs" role="group" aria-label="Lab part">
     <button type="button" data-part="1" aria-pressed="true">Part I: Level track<small>Is the velocity constant?</small></button>
     <button type="button" data-part="2" aria-pressed="false">Part II: Incline<small>Is the acceleration constant?</small></button>
     <button type="button" data-part="3" aria-pressed="false">Part III: Launch<small>How does launch speed affect range?</small></button>
+    <button type="button" data-part="3" data-chal="1" class="chaltab" aria-pressed="false">🎯 Challenge<small>Land the ball on the target</small></button>
   </div>
+  <ol class="steps" id="steps" aria-label="Your progress in this part"></ol>
 
   <div class="bench pinned" id="bench">
   <div class="views" id="views">
@@ -283,6 +460,8 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   </div>
 
 
+
+  <section class="card chal" id="chalCard" hidden aria-label="Target challenge"></section>
 
   <div class="grid">
     <section class="card ctrl" aria-label="Setup">
@@ -371,7 +550,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 
   var s={part:1, obj:"ball", ax:{1:{y:"x",x:"t"},2:{y:"d",x:"t"},3:{y:"R",x:"v"}}, showFit:false, method:"gate", angle:8, rel:0.6, gate:0.5, d:0.5, spacing:0.55, pendingT:null, view:"t",
          speed:1, running:false, tRun:0, done:false, recorded:false,
-         watchOn:false, watchStart:0, watchVal:0};
+         watchOn:false, watchStart:0, watchVal:0, challenge:false, trail:[], ran:{1:false,2:false,3:false}, straight:{1:false,2:false,3:false}};
   var data={1:[],2:[],3:[]};
   function gauss(){ return (Math.random()+Math.random()+Math.random()-1.5)*2; }
 
@@ -431,6 +610,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     cx.fillText(label,p.x,p.y-46);
   }
   function draw(){
+    if(W<40||H<40) return;   // hidden (another phase is showing): nothing to draw
     cx.clearRect(0,0,W,H);
     var L=layout();
     // grid
@@ -448,7 +628,15 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       cx.strokeStyle=SC.tick; cx.fillStyle=SC.label; cx.font="10px 'IBM Plex Sans',sans-serif"; cx.textAlign="center";
       for(var fi=0;fi<=10;fi++){ var fx=ex+fi/10*L.ppm, fl2=fi%5===0?9:5; cx.beginPath(); cx.moveTo(fx,L.floor+2); cx.lineTo(fx,L.floor+2+fl2); cx.stroke(); if(fi%5===0) cx.fillText((fi/10).toFixed(1),fx,L.floor+24); }
       cx.textAlign="left"; cx.fillText("range from table edge (m)", ex+0.2*L.ppm, H-3);
-      data[3].forEach(function(r){ cx.fillStyle=SC.dot; cx.beginPath(); cx.arc(ex+r.R*L.ppm,L.floor-1.5,2.6,0,Math.PI*2); cx.fill(); cx.strokeStyle="rgba(200,120,10,.9)"; cx.lineWidth=1; cx.stroke(); });
+      if(s.challenge && CH.target){
+        var tx=ex+CH.target*L.ppm, tw=0.02*L.ppm;
+        cx.fillStyle="#d64545"; cx.fillRect(tx-tw,L.floor-4,2*tw,4); cx.fillStyle="#ffffff"; cx.fillRect(tx-tw*0.55,L.floor-4,tw*1.1,4); cx.fillStyle="#d64545"; cx.fillRect(tx-tw*0.2,L.floor-4,tw*0.4,4);
+        cx.strokeStyle="#d64545"; cx.lineWidth=2; cx.beginPath(); cx.moveTo(tx,L.floor-4); cx.lineTo(tx,L.floor-34); cx.stroke();
+        cx.fillStyle="#d64545"; cx.beginPath(); cx.moveTo(tx,L.floor-34); cx.lineTo(tx+16,L.floor-29); cx.lineTo(tx,L.floor-24); cx.fill();
+        cx.font="600 11px 'IBM Plex Sans',sans-serif"; cx.textAlign="center"; cx.fillStyle="#d64545"; cx.fillText("target "+CH.target.toFixed(2)+" m",tx,L.floor-40);
+        CH.tries.forEach(function(tr,k){ var mx=ex+tr.R*L.ppm; cx.fillStyle=tr.hit?"#1d8f50":"#e8a93a"; cx.beginPath(); cx.arc(mx,L.floor-2,4.5,0,Math.PI*2); cx.fill(); cx.fillStyle=SC.label; cx.font="600 10px 'IBM Plex Sans',sans-serif"; cx.fillText(String(k+1),mx,L.floor-10); });
+      }
+      if(!s.challenge) data[3].forEach(function(r){ cx.fillStyle=SC.dot; cx.beginPath(); cx.arc(ex+r.R*L.ppm,L.floor-1.5,2.6,0,Math.PI*2); cx.fill(); cx.strokeStyle="rgba(200,120,10,.9)"; cx.lineWidth=1; cx.stroke(); });
     } else { cx.fillStyle="#c9a77c"; cx.fillRect(0,L.y0+6,W,H-L.y0-6); }
     // blocks under incline top
     var top=surf(L,-LIN), rise=L.y0-top.y;
@@ -496,6 +684,10 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       var tau=Math.min(t-tEdge(), tFlight());
       bx=ex+vBottom()*tau*L.ppm; by=Math.min(L.floor-r, L.y0-r+0.5*G*tau*tau*L.ppm);
     }
+    if(s.running && !s.done){ var lt=s.trail[s.trail.length-1]; if(!lt || Math.abs(lt.x-bx)+Math.abs(lt.y-by)>5){ s.trail.push({x:bx,y:by}); if(s.trail.length>90) s.trail.shift(); } }
+    if(s.trail.length>1 && !isBlock()){
+      for(var ti=0; ti<s.trail.length; ti++){ var tp=s.trail[ti], fa=(ti+1)/s.trail.length; cx.fillStyle="rgba(232,169,58,"+(0.12+0.55*fa).toFixed(3)+")"; cx.beginPath(); cx.arc(tp.x,tp.y,Math.max(1.5,r*0.45*fa),0,Math.PI*2); cx.fill(); }
+    }
     if(isBlock()){
       var bw=Math.max(16,0.06*L.ppm*1.4), bhh=Math.max(10,0.035*L.ppm*1.4), ang=sp<0?-L.th:0;
       cx.save(); cx.translate(c.x,c.y); cx.rotate(ang); cx.fillStyle="#b07d45"; cx.strokeStyle="#5a3a1c"; cx.lineWidth=1.2;
@@ -509,6 +701,67 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     }
     $("liveT").textContent=(s.running?t:0).toFixed(3)+" s";
     $("liveS").textContent=sp.toFixed(2)+" m";
+  }
+
+
+  // ---------- progress steps ----------
+  var STEPNAMES={1:"Part I",2:"Part II",3:"Part III"};
+  function renderSteps(){
+    var el=$("steps"); if(!el || s.challenge) return;
+    var p=s.part, n=data[p].length, sent=!!(R && R.caps && R.caps[p]);
+    var st=[
+      {t:"Release the ball", ok:s.ran[p]||n>0},
+      {t:"Record 5 trials", ok:n>=5, extra:'<span class="mini"><i style="width:'+Math.min(100,n/5*100)+'%"></i></span> '+Math.min(n,5)+'/5'},
+      {t:"Find a straight-line graph", ok:s.straight[p]},
+      {t:"Send to report", ok:sent}
+    ];
+    var first=-1; st.forEach(function(x,i){ if(first<0 && !x.ok) first=i; });
+    el.innerHTML=st.map(function(x,i){ return '<li class="'+(x.ok?'done':(i===first?'now':''))+'"><span class="dot">'+(x.ok?'✓':(i+1))+'</span>'+x.t+(x.extra&&!x.ok?' '+x.extra:'')+'</li>'; }).join("");
+    var all=first<0; el.classList.toggle("allDone",all);
+    renderSteps.cel=renderSteps.cel||{};
+    if(all && !renderSteps.cel[p]){ renderSteps.cel[p]=true; setStatus("✓ "+STEPNAMES[p]+" complete. "+(p<3?"On to Part "+(p===1?"II":"III")+"!":"Now try the 🎯 Challenge.")); }
+  }
+
+  // ---------- target challenge ----------
+  var CH={target:null, tries:[], done:false, stars:0, bonus:false, total:0};
+  try{ CH.total=+(localStorage.getItem("ap1-chal-stars")||0)||0; }catch(e){}
+  function chalNew(){
+    var t; do{ t=Math.round((0.30+Math.random()*0.50)*100)/100; }while(CH.target!==null && Math.abs(t-CH.target)<0.08);
+    CH.target=t; CH.tries=[]; CH.done=false; CH.stars=0; CH.bonus=false; s.trail=[];
+    if(T3 && T3.setTries) T3.setTries();
+    chalRender();
+  }
+  function chalLanded(R,v){
+    var pin=$("chalPred"), pred=pin?parseFloat(String(pin.value).replace(",",".")):NaN;
+    var err=R-CH.target, hit=Math.abs(err)<=0.02, tr={R:R,v:v,err:err,hit:hit,pred:isFinite(pred)?pred:null};
+    if(tr.pred!==null && Math.abs(tr.pred-R)<=0.015 && !CH.bonus){ CH.bonus=true; tr.bonus=true; CH.total+=1; }
+    CH.tries.push(tr);
+    if(hit){ CH.done=true; CH.stars=4-CH.tries.length; CH.total+=CH.stars; }
+    else if(CH.tries.length>=3){ CH.done=true; CH.stars=0; }
+    try{ localStorage.setItem("ap1-chal-stars",String(CH.total)); }catch(e){}
+    var cm=Math.abs(err*100).toFixed(1);
+    setStatus(hit ? (Math.abs(err)<=0.007?"🎯 Bullseye!":"🎯 Hit!")+" Landed "+R.toFixed(3)+" m, "+cm+" cm from the centre."
+                  : "Landed "+R.toFixed(3)+" m: "+cm+" cm "+(err>0?"too far":"too short")+". Launch speed was "+v.toFixed(3)+" m/s.");
+    chalRender();
+  }
+  function chalRender(){
+    var c=$("chalCard"); if(!c) return;
+    var tf=Math.sqrt(2*HT/G), need=CH.target/tf;
+    var tries=[0,1,2].map(function(k){ var tr=CH.tries[k];
+      if(!tr) return '<div class="try"><b>Launch '+(k+1)+'</b>'+(k===CH.tries.length&&!CH.done?'ready':'–')+'</div>';
+      var cm=(tr.err*100); return '<div class="try '+(tr.hit?'hit':'miss')+'"><b>Launch '+(k+1)+'</b>'+tr.R.toFixed(3)+' m · '+(tr.hit?'hit ✓':(Math.abs(cm).toFixed(1)+' cm '+(cm>0?'long':'short')))+'<br><span style="color:var(--muted)">v = '+tr.v.toFixed(2)+' m/s'+(tr.bonus?' · 🔮 +1':'')+'</span></div>'; }).join("");
+    var verdict='';
+    if(CH.done){
+      var st=''; for(var i=0;i<3;i++) st+=(i<CH.stars?'★':'<span class="off">★</span>');
+      var msg = CH.stars===3 ? "First try! That's physics, not luck." : CH.stars===2 ? "Hit on the second launch. Nicely corrected." : CH.stars===1 ? "Hit on the last launch. Phew!" : "No hit this time.";
+      verdict='<div class="verdict'+(CH.stars?' win':'')+'"><div class="stars" aria-label="'+CH.stars+' of 3 stars">'+st+'</div><div><b>'+msg+'</b> The target needed a launch speed of about <b>'+need.toFixed(2)+' m/s</b> (R ÷ t<sub>fall</sub>, with t<sub>fall</sub> = '+tf.toFixed(3)+' s).'+(CH.bonus?' Your prediction earned a 🔮 bonus star.':'')+'</div><div class="btns"><button type="button" class="primary" id="chalNext">New target</button></div></div>';
+    }
+    c.innerHTML='<h2><span>🎯 Target challenge</span><span class="total">★ '+CH.total+' stars earned</span></h2>'+
+      '<p class="mission">Land the ball on the target <b>'+CH.target.toFixed(2)+' m</b> from the table edge. You have <b>3 launches</b>. Hitting it on the first launch earns 3 stars.</p>'+
+      '<div class="predrow"><label>Before you launch, predict where it will land (m)<input id="chalPred" type="text" inputmode="decimal" placeholder="e.g. 0.55"></label><span class="note">Optional. A prediction within 1.5 cm earns a 🔮 bonus star.</span></div>'+
+      '<div class="tries">'+tries+'</div>'+verdict+
+      '<details><summary>How to aim with physics</summary><p class="note">The ball always falls 0.80 m, so its time in the air is the same for every launch: t<sub>fall</sub> = √(2h/g). The range is R = v·t<sub>fall</sub>. Work out the launch speed this target needs, then use your Part III data, or the speed shown after each launch, to choose the ramp angle and release point. A steeper ramp or a higher release point gives a faster launch.</p></details>';
+    var nb=$("chalNext"); if(nb) nb.onclick=function(){ chalNew(); setStatus("New target at "+CH.target.toFixed(2)+" m. Set up and press Release."); };
   }
 
   // ---------- run loop ----------
@@ -532,6 +785,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   }
   function landed(){
     var vb=vBottom(), R=vb*tFlight()+gauss()*0.006, t;
+    if(s.challenge){ chalLanded(R, s.spacing/(s.spacing/vb+(Math.random()-0.5)*0.001)); return; }
     if(s.method==="gate") t=s.spacing/vb+(Math.random()-0.5)*0.001;
     else if(s.pendingT) t=s.pendingT;
     else { setStatus("Landed at "+R.toFixed(3)+" m, but no stopwatch time was taken, so nothing was recorded. Time the ball from A to B."); return; }
@@ -540,13 +794,14 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   }
   function release(){
     if(acc()<=0.02){ setStatus("The block doesn't slide: static friction holds it at "+s.angle+"°. Make the ramp steeper."); return; }
-    s.pendingT=null;
+    if(s.challenge && (CH.done || CH.tries.length>=3)){ setStatus("This round is over. Tap \"New target\" for another one."); return; }
+    s.pendingT=null; s.trail=[]; if(!s.challenge){ s.ran[s.part]=true; renderSteps(); }
     s.running=true; s.done=false; s.recorded=false; s.tRun=0;
     $("runBtn").disabled=true;
     if(s.method==="watch") setStatus("Watch the marks and tap the stopwatch.");
     else setStatus("Running…");
   }
-  function stopRun(){ s.running=false; s.done=false; s.tRun=0; $("runBtn").disabled=false; $("runBtn").textContent="Release"; }
+  function stopRun(){ s.running=false; s.done=false; s.tRun=0; s.trail=[]; $("runBtn").disabled=false; $("runBtn").textContent="Release"; }
   $("runBtn").addEventListener("click", release);
 
   // ---------- stopwatch ----------
@@ -583,7 +838,8 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   };
   function setPart(p){
     s.part=p; stopRun();
-    Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.setAttribute("aria-pressed", +b.dataset.part===p);});
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.setAttribute("aria-pressed", +b.dataset.part===p && !!b.dataset.chal===!!s.challenge);});
+    s.trail=[]; $("chalCard").hidden=!s.challenge; $("steps").hidden=!!s.challenge; if(s.challenge){ if(!CH.target) chalNew(); else chalRender(); }
     $("goal").textContent=goals[p];
     $("relRow").hidden = p===2;
     var g=$("gate");
@@ -598,7 +854,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     $("theory").hidden=true; $("theoryBtn").setAttribute("aria-expanded","false");
     setStatus(""); renderTable(); drawPlot();
   }
-  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){ b.addEventListener("click",function(){ setPart(+b.dataset.part); }); });
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){ b.addEventListener("click",function(){ s.challenge=!!b.dataset.chal; setPart(+b.dataset.part); if(s.challenge) setStatus("Set the ramp angle and release point, then press Release. You have 3 launches."); }); });
   $("angle").addEventListener("input",function(){ s.angle=+this.value; $("angleOut").textContent=this.value+"°"; stopRun(); renderTable(); drawPlot(); refreshTheory(); });
   $("rel").addEventListener("input",function(){ s.rel=+this.value; $("relOut").textContent=s.rel.toFixed(2)+" m"; stopRun(); renderTable(); drawPlot(); refreshTheory(); });
   $("gate").addEventListener("input",function(){ var v=+this.value; if(s.part===1) s.gate=v; else if(s.part===2) s.d=v; else s.spacing=v; $("gateOut").textContent=v.toFixed(2)+" m"; stopRun(); });
@@ -623,7 +879,14 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   function addRow3(v,R,t,method){ data[3].push({v:v,R:R,t:t,method:method,angle:s.angle,rel:s.rel,spacing:s.spacing}); renderTable(); drawPlot(); refreshTheory(); }
   function matches(r){ if(s.part===3) return true; return r.angle===s.angle && (s.part===2 ? (r.obj||"ball")===s.obj : Math.abs(r.rel-s.rel)<1e-9); }
   function rows(){ return data[s.part].filter(matches); }
+  var lastLen={1:0,2:0,3:0};
   function renderTable(){
+    renderTable0();
+    var n=data[s.part].length;
+    if(n>lastLen[s.part]){ var rowsEls=$("tbody").querySelectorAll("tr"); var last=rowsEls[rowsEls.length-1]; if(last && !last.classList.contains("empty")){ last.classList.add("pop"); } }
+    lastLen[s.part]=n; renderSteps();
+  }
+  function renderTable0(){
     var tb=$("tbody"), list=data[s.part]; tb.innerHTML="";
     if(s.part===3){
       if(!list.length){ tb.innerHTML='<tr class="empty"><td colspan="6">No data yet. Launch at five or more speeds by changing the angle or release point.</td></tr>'; return; }
@@ -727,7 +990,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     if(a.x===a.y){ res.innerHTML='<span class="note">Choose two different quantities.</span>'; plotPts(xs,ys,X,Y); return; }
     if(list.length<2){ res.innerHTML='<span class="note">Record at least two trials for this setup'+(missingV?' with photogates (the stopwatch gives no speed)':'')+' to see a graph.</span>'; plotPts(xs,ys,X,Y); return; }
     if(s.showFit){
-      var f=linfit(xs,ys);
+      var f=linfit(xs,ys); var wasS=s.straight[s.part]; s.straight[s.part]=list.length>=4 && !isCurved(xs,ys) && f.r2>0.98; if(wasS!==s.straight[s.part] && typeof renderSteps==="function") renderSteps();
       px.strokeStyle=P.line; px.lineWidth=2; px.beginPath(); px.moveTo(X(0),Y(f.b)); px.lineTo(X(xmax),Y(f.b+f.m*xmax)); px.stroke();
       res.innerHTML='<span>Slope = <b class="num">'+fmt(f.m)+' '+slopeUnit(a)+'</b></span><span>Intercept = <span class="num">'+fmt(f.b)+' '+QTY[a.y].u+'</span></span><span>R² = <span class="num">'+f.r2.toFixed(4)+'</span></span>'+(isCurved(xs,ys)?'<span class="note">These points curve, so this pair of axes does not give a straight line. Try another.</span>':'');
     } else res.innerHTML='<span class="note">Does it look like a straight line? Decide first, then tap "Check with best-fit line". What does the slope stand for?</span>';
@@ -875,7 +1138,18 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     floorStick.rotation.x=-Math.PI/2; floorStick.position.set(LH+0.5,FLOOR+0.0015,0.26); scene.add(floorStick);
     var plumb=new THREE.Mesh(new THREE.CylinderGeometry(0.0008,0.0008,HT,4),new THREE.MeshBasicMaterial({color:0x5d6b7e})); plumb.position.set(LH,FLOOR+HT/2,0); scene.add(plumb);
     var dots=new THREE.Group(); scene.add(dots); var dotCount=-1, dotM=new THREE.MeshBasicMaterial({color:0xf4f6f9});
-    T3={wallM:wall,floorM:floor,renderer:renderer,scene:scene,camera:camera,incl:incl,blocks:blocks,ball:ball,slider:slider,flag:flag,gA:gA,gB:gB,lA:lA,lB:lB,
+    var tgt=new THREE.Group();
+    [[0.02,0xd64545],[0.011,0xffffff],[0.004,0xd64545]].forEach(function(c,k){ var m=new THREE.Mesh(new THREE.CircleGeometry(c[0],32),new THREE.MeshBasicMaterial({color:c[1]})); m.rotation.x=-Math.PI/2; m.position.y=0.0026+k*0.0004; tgt.add(m); });
+    var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.0015,0.0015,0.12,6),new THREE.MeshStandardMaterial({color:0xd64545})); pole.position.set(0,0.06,-0.03); tgt.add(pole);
+    var pen=new THREE.Mesh(new THREE.PlaneGeometry(0.05,0.03),new THREE.MeshStandardMaterial({color:0xd64545,side:THREE.DoubleSide})); pen.position.set(0.025,0.105,-0.03); tgt.add(pen);
+    tgt.visible=false; scene.add(tgt);
+    var tryDots=new THREE.Group(); scene.add(tryDots); var tryCount=-1;
+    var trailN=120, trailPos=new Float32Array(trailN*3), trailGeo=new THREE.BufferGeometry(); trailGeo.setAttribute("position",new THREE.BufferAttribute(trailPos,3)); trailGeo.setDrawRange(0,0);
+    var trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:0xe8a93a,transparent:true,opacity:0.9})); trail.frustumCulled=false; scene.add(trail);
+    T3={tgt:tgt,trail:trail,trailPos:trailPos,trailN:trailN,trailLen:0,
+        setTries:function(){ var n=s.challenge?CH.tries.length:0; if(tryCount===n && tgt.userData.tx===CH.target) return; tryCount=n; tgt.userData.tx=CH.target; while(tryDots.children.length) tryDots.remove(tryDots.children[0]);
+          if(!s.challenge) return; CH.tries.forEach(function(tr){ var d=new THREE.Mesh(new THREE.CircleGeometry(0.007,16),new THREE.MeshBasicMaterial({color:tr.hit?0x1d8f50:0xe8a93a})); d.rotation.x=-Math.PI/2; d.position.set(LH+tr.R,FLOOR+0.0035,0.0); tryDots.add(d); }); },
+        wallM:wall,floorM:floor,renderer:renderer,scene:scene,camera:camera,incl:incl,blocks:blocks,ball:ball,slider:slider,flag:flag,gA:gA,gB:gB,lA:lA,lB:lB,
         p3:[paper,under,floorStick,plumb,dots], stop:stop, dots:dots,
         setDots:function(){ if(dotCount===data[3].length) return; dotCount=data[3].length; while(dots.children.length) dots.remove(dots.children[0]);
           data[3].forEach(function(r,i){ var d=new THREE.Mesh(new THREE.CircleGeometry(0.0045,12),dotM); d.rotation.x=-Math.PI/2; d.position.set(LH+r.R,FLOOR+0.0022,((i%5)-2)*0.006); dots.add(d); }); }};
@@ -919,6 +1193,10 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     var fp=trackPt(-(s.part===2?s.d:s.rel)); T3.flag.position.set(fp.x,fp.y+0.01,-0.03); T3.flag.visible=s.part!==2;
     T3.p3.forEach(function(o){ o.visible=s.part===3; }); T3.stop.visible=s.part!==3; if(s.part===3) T3.setDots();
     var b=ballWorld(); T3.ball.position.set(b.x,b.y,0); T3.ball.rotation.z=-b.roll/BR;
+    T3.tgt.visible=!!(s.challenge && CH.target); if(T3.tgt.visible) T3.tgt.position.set(LH+CH.target,FLOOR,0); T3.setTries();
+    if(!s.running || isBlock()){ T3.trailLen=0; }
+    else if(!s.done){ var tl=T3.trailLen, tpz=T3.trailPos; if(tl===0 || Math.abs(tpz[(tl-1)*3]-b.x)+Math.abs(tpz[(tl-1)*3+1]-b.y)>0.008){ if(tl>=T3.trailN){ tpz.copyWithin(0,3); tl=T3.trailN-1; } tpz[tl*3]=b.x; tpz[tl*3+1]=b.y+BR; tpz[tl*3+2]=0; T3.trailLen=tl+1; T3.trail.geometry.attributes.position.needsUpdate=true; } }
+    T3.trail.geometry.setDrawRange(0,T3.trailLen);
     var blk=isBlock(); T3.ball.visible=!blk; T3.slider.visible=blk;
     if(blk){ var sp3=b.sp, nrm=sp3<0?{x:Math.sin(th),y:Math.cos(th)}:{x:0,y:1}, tp=trackPt(sp3); T3.slider.position.set(tp.x+nrm.x*(0.015+TRK*0.5),tp.y+nrm.y*(0.015+TRK*0.5),0); T3.slider.rotation.z=sp3<0?-th:0; }
     // camera
@@ -1061,6 +1339,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       graph:renderPrintPlot(), stage:st.img, stageRatio:st.ratio, stage3d:st.img3d||null, stage3dRatio:st.ratio3d||null
     };
     persist(); buildReport();
+    setTimeout(renderSteps,0);
     $("sendStatus").textContent="Sent "+PARTNAME[part].split(":")[0]+": "+list.length+" data points, your "+QTY[ax.y].lab+"–"+QTY[ax.x].lab+" graph and a setup picture."+(R.caps[part].fit.curved?" This graph curves; if you want it as evidence of a model, send a straight-line graph.":"")+" Scroll down to the report.";
   });
 
@@ -1373,7 +1652,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     pts.C4=okLine?1:0;
     var sd=num(a.dslope), dv=num(a.dval);
     pts.D1=(o!==0 && ls!=null && close(sd,ls,0.05) && dv!=null && close(dv,t.calc(sd,o),0.03))?1:0;
-    var tr=t.truth(rs);
+    var tr=truthFromData();
     pts.D2=(dv!=null && (t.tolAbs!=null ? Math.abs(dv-tr)<=t.tolAbs : Math.abs(dv-tr)<=tr*t.tol))?1:0;
     return pts;
   }
@@ -1427,12 +1706,14 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       '<div class="btns"><button type="button" class="exbtn primary" data-act="score">Score my answer</button><button type="button" class="exbtn" data-act="model">Show the model answer</button><button type="button" class="exbtn" data-act="reset">Start this task again</button></div>';
     if(a.showScore){ var sc=score(), tot=0; Object.keys(sc).forEach(function(k){tot+=sc[k];});
       h+='<div class="exscore"><p class="exbig">'+tot+' / 10</p><ul>'+Object.keys(PTNAME).map(function(k){ return '<li class="'+(sc[k]?'ok':'no')+'"><b>'+k+'</b> '+(sc[k]?'✓':'✗')+' '+PTNAME[k]+((k==="A1"||k==="A2")?' (self-checked)':'')+(k==="C3"&&a.assisted?' (Table 2 was calculated for you)':'')+'</li>'; }).join("")+'</ul>'+
-        '<p class="note">The accepted range for '+t.target+' is '+(t.tolAbs!=null?fmt(t.truth(rs)-t.tolAbs)+' to '+fmt(t.truth(rs)+t.tolAbs):fmt(t.truth(rs)*(1-t.tol))+' to '+fmt(t.truth(rs)*(1+t.tol))+' '+t.tunit)+', set the way the scoring guidelines set a range.</p></div>'; }
+        '<p class="note">The accepted range for '+t.target+' is '+(t.tolAbs!=null?fmt(truthFromData()-t.tolAbs)+' to '+fmt(truthFromData()+t.tolAbs):fmt(truthFromData()*(1-t.tol))+' to '+fmt(truthFromData()*(1+t.tol))+' '+t.tunit)+', set the way the scoring guidelines set a range.</p></div>'; }
     if(a.showModel && rs.length){ var best=bestAxes(); var xs2=rs.map(EXQ[best.x].f), ys2=rs.map(EXQ[best.y].f), f=linfit(xs2,ys2);
       h+='<div class="excheck"><p><b>Model answer</b></p><p class="note">'+esc2(t.exA1)+' '+esc2(t.exA2)+'</p><p class="note">'+esc2(t.exB)+'</p><p class="note">With this data, the best-fit slope is about '+fmt(f.m)+' '+(EXQ[best.y].u.indexOf('/')>=0?'('+EXQ[best.y].u+')':EXQ[best.y].u)+'/'+(EXQ[best.x].u.indexOf('/')>=0?'('+EXQ[best.x].u+')':EXQ[best.x].u)+', so '+t.target+' ≈ '+fmt(t.calc(f.m,1))+(t.tunit?' '+t.tunit:'')+'.</p></div>'; }
     h+='</div>';
     $("exam").innerHTML=h; renderExamDataNote(); drawExamGraph(); wireExam();
   }
+  // accepted value = what a correct analysis of THIS data set gives (as the scoring guidelines do), not the textbook value
+  function truthFromData(){ var t=T(), rs=exRows(); if(rs.length<3) return t.truth(rs); var ba=bestAxes(); var f=linfit(rs.map(EXQ[ba.x].f), rs.map(EXQ[ba.y].f)); var v=t.calc(f.m,1); return isFinite(v)?v:t.truth(rs); }
   function bestAxes(){ var t=T(); for(var i=0;i<t.qs.length;i++) for(var j=0;j<t.qs.length;j++) if(t.good(t.qs[i],t.qs[j])===1) return {y:t.qs[i],x:t.qs[j]}; return {y:t.qs[0],x:t.qs[1]}; }
   function wireExam(){
     var root=$("exam"), a=A();
@@ -1511,7 +1792,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   function setTheme(t){
     THEME=t; var dk=t==="dark";
     if(dk) document.documentElement.setAttribute("data-theme","dark"); else document.documentElement.removeAttribute("data-theme");
-    canvasTheme(t); drawPlot(); if(typeof drawExamGraph==="function") drawExamGraph();
+    canvasTheme(t); drawPlot(); if(typeof drawExamGraph==="function") drawExamGraph(); if(typeof toolsResize==="function" && PHS){ if(PHS.phase==="play") toolsResize(); if(PHS.phase==="build") bResize(); }
     var b=$("themeBtn"); b.setAttribute("aria-pressed",dk); b.setAttribute("aria-label",dk?"Switch to light mode":"Switch to dark mode");
     $("themeTxt").textContent=dk?"Light mode":"Dark mode";
     $("themeIco").setAttribute("d",dk?"M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1":"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z");
@@ -1519,6 +1800,356 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     try{ localStorage.setItem("ap1-theme",t); }catch(e){}
   }
   $("themeBtn").addEventListener("click",function(){ setTheme(THEME==="dark"?"light":"dark"); });
+
+  // =====================================================================
+  // PHASES: 1 Let's play (tools) · 2 Let's build (apparatus) · 3 Let's do it
+  // =====================================================================
+  function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#888"; }
+  var PHS={phase:"play", tried:{}};
+  try{ var ps=JSON.parse(localStorage.getItem("ap1-phase")||"null"); if(ps){ PHS.phase=ps.phase||"play"; PHS.tried=ps.tried||{}; } }catch(e){}
+  function phSave(){ try{ localStorage.setItem("ap1-phase",JSON.stringify({phase:PHS.phase,tried:PHS.tried})); }catch(e){} }
+  function setPhase(p, quiet){
+    PHS.phase=p; $("wrap").setAttribute("data-phase",p); phSave();
+    Array.prototype.forEach.call(document.querySelectorAll("#phaseNav [data-phase]"),function(b){ b.setAttribute("aria-current", b.dataset.phase===p?"step":"false"); });
+    if(p==="do"){ setTimeout(function(){ resize(); if(typeof resize3D==="function") resize3D(); },30); }
+    if(p==="play") toolsResize();
+    if(p==="build") bResize();
+    if(!quiet) $("phaseNav").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#phaseNav [data-phase]"),function(b){ b.addEventListener("click",function(){ setPhase(b.dataset.phase); }); });
+  function canvasFit(c){ var r=c.getBoundingClientRect(), d=window.devicePixelRatio||1; if(!r.width) return null; c.width=Math.round(r.width*d); c.height=Math.round(r.height*d); var x=c.getContext("2d"); x.setTransform(d,0,0,d,0,0); return {x:x,w:r.width,h:r.height}; }
+  function relPt(c,e){ var r=c.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+
+  // ---------------- phase 1: tools ----------------
+  var TOOLS=["watch","stick","gate","ramp","level","paper"];
+  function markTried(t){ if(PHS.tried[t]) return; PHS.tried[t]=true; phSave(); toolsProgress(); var c=document.querySelector('.tool[data-tool="'+t+'"]'); if(c) c.classList.add("tried"); }
+  function toolsProgress(){
+    var n=TOOLS.filter(function(t){return PHS.tried[t];}).length;
+    $("toolCount").textContent=n+" of "+TOOLS.length+" tools tried";
+    $("toolBar").style.width=(n/TOOLS.length*100)+"%";
+    $("toBuild").classList.toggle("primary", n>=4);
+    TOOLS.forEach(function(t){ var c=document.querySelector('.tool[data-tool="'+t+'"]'); if(c) c.classList.toggle("tried",!!PHS.tried[t]); });
+  }
+  $("toBuild").addEventListener("click",function(){ setPhase("build"); });
+
+  // stopwatch with reaction game
+  var SW={on:false,t0:0,val:0,laps:[],game:false,errs:[]};
+  function swShow(){ var v=SW.on?(performance.now()-SW.t0)/1000:SW.val; $("swFace").textContent=v.toFixed(2); }
+  (function swLoop(){ if(SW.on) swShow(); requestAnimationFrame(swLoop); })();
+  $("swStart").addEventListener("click",function(){
+    markTried("watch");
+    if(!SW.on){ SW.on=true; SW.t0=performance.now()-SW.val*1000*(SW.game?0:1); if(SW.game){ SW.t0=performance.now(); SW.val=0; } this.textContent="Stop"; this.classList.add("on"); $("swFace").classList.toggle("hide",SW.game); }
+    else { SW.on=false; SW.val=(performance.now()-SW.t0)/1000; this.textContent="Start"; this.classList.remove("on"); $("swFace").classList.remove("hide"); swShow();
+      if(SW.game){ var e=SW.val-1; SW.errs.push(e); var m=SW.errs.reduce(function(a,b){return a+Math.abs(b);},0)/SW.errs.length;
+        $("swGameOut").innerHTML='You stopped at <b>'+SW.val.toFixed(2)+' s</b> ('+(e>=0?'+':'')+e.toFixed(2)+' s). Average miss over '+SW.errs.length+' tries: <b>±'+m.toFixed(2)+' s</b>. That is your reaction-time uncertainty.'; } }
+  });
+  $("swLap").addEventListener("click",function(){ if(!SW.on) return; SW.laps.unshift(((performance.now()-SW.t0)/1000).toFixed(2)); SW.laps=SW.laps.slice(0,4); $("swLaps").textContent="Laps: "+SW.laps.join(" · "); });
+  $("swReset").addEventListener("click",function(){ SW.on=false; SW.val=0; SW.laps=[]; $("swLaps").textContent=""; $("swStart").textContent="Start"; $("swStart").classList.remove("on"); $("swFace").classList.remove("hide"); swShow(); });
+  $("swGame").addEventListener("click",function(){ SW.game=!SW.game; this.setAttribute("aria-pressed",SW.game); $("swGameOut").textContent=SW.game?"Press Start, count one second in your head, then press Stop. The display hides while it runs.":""; markTried("watch"); });
+
+  // meterstick: drag the object, read its length
+  var MS={len:0,obj:"block",x:2.0,drag:null};
+  function msNew(){ var r=Math.random(); if(r<0.5){ MS.obj="block"; MS.len=Math.round((5.5+Math.random()*4)*10)/10; } else { MS.obj="ball"; MS.len=1.8; } MS.x=1+Math.round(Math.random()*40)/10; $("msAns").value=""; $("msOut").textContent=""; msDraw(); }
+  function msDraw(){
+    var c=$("msCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, cm=(w-24)/14, x0=12, y0=h*0.52;
+    x.clearRect(0,0,w,h);
+    x.fillStyle="#e8c77a"; x.fillRect(x0-6,y0,w-x0,30); x.strokeStyle="#a37f2c"; x.strokeRect(x0-6,y0,w-x0,30);
+    x.fillStyle="#3b2a07"; x.font="10px 'IBM Plex Sans',sans-serif"; x.textAlign="center";
+    for(var i=0;i<=140;i++){ var px=x0+i/10*cm, L=i%10===0?14:(i%5===0?9:5); x.beginPath(); x.moveTo(px,y0); x.lineTo(px,y0+L); x.strokeStyle="#3b2a07"; x.lineWidth=1; x.stroke(); if(i%10===0) x.fillText(String(i/10),px,y0+25); }
+    var ox=x0+MS.x*cm, ow=MS.len*cm;
+    if(MS.obj==="block"){ x.fillStyle="#b07d45"; x.strokeStyle="#5a3a1c"; x.fillRect(ox,y0-34,ow,32); x.strokeRect(ox,y0-34,ow,32); }
+    else { var g=x.createRadialGradient(ox+ow*.35,y0-ow*.65,ow*.05,ox+ow/2,y0-ow/2,ow/2); g.addColorStop(0,"#fff"); g.addColorStop(.5,"#a9b6c8"); g.addColorStop(1,"#4d5b70"); x.fillStyle=g; x.beginPath(); x.arc(ox+ow/2,y0-ow/2-1,ow/2,0,Math.PI*2); x.fill(); }
+    // magnifier on right edge
+    var mx=Math.min(w-48,Math.max(48,ox+ow)), my=26, R=24, z=3;
+    x.save(); x.beginPath(); x.arc(mx,my,R,0,Math.PI*2); x.clip(); x.fillStyle=cssv("--panel"); x.fillRect(mx-R,my-R,2*R,2*R);
+    x.translate(mx,my); x.scale(z,z); x.translate(-(ox+ow),-(y0));
+    x.fillStyle="#e8c77a"; x.fillRect(ox+ow-20,y0,40,30); for(var k=-20;k<=20;k++){ var tx=x0+Math.round(((ox+ow-x0)/cm*10)+k)/10*cm; x.beginPath(); x.moveTo(tx,y0); x.lineTo(tx,y0+5); x.strokeStyle="#3b2a07"; x.lineWidth=0.4; x.stroke(); }
+    x.fillStyle=MS.obj==="block"?"#b07d45":"#7d8da3"; x.fillRect(ox+ow-20,y0-12,20,12); x.restore();
+    x.strokeStyle=cssv("--muted"); x.lineWidth=1.5; x.beginPath(); x.arc(mx,my,R,0,Math.PI*2); x.stroke();
+    x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("drag the "+(MS.obj==="block"?"block":"ball")+" along the stick",8,h-6);
+  }
+  (function(){ var c=$("msCv");
+    c.addEventListener("pointerdown",function(e){ var p=relPt(c,e), w=c.getBoundingClientRect().width, cm=(w-24)/14, ox=12+MS.x*cm; if(p.x>ox-10 && p.x<ox+MS.len*cm+10){ MS.drag={dx:p.x-ox,cm:cm}; c.setPointerCapture(e.pointerId); e.preventDefault(); markTried("stick"); } });
+    c.addEventListener("pointermove",function(e){ if(!MS.drag) return; var p=relPt(c,e); MS.x=Math.max(-0.5,Math.min(14-MS.len,(p.x-MS.drag.dx-12)/MS.drag.cm)); msDraw(); });
+    c.addEventListener("pointerup",function(){ MS.drag=null; });
+  })();
+  $("msCheck").addEventListener("click",function(){ markTried("stick"); var v=parseFloat(String($("msAns").value).replace(",",".")); if(!isFinite(v)){ $("msOut").textContent="Type the length in centimetres first."; return; }
+    var ok=Math.abs(v-MS.len)<=0.1; var L=Math.round(MS.x*10)/10, Rr=Math.round((MS.x+MS.len)*10)/10;
+    $("msOut").innerHTML= ok ? '<span class="ok">✓ Correct: '+MS.len.toFixed(1)+' cm.</span> A meterstick reads to the nearest millimetre, so write it as '+MS.len.toFixed(1)+' ± 0.1 cm.'
+      : '<span class="no">Not quite.</span> Read <b>both</b> ends: the left edge is at '+L.toFixed(1)+' cm and the right edge at '+Rr.toFixed(1)+' cm, so the length is the difference. Or slide the left edge to 0 first.'; });
+  $("msNew").addEventListener("click",msNew);
+
+  // photogate: swipe the ball through the beam
+  var PG={bx:40,by:0,drag:false,blocked:false,tb:0,res:[],prevIn:false,lastX:0};
+  function pgDraw(){
+    var c=$("pgCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, gx=w/2, cmpx=20, r=0.9*cmpx;
+    if(!PG.by) PG.by=h*0.55;
+    x.clearRect(0,0,w,h);
+    x.strokeStyle=cssv("--line"); x.setLineDash([4,5]); x.beginPath(); x.moveTo(0,PG.by); x.lineTo(w,PG.by); x.stroke(); x.setLineDash([]);
+    x.fillStyle="#2d3b4f"; x.fillRect(gx-6,h*0.18,12,10); x.fillRect(gx-6,h*0.82,12,10); x.fillRect(gx-30,h*0.18,10,h*0.64+10); x.fillRect(gx-30,h*0.18,30,8); x.fillRect(gx-30,h*0.82+2,30,8);
+    x.strokeStyle=PG.blocked?"rgba(214,69,69,.35)":"rgba(214,69,69,.85)"; x.lineWidth=2; x.beginPath(); x.moveTo(gx,h*0.18+10); x.lineTo(gx,h*0.82); x.stroke();
+    x.fillStyle=PG.blocked?"#1d8f50":cssv("--muted"); x.beginPath(); x.arc(gx-25,h*0.12,6,0,Math.PI*2); x.fill();
+    var g=x.createRadialGradient(PG.bx-r*.35,PG.by-r*.35,r*.1,PG.bx,PG.by,r); g.addColorStop(0,"#fff"); g.addColorStop(.5,"#a9b6c8"); g.addColorStop(1,"#4d5b70"); x.fillStyle=g; x.beginPath(); x.arc(PG.bx,PG.by,r,0,Math.PI*2); x.fill();
+    x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("drag the ball through the beam",8,h-6);
+    var inb=Math.abs(PG.bx-gx)<r && PG.by>h*0.18 && PG.by<h*0.82;
+    if(inb && !PG.prevIn){ PG.blocked=true; PG.tb=performance.now(); }
+    if(!inb && PG.prevIn){ PG.blocked=false; var dt=(performance.now()-PG.tb)/1000; if(dt>0.004){ var v=0.018/dt; PG.res.unshift({dt:dt,v:v}); PG.res=PG.res.slice(0,4); markTried("gate");
+      $("pgOut").innerHTML='Beam blocked for <b>'+dt.toFixed(3)+' s</b> → speed = 1.8 cm ÷ '+dt.toFixed(3)+' s = <b>'+v.toFixed(2)+' m/s</b>'+(PG.res.length>1?'<br><span class="note">Earlier: '+PG.res.slice(1).map(function(q){return q.v.toFixed(2)+' m/s';}).join(", ")+'</span>':''); } }
+    PG.prevIn=inb;
+  }
+  (function(){ var c=$("pgCv");
+    c.addEventListener("pointerdown",function(e){ var p=relPt(c,e); if(Math.hypot(p.x-PG.bx,p.y-PG.by)<30){ PG.drag=true; c.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    c.addEventListener("pointermove",function(e){ if(!PG.drag) return; var p=relPt(c,e), r=c.getBoundingClientRect(); PG.bx=Math.max(12,Math.min(r.width-12,p.x)); PG.by=Math.max(14,Math.min(r.height-14,p.y)); pgDraw(); });
+    c.addEventListener("pointerup",function(){ PG.drag=false; });
+  })();
+
+  // ramp and blocks
+  var RB={n:4,t:0,run:false,t0:0};
+  function rbTheta(){ return Math.asin(Math.min(0.6,RB.n*0.035/1.0)); }
+  function rbDraw(){
+    var c=$("rbCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, th=rbTheta(), Lp=w*0.78, bx=w*0.88, by=h-22, tx=bx-Lp*Math.cos(th), ty=by-Lp*Math.sin(th);
+    x.clearRect(0,0,w,h); x.fillStyle="#c9a77c"; x.fillRect(0,by+2,w,h-by);
+    var bh=Lp*0.035; x.fillStyle="#9a6b3c"; x.strokeStyle="#5a3a1c"; for(var i=0;i<RB.n;i++){ x.fillRect(tx-10,by-(i+1)*bh,30,bh); x.strokeRect(tx-10,by-(i+1)*bh,30,bh); }
+    x.strokeStyle=cssv("--muted"); x.lineWidth=4; x.lineCap="round"; x.beginPath(); x.moveTo(tx,ty); x.lineTo(bx,by); x.stroke();
+    x.strokeStyle=cssv("--brass"); x.lineWidth=1.5; x.beginPath(); x.arc(bx,by,46,Math.PI,Math.PI+th,false); x.stroke();
+    x.fillStyle=cssv("--text"); x.font="600 14px 'IBM Plex Sans',sans-serif"; x.textAlign="right"; x.fillText("θ = "+(th*180/Math.PI).toFixed(1)+"°",w-10,20);
+    var a=5/7*9.81*Math.sin(th), sPos=0;
+    if(RB.run){ var t=(performance.now()-RB.t0)/1000, tb=Math.sqrt(2*1/a); sPos=Math.min(1,0.5*a*t*t); if(t>=tb){ RB.run=false; $("rbOut").innerHTML='Reached the bottom in <b>'+tb.toFixed(2)+' s</b> at θ = '+(th*180/Math.PI).toFixed(1)+'°. More blocks, steeper ramp, faster ball.'; } }
+    var px=tx+(bx-tx)*sPos, py=ty+(by-ty)*sPos, r=7; x.fillStyle="#7d8da3"; x.beginPath(); x.arc(px+Math.sin(th)*r,py-Math.cos(th)*r,r,0,Math.PI*2); x.fill();
+    if(RB.run) requestAnimationFrame(rbDraw);
+  }
+  $("rbPlus").addEventListener("click",function(){ RB.n=Math.min(16,RB.n+1); RB.run=false; markTried("ramp"); rbDraw(); $("rbN").textContent=RB.n; });
+  $("rbMinus").addEventListener("click",function(){ RB.n=Math.max(1,RB.n-1); RB.run=false; markTried("ramp"); rbDraw(); $("rbN").textContent=RB.n; });
+  $("rbRoll").addEventListener("click",function(){ RB.run=true; RB.t0=performance.now(); markTried("ramp"); $("rbOut").textContent="Rolling…"; rbDraw(); });
+
+  // bubble level
+  var LV={tilt:(Math.random()<0.5?-1:1)*(0.8+Math.random()*1.4),drag:null};
+  function lvDraw(){
+    var c=$("lvCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, cx0=w/2, cy0=h*0.6, L=w*0.8, th=LV.tilt*Math.PI/180*4;
+    x.clearRect(0,0,w,h); x.save(); x.translate(cx0,cy0); x.rotate(-th);
+    x.fillStyle="#7c8899"; x.fillRect(-L/2,0,L,8);
+    x.fillStyle="#d8c03a"; x.fillRect(-60,-22,120,22); x.strokeStyle="#7a6a10"; x.strokeRect(-60,-22,120,22);
+    x.fillStyle="#eef7d8"; x.fillRect(-36,-18,72,14); x.strokeStyle="#333"; x.beginPath(); x.moveTo(-8,-18); x.lineTo(-8,-4); x.moveTo(8,-18); x.lineTo(8,-4); x.stroke();
+    var bxp=Math.max(-28,Math.min(28,LV.tilt*14)); x.fillStyle="rgba(255,255,255,.95)"; x.strokeStyle="#6b8f2c"; x.beginPath(); x.ellipse(bxp,-11,7,4.5,0,0,Math.PI*2); x.fill(); x.stroke();
+    x.restore();
+    var ok=Math.abs(LV.tilt)<0.1; x.fillStyle="#5d6b7e"; x.beginPath(); x.arc(cx0+L/2*Math.cos(th)-4,cy0-L/2*Math.sin(th)+16,9,0,Math.PI*2); x.fill();
+    x.fillStyle=ok?"#1d8f50":cssv("--text"); x.font="600 13px 'IBM Plex Sans',sans-serif"; x.textAlign="center";
+    x.fillText(ok?"Level ✓":"Tilt "+(LV.tilt>0?"right end low":"right end high")+" "+Math.abs(LV.tilt).toFixed(2)+"°",cx0,22);
+    x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("drag the right end (the screw foot) up or down",8,h-6);
+  }
+  (function(){ var c=$("lvCv");
+    c.addEventListener("pointerdown",function(e){ var p=relPt(c,e), r=c.getBoundingClientRect(); if(p.x>r.width*0.55){ LV.drag={y:p.y,t:LV.tilt}; c.setPointerCapture(e.pointerId); e.preventDefault(); markTried("level"); } });
+    c.addEventListener("pointermove",function(e){ if(!LV.drag) return; var p=relPt(c,e); LV.tilt=Math.max(-3,Math.min(3,LV.drag.t+(p.y-LV.drag.y)*0.03)); if(Math.abs(LV.tilt)<0.06) LV.tilt=0; lvDraw(); });
+    c.addEventListener("pointerup",function(){ LV.drag=null; });
+  })();
+
+  // carbon paper drops
+  var CP={marks:[],anim:null};
+  function cpDraw(){
+    var c=$("cpCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, cmpx=Math.min(w,h)/7, cx0=w/2, cy0=h/2;
+    x.clearRect(0,0,w,h); x.fillStyle="#ffffff"; x.fillRect(cx0-3.2*cmpx,cy0-2.4*cmpx,6.4*cmpx,4.8*cmpx); x.fillStyle="#2b2f36"; x.fillRect(cx0-3*cmpx,cy0-2.2*cmpx,6*cmpx,4.4*cmpx);
+    x.strokeStyle="rgba(255,255,255,.25)"; x.beginPath(); x.moveTo(cx0-3*cmpx,cy0); x.lineTo(cx0+3*cmpx,cy0); x.moveTo(cx0,cy0-2.2*cmpx); x.lineTo(cx0,cy0+2.2*cmpx); x.stroke();
+    CP.marks.forEach(function(m){ x.fillStyle="#f4f6f9"; x.beginPath(); x.arc(cx0+m.x*cmpx,cy0+m.y*cmpx,3,0,Math.PI*2); x.fill(); });
+    if(CP.anim){ var k=Math.min(1,(performance.now()-CP.anim.t0)/450), rr=4+22*(1-k); x.fillStyle="rgba(120,140,165,"+(0.35+0.5*k)+")"; x.beginPath(); x.arc(cx0+CP.anim.x*cmpx,cy0+CP.anim.y*cmpx,rr,0,Math.PI*2); x.fill(); if(k<1) requestAnimationFrame(cpDraw); else { CP.marks.push({x:CP.anim.x,y:CP.anim.y}); CP.anim=null; cpStats(); cpDraw(); } }
+    x.fillStyle="rgba(255,255,255,.7)"; x.font="10px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("1 cm grid lines: centre cross",cx0-3*cmpx+4,cy0+2.2*cmpx-5);
+  }
+  function cpStats(){ if(CP.marks.length<2){ $("cpOut").textContent="Drop again from the same spot. Do the marks land in the same place?"; return; }
+    var xs=CP.marks.map(function(m){return m.x;}), spread=Math.max.apply(null,xs)-Math.min.apply(null,xs), mean=xs.reduce(function(a,b){return a+b;},0)/xs.length;
+    $("cpOut").innerHTML=CP.marks.length+' marks spread over <b>'+(spread*10).toFixed(0)+' mm</b> even though every drop was the same. That is why you launch several times and use the average position ('+(mean>=0?'+':'')+(mean*10).toFixed(1)+' mm from the cross).'; }
+  $("cpDrop").addEventListener("click",function(){ if(CP.anim) return; markTried("paper"); CP.anim={x:gauss()*0.35,y:gauss()*0.25,t0:performance.now()}; cpDraw(); });
+  $("cpClear").addEventListener("click",function(){ CP.marks=[]; $("cpOut").textContent=""; cpDraw(); });
+
+  function toolsResize(){ msDraw(); pgDraw(); rbDraw(); lvDraw(); cpDraw(); toolsProgress(); }
+
+  // ---------------- phase 2: build ----------------
+  var E=LH, BLK=0.035;   // table edge at x=E (m); track length LH; block height
+  var B={goal:1, track:null, ramp:null, n:0, gates:[], level:null, tilt:(Math.random()<0.5?-1:1)*(0.6+Math.random()*1.2), flag:null, paper:null, plumb:null, drag:null, test:null};
+  var BW={x0:-1.3,x1:2.35,y0:-0.92,y1:0.66}, bv={w:0,h:0,k:1,ox:0,oy:0};
+  function bTheta(){ return (B.ramp&&B.ramp.att) ? Math.asin(Math.min(0.6,B.n*BLK/LIN)) : 0; }
+  function bTrackX0(){ return B.track ? B.track.x0 : 0; }
+  function pathPt(sv){ var th=bTheta(), x0=bTrackX0(); return sv<0 ? {x:x0+sv*Math.cos(th), y:-sv*Math.sin(th)} : {x:x0+sv, y:0}; }
+  function W2P(x,y){ return {x:bv.ox+(x-BW.x0)*bv.k, y:bv.oy+(BW.y1-y)*bv.k}; }
+  function P2W(px,py){ return {x:BW.x0+(px-bv.ox)/bv.k, y:BW.y1-(py-bv.oy)/bv.k}; }
+  var bctx=null;
+  function bResize(){ var f=canvasFit($("bCv")); if(!f) return; bctx=f.x; bv.w=f.w; bv.h=f.h; bv.k=Math.min(f.w/(BW.x1-BW.x0), f.h/(BW.y1-BW.y0)); bv.ox=(f.w-(BW.x1-BW.x0)*bv.k)/2; bv.oy=(f.h-(BW.y1-BW.y0)*bv.k)/2; bDraw(); bCheck(); }
+  function nearestOnPath(w){ // nearest point on the ramp+track path: {s,dist}; s<0 on the ramp, s>=0 on the track
+    if(!B.track) return null; var best=null, th=bTheta(), x0=bTrackX0(), cands=[Math.max(0,Math.min(LH,w.x-x0))];
+    if(B.ramp&&B.ramp.att){ var u=-(w.x-x0)*Math.cos(th)+w.y*Math.sin(th); cands.push(-Math.max(0,Math.min(LIN,u))); }
+    cands.forEach(function(sv){ var p=pathPt(sv), d=Math.hypot(p.x-w.x,p.y-w.y); if(!best||d<best.dist) best={s:sv,dist:d}; });
+    return best;
+  }
+  function bDrop(type,w){
+    if(type==="track"){ var x0=Math.max(BW.x0+0.1+LIN,Math.min(E-LH,w.x-LH/2)); if(Math.abs(x0+LH-E)<0.06) x0=E-LH; B.track={x0:x0}; if(B.ramp) bAttachRamp(B.ramp.x); }
+    else if(type==="ramp"){ bAttachRamp(w.x); }
+    else if(type==="block"){ if(B.ramp&&B.ramp.att){ var top=pathPt(-LIN); if(Math.abs(w.x-top.x)<0.3){ B.n=Math.min(16,B.n+1); } else bHint("Put blocks under the top end of the ramp."); } else bHint("Attach the ramp to the track first, then stack blocks under its top end."); }
+    else if(type==="gate"){ if(B.gates.length>=2){ bHint("You only have two photogates. Drag one to move it."); return; } var id=B.gates.some(function(g){return g.id==="A";})?"B":"A"; var g={id:id}; bPlaceOnPath(g,w); B.gates.push(g); }
+    else if(type==="level"){ var o={}; bPlaceOnPath(o,w); B.level=o; }
+    else if(type==="flag"){ var fl={}; bPlaceOnPath(fl,w); B.flag=fl; }
+    else if(type==="paper"){ B.paper={x:Math.max(E+0.1,Math.min(BW.x1-0.4,w.x))}; }
+    else if(type==="plumb"){ B.plumb={x:Math.abs(w.x-E)<0.15?E:w.x}; }
+    bDraw(); bCheck();
+  }
+  function bAttachRamp(x){ var x0=bTrackX0(); if(B.track && Math.abs(x-(x0-LIN*0.5))<0.45){ B.ramp={att:true,x:x0-0.5}; if(!B.n) B.n=0; } else { B.ramp={att:false,x:Math.max(BW.x0+0.5,Math.min(E-0.5,x))}; B.n=0; if(!B.track) bHint("Put the track on the table first; the ramp joins onto its left end."); } }
+  function bPlaceOnPath(o,w){ var np=nearestOnPath(w); if(np && np.dist<0.14){ o.on=true; o.s=np.s; } else { o.on=false; o.x=Math.max(BW.x0+0.05,Math.min(E-0.05,w.x)); } }
+  var hintAt=0;
+  function bHint(t){ $("bHint").textContent=t; hintAt=performance.now(); }
+
+  function bDraw(){
+    var x=bctx; if(!x) return; x.clearRect(0,0,bv.w,bv.h);
+    var th=bTheta(), tab0=W2P(BW.x0,0), tab1=W2P(E,0), fl=W2P(0,-HT).y;
+    // floor + table
+    x.fillStyle=cssv("--soft"); x.fillRect(0,fl,bv.w,bv.h-fl);
+    x.fillStyle="#c9a77c"; x.fillRect(0,tab0.y,tab1.x,10); x.fillRect(tab1.x-14,tab0.y+10,8,fl-tab0.y-10); x.fillRect(W2P(BW.x0+0.15,0).x,tab0.y+10,8,fl-tab0.y-10);
+    x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="center"; x.fillText("table edge",tab1.x,fl+14);
+    // paper
+    if(B.paper){ var pa=W2P(B.paper.x-0.375,-HT), pb=W2P(B.paper.x+0.375,-HT); x.fillStyle="#fff"; x.fillRect(pa.x-3,fl-4,pb.x-pa.x+6,4); x.fillStyle="#2b2f36"; x.fillRect(pa.x,fl-3,pb.x-pa.x,3); x.fillStyle=cssv("--muted"); x.fillText("carbon paper",(pa.x+pb.x)/2,fl-8); }
+    // plumb
+    if(B.plumb){ var pp=W2P(B.plumb.x,0); x.strokeStyle="#5d6b7e"; x.lineWidth=1; x.beginPath(); x.moveTo(pp.x,pp.y); x.lineTo(pp.x,fl-8); x.stroke(); x.fillStyle="#5d6b7e"; x.beginPath(); x.moveTo(pp.x-4,fl-10); x.lineTo(pp.x+4,fl-10); x.lineTo(pp.x,fl-2); x.fill(); }
+    // track (with tilt shown exaggerated)
+    if(B.track){ var a=W2P(B.track.x0,0), b=W2P(B.track.x0+LH,0), tilt=B.tilt*Math.PI/180*3; x.save(); x.translate(a.x,a.y); x.rotate(tilt); x.strokeStyle="#7c8899"; x.lineWidth=5; x.lineCap="round"; x.beginPath(); x.moveTo(0,-3); x.lineTo(b.x-a.x,-3); x.stroke();
+      x.fillStyle="#5d6b7e"; x.fillRect(b.x-a.x-8,-2,8,6); x.restore();
+      var lab=W2P(B.track.x0+LH/2,0); x.fillStyle=cssv("--muted"); x.textAlign="center"; x.fillText("level track",lab.x,lab.y+24); }
+    // ramp + blocks
+    if(B.ramp){ if(B.ramp.att){ var top=pathPt(-LIN), tp=W2P(top.x,top.y), bt=W2P(B.track.x0,0); var bh=BLK*bv.k; x.fillStyle="#9a6b3c"; x.strokeStyle="#5a3a1c"; for(var i=0;i<B.n;i++){ x.fillRect(tp.x-6,bt.y-(i+1)*bh,22,bh); x.strokeRect(tp.x-6,bt.y-(i+1)*bh,22,bh); }
+        x.strokeStyle="#7c8899"; x.lineWidth=5; x.lineCap="round"; x.beginPath(); x.moveTo(tp.x,tp.y-3); x.lineTo(bt.x,bt.y-3); x.stroke();
+        if(B.n>0){ x.fillStyle=cssv("--text"); x.textAlign="left"; x.font="600 12px 'IBM Plex Sans',sans-serif"; x.fillText("θ = "+(th*180/Math.PI).toFixed(1)+"°  ("+B.n+" blocks)",tp.x-8,Math.min(tp.y,bt.y-B.n*bh)-34); x.font="11px 'IBM Plex Sans',sans-serif"; }
+      } else { var r0=W2P(B.ramp.x-LIN/2,0), r1=W2P(B.ramp.x+LIN/2,0); x.strokeStyle="#b3261e"; x.setLineDash([5,4]); x.lineWidth=4; x.beginPath(); x.moveTo(r0.x,r0.y-3); x.lineTo(r1.x,r1.y-3); x.stroke(); x.setLineDash([]); x.fillStyle="#b3261e"; x.textAlign="center"; x.fillText("ramp not joined to the track",(r0.x+r1.x)/2,r0.y-12); } }
+    // flag
+    if(B.flag){ var fp=B.flag.on?pathPt(B.flag.s):{x:B.flag.x,y:0}, fq=W2P(fp.x,fp.y); x.fillStyle="#d48a12"; x.beginPath(); x.moveTo(fq.x,fq.y-6); x.lineTo(fq.x-6,fq.y-16); x.lineTo(fq.x+6,fq.y-16); x.fill(); x.fillStyle=cssv("--muted"); x.textAlign="center"; x.fillText("release",fq.x,fq.y-20); }
+    // level
+    if(B.level){ var lp=B.level.on?pathPt(B.level.s):{x:B.level.x,y:0}, lq=W2P(lp.x,lp.y); x.fillStyle="#d8c03a"; x.fillRect(lq.x-22,lq.y-16,44,10); x.strokeStyle="#7a6a10"; x.strokeRect(lq.x-22,lq.y-16,44,10); var bb=Math.max(-14,Math.min(14,B.tilt*8)); x.fillStyle="#fff"; x.beginPath(); x.ellipse(lq.x+bb,lq.y-11,4,2.6,0,0,Math.PI*2); x.fill();
+      if(B.track){ var ft=W2P(B.track.x0+LH-0.02,0); x.fillStyle=cssv("--brass"); x.beginPath(); x.arc(ft.x,ft.y+14,9,0,Math.PI*2); x.fill(); x.fillStyle="#1a1205"; x.font="600 11px 'IBM Plex Sans',sans-serif"; x.fillText("⇕",ft.x,ft.y+18); x.font="11px 'IBM Plex Sans',sans-serif"; } }
+    // gates
+    B.gates.forEach(function(g){ var gp=g.on?pathPt(g.s):{x:g.x,y:0}, q=W2P(gp.x,gp.y), rot=(g.on&&g.s<0)?-th:0; x.save(); x.translate(q.x,q.y); x.rotate(rot); x.strokeStyle=g.on?cssv("--cyan"):"#b3261e"; x.lineWidth=2; x.beginPath(); x.moveTo(0,2); x.lineTo(0,-30); x.stroke(); x.fillStyle=x.strokeStyle; x.fillRect(-5,-36,10,8); x.restore(); x.fillStyle=x.strokeStyle; x.textAlign="center"; x.font="600 12px 'IBM Plex Sans',sans-serif"; x.fillText(g.id,q.x,q.y-42); x.font="11px 'IBM Plex Sans',sans-serif"; });
+    // test run ball
+    if(B.test){ var T=B.test, bp=W2P(T.x,T.y); x.fillStyle="#7d8da3"; x.beginPath(); x.arc(bp.x,bp.y-6,6,0,Math.PI*2); x.fill(); T.marks.forEach(function(m){ var mp=W2P(m,-HT); x.fillStyle="#e8a93a"; x.beginPath(); x.arc(mp.x,fl-2,4,0,Math.PI*2); x.fill(); }); }
+    // drag ghost
+    if(B.drag && B.drag.ghost){ var gq=B.drag.ghost; x.globalAlpha=0.6; x.fillStyle=cssv("--brass"); x.beginPath(); x.arc(gq.x,gq.y,10,0,Math.PI*2); x.fill(); x.globalAlpha=1; }
+  }
+
+  // tray: drag from the tray onto the bench, or tap to drop a part in the middle of the table
+  var TRAY=[["track","Level track"],["ramp","Ramp"],["block","Wooden block"],["gate","Photogate"],["level","Bubble level"],["flag","Release marker"],["plumb","Plumb line"],["paper","Carbon paper"]];
+  $("bTray").innerHTML=TRAY.map(function(t){ return '<button type="button" class="tpart" data-part-type="'+t[0]+'"><span class="ti ti-'+t[0]+'" aria-hidden="true"></span>'+t[1]+'</button>'; }).join("");
+  var TAPDROP={track:{x:0.5,y:0},ramp:{x:-0.5,y:0},block:null,gate:{x:0.5,y:0},level:{x:0.9,y:0},flag:{x:-0.6,y:0.05},plumb:{x:E,y:0},paper:{x:E+0.6,y:-HT}};
+  Array.prototype.forEach.call(document.querySelectorAll("#bTray .tpart"),function(btn){
+    btn.addEventListener("pointerdown",function(e){ var type=btn.dataset.partType; B.drag={type:type,fromTray:true,sx:e.clientX,sy:e.clientY,moved:false}; btn.setPointerCapture(e.pointerId); });
+    btn.addEventListener("pointermove",function(e){ if(!B.drag||!B.drag.fromTray) return; if(Math.abs(e.clientX-B.drag.sx)+Math.abs(e.clientY-B.drag.sy)>8) B.drag.moved=true; var c=$("bCv").getBoundingClientRect(); if(e.clientX>=c.left&&e.clientX<=c.right&&e.clientY>=c.top&&e.clientY<=c.bottom){ B.drag.ghost={x:e.clientX-c.left,y:e.clientY-c.top}; } else B.drag.ghost=null; bDraw(); });
+    btn.addEventListener("pointerup",function(e){ if(!B.drag) return; var d=B.drag; B.drag=null; var c=$("bCv").getBoundingClientRect();
+      if(d.moved && e.clientX>=c.left&&e.clientX<=c.right&&e.clientY>=c.top&&e.clientY<=c.bottom){ bDrop(d.type,P2W(e.clientX-c.left,e.clientY-c.top)); }
+      else if(!d.moved){ var p=TAPDROP[d.type]; if(d.type==="block"){ if(B.ramp&&B.ramp.att){ var top=pathPt(-LIN); bDrop("block",top); } else bHint("Attach the ramp to the track first, then stack blocks under its top end."); } else bDrop(d.type,p); }
+      bDraw(); });
+  });
+  // drag parts already on the bench
+  function bHit(w,px){   // hit-test in screen pixels so small parts are easy to grab on a phone
+    var best=null, fl=W2P(0,-HT).y;
+    function test(kind,obj,q,rad){ var d=Math.hypot(q.x-px.x,q.y-px.y); if(d<(rad||24) && (!best||d<best.d)) best={kind:kind,obj:obj,d:d}; }
+    function up(p,dy){ var q=W2P(p.x,p.y); return {x:q.x,y:q.y-dy}; }
+    B.gates.forEach(function(g){ var p=g.on?pathPt(g.s):{x:g.x,y:0}; test("gate",g,up(p,20)); });
+    if(B.flag){ var fp=B.flag.on?pathPt(B.flag.s):{x:B.flag.x,y:0}; test("flag",B.flag,up(fp,12)); }
+    if(B.level){ var lp=B.level.on?pathPt(B.level.s):{x:B.level.x,y:0}; test("level",B.level,up(lp,11)); }
+    if(B.level&&B.track){ var ft=W2P(B.track.x0+LH-0.02,0); test("foot",null,{x:ft.x,y:ft.y+14},26); }
+    if(B.plumb){ var pp=W2P(B.plumb.x,0); test("plumb",B.plumb,{x:pp.x,y:(pp.y+fl)/2},22); }
+    if(B.paper){ var pa=W2P(B.paper.x,-HT); test("paper",B.paper,{x:pa.x,y:fl-3},30); }
+    if(B.ramp&&B.ramp.att&&B.n>0){ var tp=pathPt(-LIN), tq=W2P(tp.x,0), bh=BLK*bv.k; test("blocks",null,{x:tq.x+5,y:tq.y-B.n*bh/2},Math.max(18,B.n*bh/2)); }
+    if(!best && B.track){ var a=W2P(B.track.x0,0), b2=W2P(B.track.x0+LH,0); if(px.x>a.x && px.x<b2.x && Math.abs(px.y-a.y)<14) best={kind:"track",obj:B.track}; }
+    if(!best && B.ramp && !B.ramp.att){ var r0=W2P(B.ramp.x-LIN/2,0), r1=W2P(B.ramp.x+LIN/2,0); if(px.x>r0.x && px.x<r1.x && Math.abs(px.y-r0.y)<14) best={kind:"ramp",obj:B.ramp}; }
+    return best;
+  }
+  (function(){ var c=$("bCv");
+    c.addEventListener("pointerdown",function(e){ var p=relPt(c,e), w=P2W(p.x,p.y), h=bHit(w,p); if(!h) return; e.preventDefault(); c.setPointerCapture(e.pointerId);
+      if(h.kind==="blocks"){ B.n=Math.max(0,B.n-1); bHint("Removed a block. Drag or tap \"Wooden block\" to add one."); bDraw(); bCheck(); return; }
+      B.drag={kind:h.kind,obj:h.obj,y0:p.y,t0:B.tilt,dx:h.kind==="track"?w.x-B.track.x0:0}; });
+    c.addEventListener("pointermove",function(e){ if(!B.drag||B.drag.fromTray) return; var p=relPt(c,e), w=P2W(p.x,p.y), d=B.drag;
+      if(d.kind==="foot"){ B.tilt=Math.max(-3,Math.min(3,d.t0+(p.y-d.y0)*0.02)); if(Math.abs(B.tilt)<0.08) B.tilt=0; }
+      else if(d.kind==="track"){ var x0=Math.max(BW.x0+0.1+LIN,Math.min(E-LH,w.x-d.dx)); if(Math.abs(x0+LH-E)<0.03) x0=E-LH; B.track.x0=x0; }
+      else if(d.kind==="ramp"){ d.obj.x=w.x; }
+      else if(d.kind==="paper"){ d.obj.x=Math.max(E+0.1,Math.min(BW.x1-0.4,w.x)); }
+      else if(d.kind==="plumb"){ d.obj.x=w.x; }
+      else { d.obj.on=false; d.obj.x=w.x; d.obj.live=w; var np=nearestOnPath(w); if(np&&np.dist<0.14){ d.obj.on=true; d.obj.s=np.s; } }
+      bDraw(); bCheck(); });
+    c.addEventListener("pointerup",function(){ if(!B.drag||B.drag.fromTray) return; var d=B.drag; B.drag=null;
+      if(d.kind==="ramp") bAttachRamp(d.obj.x);
+      if(d.kind==="plumb" && Math.abs(d.obj.x-E)<0.12) d.obj.x=E;
+      bDraw(); bCheck(); });
+  })();
+
+  function vLaunch(){ var th=bTheta(), rel=(B.flag&&B.flag.on&&B.flag.s<0)?-B.flag.s:0; if(!th||!rel) return 0; return Math.sqrt(2*(5/7)*G*Math.sin(th)*rel); }
+  function bItems(){
+    var g=B.goal, it=[], th=bTheta();
+    var onT=function(o){ return o&&o.on&&o.s>=0; }, onR=function(o){ return o&&o.on&&o.s<0; };
+    var gatesOn=B.gates.filter(function(q){return q.on;});
+    it.push({ok:!!B.track, t:"Level track on the table", h:"Drag the level track onto the table."});
+    if(g===3) it.push({ok:!!B.track && Math.abs(B.track.x0+LH-E)<0.005, t:"Track ends exactly at the table edge", h:"Slide the track right until it stops at the edge, so the ball leaves the table straight off the track."});
+    it.push({ok:!!(B.ramp&&B.ramp.att), t:"Ramp joined to the left end of the track", h:"Drop the ramp next to the left end of the track so it snaps on."});
+    it.push({ok:B.n>0, t:"Ramp raised on blocks ("+(th*180/Math.PI).toFixed(1)+"°)", h:"Stack wooden blocks under the top end of the ramp."});
+    it.push({ok:!!(B.level&&B.level.on&&B.level.s>=0) && Math.abs(B.tilt)<0.1, t:"Track is level", h:B.level&&B.level.on?("The bubble sits toward the "+(B.tilt>0?"left: the right end is too low, so drag the gold foot (⇕) up.":"right: the right end is too high, so drag the gold foot (⇕) down.")):"Put the bubble level on the track to check it."});
+    if(g!==2) it.push({ok:onR(B.flag), t:"Release marker on the ramp", h:"Put the release marker on the ramp so every run starts from the same point."});
+    if(g===1){
+      it.push({ok:gatesOn.some(function(q){return Math.abs(q.s)<0.03;}), t:"A gate at the bottom of the ramp (start of the track)", h:"Gate A starts the timer: put it where the ramp meets the track."});
+      it.push({ok:gatesOn.some(function(q){return q.s>=0.1;}), t:"A second gate further along the level track", h:"Gate B stops the timer: put it on the level track, 0.1 m or more from the start."});
+    } else if(g===2){
+      it.push({ok:gatesOn.some(function(q){return q.s<=-0.1;}), t:"A gate on the ramp, where the ball is released", h:"Put a gate on the ramp: the ball starts from rest there and breaks the beam."});
+      it.push({ok:gatesOn.some(function(q){return Math.abs(q.s)<0.03;}), t:"A gate at the bottom of the ramp", h:"The second gate goes where the ramp meets the track."});
+    } else {
+      var tg=gatesOn.filter(function(q){return q.s>=0 && q.s<=LH-0.02;}).map(function(q){return q.s;});
+      it.push({ok:tg.length===2 && Math.abs(tg[0]-tg[1])>=0.2, t:"Two gates on the level track, at least 0.2 m apart", h:"Both gates go on the level track to time the ball's launch speed; spread them out."});
+      it.push({ok:!!B.plumb && Math.abs(B.plumb.x-E)<0.005, t:"Plumb line hanging from the table edge", h:"Hang the plumb line from the table edge: it marks the point you measure the range from."});
+      var v=vLaunch(), Rr=v*Math.sqrt(2*HT/G), cover=!!B.paper && v>0 && Math.abs((E+Rr)-B.paper.x)<0.33;
+      it.push({ok:cover, t:"Carbon paper where the ball will land", h:B.paper?(v? "Will the ball land on the paper? Estimate R = v × t_fall, or do a test roll.":"Set up the ramp and release marker first, then place the paper."):"Put carbon paper on the floor where you expect the ball to land."});
+    }
+    return it;
+  }
+  function bCheck(){
+    var it=bItems(), ok=it.every(function(i){return i.ok;});
+    $("bList").innerHTML=it.map(function(i){ return '<li class="'+(i.ok?'done':'')+'"><span class="dot">'+(i.ok?'✓':'')+'</span><span>'+i.t+(i.ok?'':'<br><small>'+i.h+'</small>')+'</span></li>'; }).join("");
+    var n=it.filter(function(i){return i.ok;}).length;
+    $("bScore").textContent=n+" of "+it.length;
+    $("bGo").disabled=!ok; $("bGo").classList.toggle("primary",ok);
+    if(ok && !bCheck.cel){ bCheck.cel=true; bHint("✓ Your apparatus is ready. Do a test roll, or start the experiment."); }
+    else if(!ok && performance.now()-hintAt>2500){ var nx=it.filter(function(i){return !i.ok;})[0]; $("bHint").textContent="Next: "+nx.t.charAt(0).toLowerCase()+nx.t.slice(1)+". "+nx.h; }
+    if(!ok) bCheck.cel=false;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-bgoal]"),function(b){ b.addEventListener("click",function(){ B.goal=+b.dataset.bgoal; Array.prototype.forEach.call(document.querySelectorAll("[data-bgoal]"),function(x){x.setAttribute("aria-pressed",x===b);}); bHint(""); bCheck(); bDraw(); }); });
+  $("bReset").addEventListener("click",function(){ B.track=null; B.ramp=null; B.n=0; B.gates=[]; B.level=null; B.flag=null; B.paper=null; B.plumb=null; B.test=null; B.tilt=(Math.random()<0.5?-1:1)*(0.6+Math.random()*1.2); bHint("Bench cleared."); bDraw(); bCheck(); });
+  // test roll on the built apparatus
+  $("bTest").addEventListener("click",function(){
+    if(!(B.track&&B.ramp&&B.ramp.att&&B.n>0)){ bHint("A test roll needs the track, the ramp and some blocks."); return; }
+    var startS=(B.goal===2)?(function(){ var gs=B.gates.filter(function(q){return q.on&&q.s<0;}); return gs.length?gs[0].s:-LIN*0.6; })():(B.flag&&B.flag.on&&B.flag.s<0?B.flag.s:-LIN*0.6);
+    var th=bTheta(), a=5/7*G*Math.sin(th), at=5/7*G*Math.sin(B.tilt*Math.PI/180), t0=performance.now(), marks=B.test?B.test.marks:[];
+    B.test={x:0,y:0,marks:marks};
+    var tb=Math.sqrt(2*(-startS)/a), vb=a*tb, x0=B.track.x0, endS=LH, flush=Math.abs(x0+LH-E)<0.005;
+    (function anim(){
+      var t=(performance.now()-t0)/1000*0.8, P;
+      if(t<tb){ P=pathPt(startS+0.5*a*t*t); }
+      else { var tt=t-tb, sv=vb*tt+0.5*at*tt*tt, vv=vb+at*tt;
+        if(vv<=0.02){ P=pathPt(Math.max(0,sv)); bHint("The ball stopped on the track: it is tilted uphill. Level it with the gold foot."); B.test.x=P.x; B.test.y=P.y; bDraw(); return; }
+        if(sv<endS){ P=pathPt(sv); }
+        else if(B.goal!==3 || !flush){ P=pathPt(endS); B.test.x=P.x; B.test.y=P.y; bDraw(); bHint(B.goal===3?"The ball dropped off the end of the track onto the table. Move the track flush with the table edge.":"The ball reached the end stop. "+(Math.abs(B.tilt)>=0.1?"It sped up or slowed down on the track because the track is not level.":"Looks good.")); return; }
+        else { var tEnd=(-vb+Math.sqrt(Math.max(0,vb*vb+2*at*endS)))/(at||1e-9); if(!isFinite(tEnd)||Math.abs(at)<1e-6) tEnd=endS/vb; var ve=vb+at*tEnd, tf=tt-tEnd, xf=E+ve*tf, yf=-0.5*G*tf*tf;
+          if(yf<=-HT){ var Rr=ve*Math.sqrt(2*HT/G); B.test.marks.push(E+Rr); B.test.x=E+Rr; B.test.y=-HT; bDraw(); var onP=B.paper&&Math.abs(E+Rr-B.paper.x)<0.375;
+            bHint("Landed "+Rr.toFixed(2)+" m from the edge"+(B.paper?(onP?", on the carbon paper ✓":", but missed the carbon paper. Slide the paper there."):". Put carbon paper there to see the mark.")); return; }
+          P={x:xf,y:yf}; } }
+      B.test.x=P.x; B.test.y=P.y; bDraw(); requestAnimationFrame(anim);
+    })();
+  });
+  $("bGo").addEventListener("click",function(){
+    var th=bTheta()*180/Math.PI, ang=Math.max(2,Math.min(35,Math.round(th)));
+    var rnd=function(v,lo,hi){ return Math.max(lo,Math.min(hi,Math.round(v/0.05)*0.05)); };
+    s.challenge=false; setPhase("do",true); setPart(B.goal);
+    var set=function(id,v){ var el=$(id); el.value=v; el.dispatchEvent(new Event("input")); };
+    set("angle",ang);
+    var gs=B.gates.filter(function(q){return q.on;}).map(function(q){return q.s;}).sort(function(a,b){return a-b;});
+    if(B.goal!==2 && B.flag&&B.flag.on) set("rel",rnd(-B.flag.s,0.2,1.0));
+    if(B.goal===1) set("gate",rnd(gs[gs.length-1],0.1,1.2));
+    if(B.goal===2) set("gate",rnd(-gs[0],0.1,1.0));
+    if(B.goal===3) set("gate",rnd(Math.abs(gs[1]-gs[0]),0.1,1.1));
+    setStatus("Using your build: ramp at "+ang+"° ("+B.n+" blocks). Press Release to start collecting data.");
+    $("phaseNav").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  window.addEventListener("resize",function(){ if(PHS.phase==="play") toolsResize(); if(PHS.phase==="build") bResize(); });
+  msNew(); setPhase(PHS.phase,true); toolsProgress();
+
   setPart(1); resize(); setTheme(THEME); requestAnimationFrame(loop);
 })();
 </script>

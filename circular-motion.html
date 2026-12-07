@@ -1306,7 +1306,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     pts.C4=okLine?1:0;
     var sd=num(a.dslope), dv=num(a.dval);
     pts.D1=(o!==0 && ls!=null && close(sd,ls,0.05) && dv!=null && close(dv,t.calc(sd,o),0.03))?1:0;
-    var tr=t.truth(rs);
+    var tr=truthFromData();
     pts.D2=(dv!=null && (t.tolAbs!=null ? Math.abs(dv-tr)<=t.tolAbs : Math.abs(dv-tr)<=tr*t.tol))?1:0;
     return pts;
   }
@@ -1361,12 +1361,14 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       '<div class="btns"><button type="button" class="exbtn primary" data-xa="score">Score my answer</button><button type="button" class="exbtn" data-xa="model">Show the model answer</button><button type="button" class="exbtn" data-xa="reset">Start this task again</button></div>';
     if(a.showScore){ var sc=score(), tot=0; Object.keys(sc).forEach(function(k){tot+=sc[k];});
       h+='<div class="exscore"><p class="exbig">'+tot+' / 10</p><ul>'+Object.keys(PTNAME).map(function(k){ return '<li class="'+(sc[k]?'ok':'no')+'"><b>'+k+'</b> '+(sc[k]?'✓':'✗')+' '+PTNAME[k]+((k==="A1"||k==="A2")?' (self-checked)':'')+(k==="C3"&&a.assisted?' (Table 2 was calculated for you)':'')+'</li>'; }).join("")+'</ul>'+
-        '<p class="note">The accepted range for '+t.target+' is '+(t.tolAbs!=null?fmt(t.truth(rs)-t.tolAbs)+' to '+fmt(t.truth(rs)+t.tolAbs):fmt(t.truth(rs)*(1-t.tol))+' to '+fmt(t.truth(rs)*(1+t.tol))+' '+t.tunit)+', set the way the scoring guidelines set a range.</p></div>'; }
+        '<p class="note">The accepted range for '+t.target+' is '+(t.tolAbs!=null?fmt(truthFromData()-t.tolAbs)+' to '+fmt(truthFromData()+t.tolAbs):fmt(truthFromData()*(1-t.tol))+' to '+fmt(truthFromData()*(1+t.tol))+' '+t.tunit)+', set the way the scoring guidelines set a range.</p></div>'; }
     if(a.showModel && rs.length){ var oo=1, xk=Object.keys(EXQ).filter(function(k){return t.good(k,"x")===1;}); var best=bestAxes(); var xs2=rs.map(EXQ[best.x].f), ys2=rs.map(EXQ[best.y].f), f=linfit(xs2,ys2);
       h+='<div class="excheck"><p><b>Model answer</b></p><p class="note">'+esc2(t.exA1)+' '+esc2(t.exA2)+'</p><p class="note">'+esc2(t.exB)+'</p><p class="note">With this data, the best-fit slope is about '+fmt(f.m)+' '+EXQ[best.y].u+'/'+EXQ[best.x].u+', so '+t.target+' ≈ '+fmt(t.calc(f.m,1))+(t.tunit?' '+t.tunit:'')+'.</p></div>'; }
     h+='</div>';
     $("exam").innerHTML=h; renderExamDataNote(); drawExamGraph(); wireExam();
   }
+  // accepted value = what a correct analysis of THIS data set gives (as the scoring guidelines do), not the textbook value
+  function truthFromData(){ var t=T(), rs=exRows(); if(rs.length<3) return t.truth(rs); var ba=bestAxes(); var f=linfit(rs.map(EXQ[ba.x].f), rs.map(EXQ[ba.y].f)); var v=t.calc(f.m,1); return isFinite(v)?v:t.truth(rs); }
   function bestAxes(){ var t=T(); for(var i=0;i<t.qs.length;i++) for(var j=0;j<t.qs.length;j++) if(t.good(t.qs[i],t.qs[j])===1) return {y:t.qs[i],x:t.qs[j]}; return {y:t.qs[0],x:t.qs[1]}; }
   function wireExam(){
     var root=$("exam"), a=A();
