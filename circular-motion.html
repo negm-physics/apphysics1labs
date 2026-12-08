@@ -255,10 +255,103 @@ html[data-theme=dark] #exSvg [fill="#5b6879"]{fill:#9aa8b9}
 html[data-theme=dark] #exSvg [fill="#18212d"]{fill:#e6ecf3}
 html[data-theme=dark] #exSvg [stroke="#0e7489"]{stroke:#46b8cf}
 html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
+/* ---- phases: play / build / do ---- */
+.wrap[data-phase=play] .labzone,.wrap[data-phase=play] #examCard,.wrap[data-phase=play] #reportCard,.wrap[data-phase=play] #phaseBuild,
+.wrap[data-phase=build] .labzone,.wrap[data-phase=build] #examCard,.wrap[data-phase=build] #reportCard,.wrap[data-phase=build] #phasePlay,
+.wrap[data-phase=do] #phasePlay,.wrap[data-phase=do] #phaseBuild{display:none}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;scroll-margin-top:8px}
+.phases button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;min-height:58px;background:var(--panel)}
+.phases button b{display:block;font-size:1rem}
+.phases button small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.phases .pn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--line);flex:none;color:var(--muted)}
+.phases button[aria-current=step]{border:2px solid var(--brass);background:linear-gradient(135deg,rgba(232,169,58,.18),rgba(232,169,58,.05))}
+.phases button[aria-current=step] .pn{background:var(--brass);border-color:var(--brass);color:#1a1205}
+.phasebox{display:grid;gap:14px}
+.phhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.phhead h2{margin:0 0 2px;font-size:1.3rem}
+.phprog{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.pbar{display:inline-block;width:110px;height:8px;border-radius:5px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--good);transition:width .4s}
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tool{display:grid;gap:10px;align-content:start;position:relative}
+.tool h3{margin:0;font-size:1.08rem;display:flex;align-items:center;gap:8px}
+.tool .tick{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;border:1.5px solid var(--line);color:transparent}
+.tool.tried{border-color:rgba(29,143,80,.55)}
+.tool.tried .tick{background:var(--good);border-color:var(--good);color:#fff}
+.tool .what{margin:0;color:var(--muted);font-size:.9rem}
+.tool .out{margin:0;font-size:.9rem;min-height:1.4em}
+.tcv{width:100%;height:150px;display:block;border-radius:10px;background:var(--soft);touch-action:none}
+.tcv.tall{height:190px}
+.swface{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:3rem;text-align:center;padding:10px;border-radius:12px;background:#111821;color:#9ff0b6;letter-spacing:2px}
+.swface.hide{color:transparent;text-shadow:0 0 14px rgba(159,240,182,.6)}
+#swStart.on{background:#b3261e;color:#fff;border-color:#b3261e}
+.rbn{align-self:center;padding:0 4px}
+.bgoal{max-width:640px}
+.buildgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.benchcard{display:grid;gap:10px}
+.tray{display:flex;gap:6px;flex-wrap:wrap}
+.tpart{touch-action:none;display:inline-flex;align-items:center;gap:6px;font-size:.85rem;padding:6px 10px;cursor:grab;user-select:none;-webkit-user-select:none}
+.ti{width:18px;height:14px;display:inline-block;border-radius:3px;background:var(--muted)}
+.ti-track{height:4px;background:#7c8899}.ti-ramp{height:4px;background:#7c8899;transform:rotate(-20deg)}.ti-block{background:#9a6b3c}.ti-gate{width:6px;height:16px;background:var(--cyan)}
+.ti-level{background:#d8c03a;height:8px}.ti-flag{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #d48a12;background:none;border-radius:0}
+.ti-plumb{width:2px;height:16px;background:#5d6b7e}.ti-paper{background:#2b2f36;height:6px;outline:1.5px solid #fff;box-shadow:0 0 0 2.5px #8996a6}
+#bCv{width:100%;height:340px;display:block;border-radius:10px;background:var(--panel);border:1px solid var(--line);touch-action:none}
+.checkcard{display:grid;gap:10px;position:sticky;top:10px}
+.checkcard h3{margin:0;font-size:1.05rem;display:flex;justify-content:space-between}
+.blist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.blist li{display:flex;gap:9px;align-items:flex-start;font-size:.9rem}
+.blist li .dot{width:20px;height:20px;border-radius:50%;flex:none;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.72rem;color:#fff;margin-top:1px}
+.blist li.done .dot{background:var(--good);border-color:var(--good)}
+.blist li small{color:var(--muted);font-size:.82rem}
+#bGo:disabled{opacity:.55;cursor:not-allowed}
+@media (max-width:860px){.buildgrid{grid-template-columns:1fr}.checkcard{position:static}#bCv{height:260px}}
+@media (max-width:560px){.phases{gap:6px}.phases button{padding:8px;gap:6px;min-height:52px}.phases button small{display:none}.phases .pn{width:24px;height:24px;font-size:.8rem}.phases button b{font-size:.88rem}.toolgrid{grid-template-columns:1fr}.swface{font-size:2.4rem}}
+/* ---- one-button menus (phase / part) ---- */
+.topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;position:relative;z-index:30}
+.dd{position:relative;flex:1 1 220px}
+.ddbtn{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 14px;min-height:50px;border-radius:14px;background:var(--panel);border:2px solid var(--line)}
+.ddbtn[aria-expanded=true]{border-color:var(--brass)}
+.ddbtn .ddk{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.ddbtn b{flex:1;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddbtn .caret{color:var(--muted);transition:transform .15s}
+.ddbtn[aria-expanded=true] .caret{transform:rotate(180deg)}
+.ddmenu{position:absolute;left:0;right:0;top:calc(100% + 6px);display:grid !important;grid-template-columns:1fr;gap:6px;padding:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.22);min-width:240px}
+.ddmenu[hidden]{display:none !important}
+.ddmenu button{flex:none !important;min-width:0 !important;width:100%;text-align:left}
+.tabs.ddmenu{flex-wrap:wrap;overflow:visible}
+.wrap:not([data-phase=do]) #partDD{display:none}
+.topsetup{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));column-gap:20px;margin-bottom:12px}
+.topsetup h2,.topsetup .goal,.topsetup>.note{grid-column:1/-1;margin:0}
+.actionbar .btns{grid-auto-flow:row !important;grid-template-columns:2fr 1.5fr auto auto !important}
+.actionbar #runBtn,.actionbar #resetBtn{min-height:56px !important;font-size:1.1rem !important;font-weight:700;padding:10px 12px !important}
+.actionbar #slowBtn,.actionbar #pinBtn{font-size:.74rem !important;padding:4px 8px !important;min-height:0;align-self:center;opacity:.9}
+@media (max-width:560px){.dd{flex:1 1 140px}.ddbtn{padding:8px 10px;min-height:46px}.ddbtn b{font-size:.9rem}.ddbtn .ddk{display:none}.actionbar .btns{grid-template-columns:2fr 1.4fr auto auto !important}.actionbar #runBtn,.actionbar #resetBtn{min-height:52px !important;font-size:1rem !important}}
+.b3wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+#b3d{width:100%;height:400px;display:block;touch-action:none;cursor:grab}
+.b3wrap .vtag{position:absolute;left:10px;top:10px;font-size:.82rem;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
+.b3chips{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+.b3chips button{padding:6px 10px;min-height:34px;font-size:.85rem;background:rgba(255,255,255,.9);color:#1b2533}
+.b3tip{position:absolute;left:10px;bottom:8px;font-size:.75rem;color:var(--muted);pointer-events:none}
+@media (max-width:860px){#b3d{height:300px}}
+@media (max-width:560px){.b3chips{top:auto;bottom:8px}.b3tip{top:44px;bottom:auto}}
+.tphoto{margin:0;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.tphoto img{width:100%;height:150px;object-fit:cover;display:block}
+.tphoto figcaption{font-size:.7rem;color:var(--muted);padding:4px 8px}
+.tphoto figcaption a{color:inherit}
+.tcv.tall#msCv{height:230px}
+.actionbar #speedBtn{font-size:.74rem !important;padding:4px 8px !important;min-height:0;align-self:center;opacity:.9}
+.b3fallback{padding:14px;border-radius:12px;background:var(--soft);border:1px dashed var(--line)}
+.linkbtn{background:none;border:none;padding:0;min-height:0;color:var(--cyan);text-decoration:underline;font:inherit;cursor:pointer}
+.ti-cart{background:#2f6aa8;height:9px}.ti-pulley{width:14px;height:14px;border-radius:50%;background:#3b5b84}.ti-string{width:18px;height:2px;background:#3a4350}
+.ti-hanger{width:4px;height:16px;background:#9aa6b4}.ti-piece{height:5px;background:#c4ccd6;outline:1px solid #7d8896}.ti-bar{height:6px;background:#b7862e}
+.ti-swivel{width:12px;height:12px;border-radius:50%;background:none;border:3px solid #9aa6b4}.ti-plane{width:18px;height:6px;background:#e8a93a;border-radius:6px}
+#smCv{height:200px}
+.actionbar>.btns:not(:first-child){grid-template-columns:1fr !important}
+.actionbar #runBtn,.actionbar #resetBtn{white-space:normal;line-height:1.15}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="wrap" data-phase="do">
   <header>
     <div class="hdtop">
       <p class="eyebrow">AP Physics 1 · Investigation 3 · Circular Motion</p>
@@ -268,7 +361,103 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     <p class="sub">A toy plane on a string flies in a horizontal circle below the ceiling. Using only a meterstick, measure lengths that let you predict how long one lap takes. Then check your prediction by timing the plane.</p>
   </header>
 
+  <div class="topbar" id="topbar">
+    <div class="dd" id="phaseDD">
+      <button type="button" class="ddbtn" id="phaseBtn" aria-haspopup="true" aria-expanded="false"><span class="ddk">Phase</span><b id="phaseLbl">3 · Let's do it</b><span class="caret" aria-hidden="true">▾</span></button>
+      <nav class="ddmenu phases" id="phaseNav" aria-label="Lab phases" hidden>
+        <button type="button" data-phase="play"><span class="pn">1</span><span><b>Let's play</b><small>Try out the tools</small></span></button>
+        <button type="button" data-phase="build"><span class="pn">2</span><span><b>Let's build</b><small>Set up the apparatus</small></span></button>
+        <button type="button" data-phase="do"><span class="pn">3</span><span><b>Let's do it</b><small>Run the experiment</small></span></button>
+      </nav>
+    </div>
+  </div>
+
+  <section class="phasebox" id="phasePlay" aria-label="Phase 1: Let's play">
+    <div class="phhead">
+      <div><h2>Meet your tools</h2><p class="note">Play with each one. Find out what it measures, how precisely, and what can go wrong.</p></div>
+      <div class="phprog"><span id="toolCount">0 of 32 tools tried</span><span class="pbar"><i id="toolBar"></i></span><button type="button" id="toBuild">Next: build the apparatus →</button></div>
+    </div>
+    <div class="toolgrid">
+      <article class="card tool" data-tool="watch">
+        <h3><span class="tick">✓</span>Stopwatch</h3>
+        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Stoppuhr_digital.jpg?width=640" alt="A digital stopwatch" onerror="this.parentNode.hidden=true"><figcaption>Photo: J. Lesselich, CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File:Stoppuhr_digital.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Measures time to 0.01 s. Your reaction time adds error at the start and the end, so time many laps, not one.</p>
+        <div class="swface" id="swFace">0.00</div>
+        <div class="btns"><button type="button" class="primary" id="swStart">Start</button><button type="button" id="swLap">Lap</button><button type="button" id="swReset">Reset</button></div>
+        <p class="note" id="swLaps"></p>
+        <div class="btns"><button type="button" id="swGame" aria-pressed="false">⏱ Reaction test: stop at exactly 1.00 s</button></div>
+        <p class="out" id="swGameOut"></p>
+      </article>
+      <article class="card tool" data-tool="stick">
+        <h3><span class="tick">✓</span>Meterstick</h3>
+        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Meter_Rule.jpg?width=640" alt="A wooden metre rule with centimetre and millimetre marks" onerror="this.parentNode.hidden=true"><figcaption>Photo: author and licence on the file page · <a href="https://commons.wikimedia.org/wiki/File:Meter_Rule.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Reads position to the nearest millimetre (± 0.1 cm). Slide the ball; the magnifier shows the scale under its red index line. You use it for the string, the radius and the height.</p>
+        <canvas class="tcv tall" id="msCv"></canvas>
+        <div class="axes"><label>Your reading (cm)<input type="text" inputmode="decimal" id="msAns" placeholder="e.g. 6.4"></label><button type="button" id="msCheck">Check</button><button type="button" id="msNew">New target</button></div>
+        <p class="out" id="msOut"></p>
+      </article>
+      <article class="card tool" data-tool="gate">
+        <h3><span class="tick">✓</span>Light gate</h3>
+        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Vernier_Photogate.jpg?width=640" alt="A photogate: a U-shaped sensor with an infrared beam across the gap" onerror="this.parentNode.hidden=true"><figcaption>Photo: author and licence on the file page · <a href="https://commons.wikimedia.org/wiki/File:Vernier_Photogate.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Starts and stops a timer when something breaks its beam, to 0.001 s. Under the plane's circle it times whole laps.</p>
+        <canvas class="tcv tall" id="pgCv"></canvas>
+        <p class="out" id="pgOut">Swipe the ball through the beam fast, then slowly.</p>
+      </article>
+      <article class="card tool" data-tool="level">
+        <h3><span class="tick">✓</span>Bubble level</h3>
+        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Vodovaha_-_Spirit_level_-_Wasserwaage.jpg?width=640" alt="A spirit level with its bubble vial" onerror="this.parentNode.hidden=true"><figcaption>Photo: Matěj Baťha, CC BY-SA 2.5 · <a href="https://commons.wikimedia.org/wiki/File:Vodovaha_-_Spirit_level_-_Wasserwaage.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Shows whether something is horizontal. Keep the meterstick level when you measure the radius of the circle.</p>
+        <canvas class="tcv" id="lvCv"></canvas>
+        <p class="out">Drag the screw foot up or down. The bubble always floats to the <b>higher</b> end: get it between the two lines.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="phasebox" id="phaseBuild" aria-label="Phase 2: Let's build">
+    <div class="phhead">
+      <div><h2>Build the apparatus</h2><p class="note">Drag parts from the tray onto the bench (or tap a part to drop it). Tap the plane to switch it on. The checklist tells you what is still missing.</p></div>
+    </div>
+    <div class="buildgrid">
+      <div class="card benchcard">
+        <div class="tray" id="bTray" aria-label="Parts tray"></div>
+        <div class="b3wrap" id="b3wrap"><canvas id="b3d" aria-label="Your 3D bench: drag parts here; drag empty space to turn the view"></canvas>
+          <span class="vtag" id="b3info">Drag parts from the tray onto the bench</span>
+          <div class="b3chips"><button type="button" id="b3in" aria-label="Zoom in">＋</button><button type="button" id="b3out" aria-label="Zoom out">−</button><button type="button" id="b3view">Reset view</button></div>
+          <span class="b3tip">Drag empty space to turn · tap the plane to switch it on or off</span></div>
+        <p class="b3fallback" id="b3fallback" hidden>This device can't show the 3D bench. Read through the checklist to see how the apparatus goes together, then go straight to <b>Let's do it</b>.</p>
+        <p class="out" id="bHint" aria-live="polite">Drag the first part from the tray onto the bench, or tap it.</p>
+        <div class="btns"><button type="button" id="bTest">▶ Launch / stop plane</button><button type="button" id="bReset">Clear bench</button></div>
+      </div>
+      <div class="card checkcard">
+        <h3>Checklist <span class="note" id="bScore"></span></h3>
+        <ol class="blist" id="bList"></ol>
+        <button type="button" id="bGo" disabled>Start the experiment →</button>
+      </div>
+    </div>
+  </section>
+
+
   <div class="labzone">
+    <section class="card ctrl topsetup" aria-label="Setup">
+      <h2>Setup</h2>
+      <p class="goal">Your task: using only length measurements, predict the period of the plane's motion. Draw a free-body diagram first and decide which lengths you need. You may time the plane only to check your prediction. Then repeat with different string lengths.</p>
+      <div class="row">
+        <label for="len"><span>String length (pivot to plane's hook)</span><span class="num" id="lenOut">1.00 m</span></label>
+        <input type="range" id="len" min="0.4" max="1.9" step="0.05" value="1.0">
+      </div>
+      <div class="row">
+        <span style="font-size:.95rem">Batteries</span>
+        <div class="seg" role="group" aria-label="Batteries">
+          <button type="button" data-batt="fresh" aria-pressed="true">Fresh</button>
+          <button type="button" data-batt="worn" aria-pressed="false">Worn (extension)</button>
+        </div>
+      </div>
+      <div class="row">
+        <span style="font-size:.95rem">Timing method (to check your prediction)</span>
+        <div class="seg" role="group" aria-label="Timing method">
+          <button type="button" data-method="gate" aria-pressed="true">Light gate</button>
+          <button type="button" data-method="watch" aria-pressed="false">Stopwatch (you tap)</button>
+        </div>
+      </div>
+      <p class="note">Meterstick readings carry realistic error: about ±0.3 cm for lengths you measure with the plane still, and ±1 to 1.5 cm for the radius and height, because the plane is moving. Measure each length again for each new string length.</p>
+      <p class="note">With the stopwatch, tap Start as the plane passes the front of its circle, count laps with the counter on the animation, and tap Stop at the front again.</p>
+    </section>
   <div class="bench pinned" id="bench">
   <div class="views" id="views">
   <section class="stage3d" id="stage3d" aria-label="3D view of the conical pendulum">
@@ -311,30 +500,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   </div>
 
   <div class="grid">
-    <section class="card ctrl" aria-label="Setup">
-      <h2>Setup</h2>
-      <p class="goal">Your task: using only length measurements, predict the period of the plane's motion. Draw a free-body diagram first and decide which lengths you need. You may time the plane only to check your prediction. Then repeat with different string lengths.</p>
-      <div class="row">
-        <label for="len"><span>String length (pivot to plane's hook)</span><span class="num" id="lenOut">1.00 m</span></label>
-        <input type="range" id="len" min="0.4" max="1.9" step="0.05" value="1.0">
-      </div>
-      <div class="row">
-        <span style="font-size:.95rem">Batteries</span>
-        <div class="seg" role="group" aria-label="Batteries">
-          <button type="button" data-batt="fresh" aria-pressed="true">Fresh</button>
-          <button type="button" data-batt="worn" aria-pressed="false">Worn (extension)</button>
-        </div>
-      </div>
-      <div class="row">
-        <span style="font-size:.95rem">Timing method (to check your prediction)</span>
-        <div class="seg" role="group" aria-label="Timing method">
-          <button type="button" data-method="gate" aria-pressed="true">Light gate</button>
-          <button type="button" data-method="watch" aria-pressed="false">Stopwatch (you tap)</button>
-        </div>
-      </div>
-      <p class="note">Meterstick readings carry realistic error: about ±0.3 cm for lengths you measure with the plane still, and ±1 to 1.5 cm for the radius and height, because the plane is moving. Measure each length again for each new string length.</p>
-      <p class="note">With the stopwatch, tap Start as the plane passes the front of its circle, count laps with the counter on the animation, and tap Stop at the front again.</p>
-    </section>
+
 
     <section class="card" aria-label="Data">
       <h2>Data table</h2>
@@ -442,6 +608,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     cx.restore();
   }
   function draw(){
+    if(W<40||H<40) return;   // hidden (another phase is showing)
     cx.clearRect(0,0,W,H);
     var V=view(), g=curGeom();
     // ceiling
@@ -504,7 +671,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       }
     }
     if(s.watchOn) $("watchFace").textContent=((performance.now()-s.watchStart)/1000).toFixed(2);
-    draw(); safe3d();
+    draw(); if(!PHS||PHS.phase==="do") safe3d(); if(PHS&&PHS.phase==="build") b3Frame();
   }
   function onCross(tc,ss){
     var g=s.gate; if(!g || tc<STEADY_T) return;
@@ -775,7 +942,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       var stickT=rulerTex(2.0,false); stickT.rotation=Math.PI/2; stickT.center.set(0.5,0.5);
       var ruler=new THREE.Mesh(new THREE.BoxGeometry(0.05,1,0.01),new THREE.MeshStandardMaterial({color:0xf0c040,roughness:0.6,emissive:0x5a4000,emissiveIntensity:0.35})); ruler.visible=false; sc.add(ruler);
       var rl=labelSprite("L","#1d8f50",0.07); rl.visible=false; sc.add(rl);
-      T.o={str:str,plane:plane,prop:prop,ring:ring,gate:gate,stand:stand,foot:foot,head:head,led:led,beam:beam,ruler:ruler,rl:rl,hookP:hookP};
+      T.o={mount:mount,swivel:swivel,str:str,plane:plane,prop:prop,ring:ring,gate:gate,stand:stand,foot:foot,head:head,led:led,beam:beam,ruler:ruler,rl:rl,hookP:hookP};
     },
     update:function(T){
       var o=T.o, g=curGeom(), R=g.R, h=g.h, FY=this.FLOORY;
@@ -903,6 +1070,321 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     var sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
     sc.onload=function(){ try{ init3D(); }catch(e){ drop3D(e); } }; sc.onerror=fail3D; document.head.appendChild(sc);
   })();
+
+
+  // =====================================================================
+  // PHASES: 1 Let's play (tools) · 2 Let's build (apparatus) · 3 Let's do it
+  // =====================================================================
+  function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#888"; }
+  var PHS={phase:"play", tried:{}};
+  try{ var ps=JSON.parse(localStorage.getItem("ap1-inv3-phase")||"null"); if(ps){ PHS.phase=ps.phase||"play"; PHS.tried=ps.tried||{}; } }catch(e){}
+  function phSave(){ try{ localStorage.setItem("ap1-inv3-phase",JSON.stringify({phase:PHS.phase,tried:PHS.tried})); }catch(e){} }
+  var PH_NAMES={play:"1 · Let's play",build:"2 · Let's build","do":"3 · Let's do it"};
+  function setPhase(p, quiet){
+    PHS.phase=p; $("wrap").setAttribute("data-phase",p); phSave(); $("phaseLbl").textContent=PH_NAMES[p];
+    Array.prototype.forEach.call(document.querySelectorAll("#phaseNav [data-phase]"),function(b){ b.setAttribute("aria-current", b.dataset.phase===p?"step":"false"); });
+    if(p==="do"){ setTimeout(function(){ resize(); if(typeof resize3D==="function") resize3D(); },30); }
+    if(p==="play") setTimeout(toolsResize,20);
+    if(p==="build") setTimeout(bCheck,20);
+    if(!quiet) $("topbar").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#phaseNav [data-phase]"),function(b){ b.addEventListener("click",function(){ setPhase(b.dataset.phase); }); });
+  // ---- one-button menus ----
+  function ddClose(){ ["phase","part"].forEach(function(k){ var b=$(k+"Btn"), m=$(k==="phase"?"phaseNav":"partMenu"); if(b&&m){ b.setAttribute("aria-expanded","false"); m.hidden=true; } }); }
+  function ddWire(k, menuId){ var b=$(k+"Btn"), m=$(menuId); if(!b||!m) return;
+    b.addEventListener("click",function(e){ e.stopPropagation(); var open=m.hidden; ddClose(); if(open){ m.hidden=false; b.setAttribute("aria-expanded","true"); } });
+    m.addEventListener("click",function(e){ if(e.target.closest("button")) setTimeout(ddClose,0); }); }
+  ddWire("phase","phaseNav"); ddWire("part","partMenu");
+  document.addEventListener("click",function(e){ if(!e.target.closest(".dd")) ddClose(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") ddClose(); });
+  function partLabelSync(){ var on=document.querySelector("#partMenu button[aria-pressed=true]"); if(on) $("partLbl").textContent=on.firstChild.textContent.trim(); }
+  if($("partMenu")){ new MutationObserver(partLabelSync).observe($("partMenu"),{subtree:true,attributes:true,attributeFilter:["aria-pressed"]}); partLabelSync(); }
+
+  function canvasFit(c){ var r=c.getBoundingClientRect(), d=window.devicePixelRatio||1; if(!r.width) return null; c.width=Math.round(r.width*d); c.height=Math.round(r.height*d); var x=c.getContext("2d"); x.setTransform(d,0,0,d,0,0); return {x:x,w:r.width,h:r.height}; }
+  function relPt(c,e){ var r=c.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+  // the ball: red with a yellow stripe, so you can see it roll
+  function redBall(c,x,y,r,rot){ var g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r); g.addColorStop(0,"#ff8a80"); g.addColorStop(.55,"#d32f2f"); g.addColorStop(1,"#7f1414");
+    c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill(); rot=rot||0;
+    c.save(); c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.clip(); c.strokeStyle="#ffd23a"; c.lineWidth=Math.max(1.5,r*0.28);
+    c.beginPath(); c.moveTo(x-Math.cos(rot)*r,y-Math.sin(rot)*r); c.lineTo(x+Math.cos(rot)*r,y+Math.sin(rot)*r); c.stroke(); c.restore(); }
+
+  // ---------------- phase 1: tools ----------------
+  var TOOLS=["watch","stick","gate","level"], EXTRA_DRAW=[];
+  function markTried(t){ if(PHS.tried[t]) return; PHS.tried[t]=true; phSave(); toolsProgress(); }
+  function toolsProgress(){
+    var n=TOOLS.filter(function(t){return PHS.tried[t];}).length;
+    $("toolCount").textContent=n+" of "+TOOLS.length+" tools tried";
+    $("toolBar").style.width=(n/TOOLS.length*100)+"%";
+    $("toBuild").classList.toggle("primary", n>=TOOLS.length-1);
+    TOOLS.forEach(function(t){ var c=document.querySelector('.tool[data-tool="'+t+'"]'); if(c) c.classList.toggle("tried",!!PHS.tried[t]); });
+  }
+  $("toBuild").addEventListener("click",function(){ setPhase("build"); });
+
+  // stopwatch with reaction game
+  var SW={on:false,t0:0,val:0,laps:[],game:false,errs:[]};
+  function swShow(){ var v=SW.on?(performance.now()-SW.t0)/1000:SW.val; $("swFace").textContent=v.toFixed(2); }
+  (function swLoop(){ if(SW.on) swShow(); requestAnimationFrame(swLoop); })();
+  $("swStart").addEventListener("click",function(){
+    markTried("watch");
+    if(!SW.on){ SW.on=true; SW.t0=performance.now()-SW.val*1000; if(SW.game){ SW.t0=performance.now(); SW.val=0; } this.textContent="Stop"; this.classList.add("on"); $("swFace").classList.toggle("hide",SW.game); }
+    else { SW.on=false; SW.val=(performance.now()-SW.t0)/1000; this.textContent="Start"; this.classList.remove("on"); $("swFace").classList.remove("hide"); swShow();
+      if(SW.game){ var e=SW.val-1; SW.errs.push(e); var m=SW.errs.reduce(function(a,b){return a+Math.abs(b);},0)/SW.errs.length;
+        $("swGameOut").innerHTML='You stopped at <b>'+SW.val.toFixed(2)+' s</b> ('+(e>=0?'+':'')+e.toFixed(2)+' s). Average miss over '+SW.errs.length+' tries: <b>±'+m.toFixed(2)+' s</b>. That is your reaction-time uncertainty.'; } }
+  });
+  $("swLap").addEventListener("click",function(){ if(!SW.on) return; SW.laps.unshift(((performance.now()-SW.t0)/1000).toFixed(2)); SW.laps=SW.laps.slice(0,4); $("swLaps").textContent="Laps: "+SW.laps.join(" · "); });
+  $("swReset").addEventListener("click",function(){ SW.on=false; SW.val=0; SW.laps=[]; $("swLaps").textContent=""; $("swStart").textContent="Start"; $("swStart").classList.remove("on"); $("swFace").classList.remove("hide"); swShow(); });
+  $("swGame").addEventListener("click",function(){ SW.game=!SW.game; this.setAttribute("aria-pressed",SW.game); $("swGameOut").textContent=SW.game?"Press Start, count one second in your head, then press Stop. The display hides while it runs.":""; markTried("watch"); });
+
+  // meterstick: slide the ball, read the scale in the magnifier under the red index line
+  var MS={x:3.0,target:null,drag:null};
+  function msNew(){ MS.target=Math.round((1.5+Math.random()*11)*10)/10; $("msAns").value=""; $("msOut").innerHTML='Slide the ball until its red index line is at <b>'+MS.target.toFixed(1)+' cm</b>. Then read the scale in the magnifier and type what you see.'; msDraw(); }
+  function msGeo(w,h){ var cm=(w-28)/14; return {cm:cm, x0:14, y0:h*0.72, br:Math.max(9,0.9*cm), R:Math.min(50,h*0.24)}; }
+  function msDraw(){
+    var c=$("msCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, G2=msGeo(w,h), cm=G2.cm, x0=G2.x0, y0=G2.y0;
+    x.clearRect(0,0,w,h);
+    x.fillStyle="#e8c77a"; x.fillRect(x0-8,y0,w-x0+2,30); x.strokeStyle="#a37f2c"; x.lineWidth=1; x.strokeRect(x0-8,y0,w-x0+2,30);
+    x.fillStyle="#3b2a07"; x.strokeStyle="#3b2a07"; x.font="10px 'IBM Plex Sans',sans-serif"; x.textAlign="center";
+    for(var i=0;i<=140;i++){ var px=x0+i/10*cm, L=i%10===0?13:(i%5===0?9:5); x.lineWidth=i%10===0?1.2:0.7; x.beginPath(); x.moveTo(px,y0); x.lineTo(px,y0+L); x.stroke(); if(i%10===0 && i<140) x.fillText(String(i/10),px,y0+25); }
+    var ox=x0+MS.x*cm, by=y0-G2.br-1;
+    redBall(x,ox,by,G2.br,Math.PI/2);
+    x.strokeStyle="#e0201b"; x.lineWidth=2; x.beginPath(); x.moveTo(ox,by+G2.br-2); x.lineTo(ox,y0+16); x.stroke();
+    if(MS.target!==null){ var tx=x0+MS.target*cm; x.fillStyle=cssv("--cyan"); x.beginPath(); x.moveTo(tx,y0+31); x.lineTo(tx-5,y0+39); x.lineTo(tx+5,y0+39); x.fill(); }
+    var R=G2.R, mx=Math.max(R+4,Math.min(w-R-4,ox)), my=Math.max(R+4,by-G2.br-R-6), Z=Math.max(70,cm*4);
+    x.strokeStyle=cssv("--muted"); x.lineWidth=3; x.beginPath(); x.moveTo(ox,by-G2.br+1); x.lineTo(mx,my+R); x.stroke();
+    x.save(); x.beginPath(); x.arc(mx,my,R,0,Math.PI*2); x.clip(); x.fillStyle=cssv("--panel"); x.fillRect(mx-R,my-R,2*R,2*R);
+    var sy=my-R*0.35; x.fillStyle="#e8c77a"; x.fillRect(mx-R,sy,2*R,2*R);
+    x.strokeStyle="#3b2a07"; x.fillStyle="#3b2a07"; x.textAlign="center";
+    var lo=Math.floor((MS.x-R/Z)*10)-1, hi=Math.ceil((MS.x+R/Z)*10)+1;
+    for(var k=lo;k<=hi;k++){ if(k<0||k>140) continue; var qx=mx+(k/10-MS.x)*Z, L2=k%10===0?R*0.55:(k%5===0?R*0.38:R*0.22); x.lineWidth=k%10===0?2:1; x.beginPath(); x.moveTo(qx,sy); x.lineTo(qx,sy+L2); x.stroke();
+      if(k%10===0){ x.font="700 17px 'IBM Plex Sans',sans-serif"; x.fillText(String(k/10),qx,sy+R*0.55+17); } else if(k%5===0){ x.font="11px 'IBM Plex Sans',sans-serif"; x.fillText((k/10).toFixed(1),qx,sy+R*0.38+12); } }
+    x.strokeStyle="#e0201b"; x.lineWidth=2; x.beginPath(); x.moveTo(mx,my-R); x.lineTo(mx,sy+R*0.7); x.stroke();
+    x.restore();
+    x.strokeStyle=cssv("--muted"); x.lineWidth=3; x.beginPath(); x.arc(mx,my,R,0,Math.PI*2); x.stroke();
+    x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("cm",w-22,y0+25);
+  }
+  (function(){ var c=$("msCv");
+    c.addEventListener("pointerdown",function(e){ var p=relPt(c,e), r=c.getBoundingClientRect(), G2=msGeo(r.width,r.height), ox=G2.x0+MS.x*G2.cm; if(Math.abs(p.x-ox)<Math.max(G2.R,G2.br)+14 && p.y<G2.y0+10){ MS.drag={dx:p.x-ox,G:G2}; c.setPointerCapture(e.pointerId); e.preventDefault(); markTried("stick"); } });
+    c.addEventListener("pointermove",function(e){ if(!MS.drag) return; var p=relPt(c,e), G2=MS.drag.G; MS.x=Math.max(0,Math.min(14,(p.x-MS.drag.dx-G2.x0)/G2.cm)); msDraw(); });
+    c.addEventListener("pointerup",function(){ MS.drag=null; });
+  })();
+  $("msCheck").addEventListener("click",function(){ markTried("stick"); var v=parseFloat(String($("msAns").value).replace(",",".")); if(!isFinite(v)){ $("msOut").textContent="Type the reading in centimetres first."; return; }
+    var exact=MS.x, rd=Math.round(exact*10)/10, ok=Math.abs(v-exact)<=0.1, tgt="";
+    if(MS.target!==null) tgt = Math.abs(rd-MS.target)<0.05 ? ' You also stopped on the target, '+MS.target.toFixed(1)+' cm. 🎯' : ' The target was '+MS.target.toFixed(1)+' cm: slide a little '+(rd<MS.target?'right':'left')+' and try again.';
+    $("msOut").innerHTML= ok ? '<span class="ok">✓ Correct.</span> The index line is at '+exact.toFixed(2)+' cm; a meterstick reads to the nearest millimetre, so write <b>'+rd.toFixed(1)+' ± 0.1 cm</b>.'+tgt
+      : '<span class="no">Not quite.</span> You typed '+v.toFixed(1)+' cm, but the index line is at about <b>'+rd.toFixed(1)+' cm</b>. Find the last numbered centimetre to the left of the red line, then count the small millimetre ticks after it.'+tgt; });
+  $("msNew").addEventListener("click",msNew);
+
+  // photogate / light gate: swipe the ball through the beam
+  var PG={bx:40,by:0,drag:false,blocked:false,tb:0,res:[],prevIn:false};
+  function pgDraw(){
+    var c=$("pgCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, gx=w/2, r=18;
+    if(!PG.by) PG.by=h*0.55;
+    x.clearRect(0,0,w,h);
+    x.strokeStyle=cssv("--line"); x.setLineDash([4,5]); x.beginPath(); x.moveTo(0,PG.by); x.lineTo(w,PG.by); x.stroke(); x.setLineDash([]);
+    x.fillStyle="#2d3b4f"; x.fillRect(gx-6,h*0.18,12,10); x.fillRect(gx-6,h*0.82,12,10); x.fillRect(gx-30,h*0.18,10,h*0.64+10); x.fillRect(gx-30,h*0.18,30,8); x.fillRect(gx-30,h*0.82+2,30,8);
+    x.strokeStyle=PG.blocked?"rgba(214,69,69,.35)":"rgba(214,69,69,.85)"; x.lineWidth=2; x.beginPath(); x.moveTo(gx,h*0.18+10); x.lineTo(gx,h*0.82); x.stroke();
+    x.fillStyle=PG.blocked?"#1d8f50":cssv("--muted"); x.beginPath(); x.arc(gx-25,h*0.12,6,0,Math.PI*2); x.fill();
+    redBall(x,PG.bx,PG.by,r,PG.bx/r);
+    x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("drag the ball through the beam",8,h-6);
+    var inb=Math.abs(PG.bx-gx)<r && PG.by>h*0.18 && PG.by<h*0.82;
+    if(inb && !PG.prevIn){ PG.blocked=true; PG.tb=performance.now(); }
+    if(!inb && PG.prevIn){ PG.blocked=false; var dt=(performance.now()-PG.tb)/1000; if(dt>0.004){ var v=0.018/dt; PG.res.unshift({dt:dt,v:v}); PG.res=PG.res.slice(0,4); markTried("gate");
+      $("pgOut").innerHTML='Beam blocked for <b>'+dt.toFixed(3)+' s</b> → speed = 1.8 cm ÷ '+dt.toFixed(3)+' s = <b>'+v.toFixed(2)+' m/s</b>'+(PG.res.length>1?'<br><span class="note">Earlier: '+PG.res.slice(1).map(function(q){return q.v.toFixed(2)+' m/s';}).join(", ")+'</span>':''); } }
+    PG.prevIn=inb;
+  }
+  (function(){ var c=$("pgCv");
+    c.addEventListener("pointerdown",function(e){ var p=relPt(c,e); if(Math.hypot(p.x-PG.bx,p.y-PG.by)<32){ PG.drag=true; c.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    c.addEventListener("pointermove",function(e){ if(!PG.drag) return; var p=relPt(c,e), r=c.getBoundingClientRect(); PG.bx=Math.max(12,Math.min(r.width-12,p.x)); PG.by=Math.max(14,Math.min(r.height-14,p.y)); pgDraw(); });
+    c.addEventListener("pointerup",function(){ PG.drag=false; });
+  })();
+
+  // bubble level: drag the screw foot up and that end rises; the bubble floats to the higher end
+  var LV={tilt:(Math.random()<0.5?-1:1)*(0.8+Math.random()*1.4),drag:null};
+  function lvDraw(){
+    var c=$("lvCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, cx0=w/2, cy0=h*0.6, L=w*0.8, th=LV.tilt*Math.PI/180*4;
+    x.clearRect(0,0,w,h); x.save(); x.translate(cx0,cy0); x.rotate(-th);
+    x.fillStyle="#7c8899"; x.fillRect(-L/2,0,L,8);
+    x.fillStyle="#d8c03a"; x.fillRect(-60,-22,120,22); x.strokeStyle="#7a6a10"; x.strokeRect(-60,-22,120,22);
+    x.fillStyle="#eef7d8"; x.fillRect(-36,-18,72,14); x.strokeStyle="#333"; x.beginPath(); x.moveTo(-8,-18); x.lineTo(-8,-4); x.moveTo(8,-18); x.lineTo(8,-4); x.stroke();
+    var bxp=Math.max(-28,Math.min(28,LV.tilt*14)); x.fillStyle="rgba(255,255,255,.95)"; x.strokeStyle="#6b8f2c"; x.beginPath(); x.ellipse(bxp,-11,7,4.5,0,0,Math.PI*2); x.fill(); x.stroke();
+    x.restore();
+    var ok=Math.abs(LV.tilt)<0.1, fx=cx0+L/2*Math.cos(th)-6, fy=cy0-L/2*Math.sin(th);
+    x.fillStyle="#5d6b7e"; x.fillRect(fx-2,fy+8,4,Math.max(4,cy0+30-fy)); x.fillStyle=cssv("--brass"); x.beginPath(); x.arc(fx,fy+16,11,0,Math.PI*2); x.fill(); x.fillStyle="#1a1205"; x.font="700 13px 'IBM Plex Sans',sans-serif"; x.textAlign="center"; x.fillText("⇕",fx,fy+21);
+    x.fillStyle=ok?"#1d8f50":cssv("--text"); x.font="600 13px 'IBM Plex Sans',sans-serif"; x.textAlign="center";
+    x.fillText(ok?"Level ✓":(LV.tilt>0?"Right end high":"Right end low")+" by "+Math.abs(LV.tilt).toFixed(2)+"°",cx0,22);
+    x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("drag the screw foot (⇕) up or down",8,h-6);
+  }
+  (function(){ var c=$("lvCv");
+    c.addEventListener("pointerdown",function(e){ var p=relPt(c,e), r=c.getBoundingClientRect(); if(p.x>r.width*0.55){ LV.drag={y:p.y,t:LV.tilt}; c.setPointerCapture(e.pointerId); e.preventDefault(); markTried("level"); } });
+    c.addEventListener("pointermove",function(e){ if(!LV.drag) return; var p=relPt(c,e); LV.tilt=Math.max(-3,Math.min(3,LV.drag.t-(p.y-LV.drag.y)*0.03)); if(Math.abs(LV.tilt)<0.06) LV.tilt=0; lvDraw(); });
+    c.addEventListener("pointerup",function(){ LV.drag=null; });
+  })();
+  function toolsResize(){ msDraw(); pgDraw(); lvDraw(); EXTRA_DRAW.forEach(function(f){ f(); }); toolsProgress(); }
+
+  // ---- the bench for phase 2 ----
+  var B={swivel:false,string:false,plane:false,on:false,t0:0,gate:null,lastP:null};
+  function bFly(){ return B.on&&B.plane&&B.string; }
+  function bFlyT(){ return bFly()?(performance.now()-B.t0)/1000:0; }
+  function bGeom(){ var ss=steady(), L=ss.L, t=bFlyT(), R=0, phi=0;
+    if(bFly()){ var k=1-Math.exp(-t/0.9); R=ss.R*k*(B.swivel?1:(0.7+0.18*Math.sin(t*2.1))); phi=TAU/ss.T*t*(B.swivel?1:0.85); }
+    return {ss:ss,L:L,R:R,phi:phi,h:Math.sqrt(Math.max(L*L-R*R,0)),t:t}; }
+  var BUILD={
+    cam:{az:24,el:10},
+    parts:[["swivel","Swivel"],["string","String"],["plane","Toy plane"],["gate","Light gate"]],
+    init3:function(T){ T.o.ruler.visible=false; T.o.rl.visible=false; },
+    update:function(T){
+      var o=T.o, g=bGeom(), FY=SCENE.FLOORY, fly=bFly();
+      o.swivel.visible=B.swivel; var top=new THREE.Vector3(0,B.swivel?-0.035:-0.02,0);
+      var x=g.R*Math.sin(g.phi), z=g.R*Math.cos(g.phi), y=-g.h, th=Math.atan2(g.R,g.h);
+      o.plane.visible=B.plane&&B.string; o.str.visible=B.string;
+      if(B.string&&B.plane){ o.plane.rotation.order="YXZ"; o.plane.rotation.set(-th,fly&&g.R>0.02?g.phi:0,0); o.plane.position.set(x,y-0.022*Math.cos(th),z); stretch(o.str,top,new THREE.Vector3(x,y,z)); B.lastP=new THREE.Vector3(x,y,z); }
+      else if(B.string){ stretch(o.str,top,new THREE.Vector3(0,-s.S,0)); B.lastP=null; }
+      o.prop.rotation.x=fly?performance.now()*0.08:0;
+      o.ring.visible=fly&&g.R>0.02; o.ring.scale.set(g.R||1,1,g.R||1); o.ring.position.y=y;
+      o.gate.visible=!!B.gate;
+      if(B.gate){ var gR=B.gate.r, gh=g.ss.h, tp=-gh-0.09; o.stand.scale.y=tp-FY; o.stand.position.set(0,(tp+FY)/2,gR); o.foot.position.set(0,FY+0.008,gR); o.head.position.set(0,tp+0.015,gR); o.led.position.set(0,tp+0.04,gR);
+        o.beam.scale.y=0.08; o.beam.position.set(0,tp+0.07,gR); var ph=((g.phi%TAU)+TAU)%TAU, lit=fly&&Math.abs(g.R-gR)<0.05&&(ph<0.25||ph>TAU-0.25);
+        o.led.material.color.setHex(lit?0x1d8f50:0x0e7489); o.led.material.emissive.setHex(lit?0x1d8f50:0x0e7489); }
+      o.ruler.visible=o.rl.visible=false;
+    },
+    frame:function(){ var ss=steady(); return {target:new THREE.Vector3(0,-(ss.h+0.3)*0.55,0),needW:2*ss.R+1.1,needH:ss.h+0.75,focus:new THREE.Vector3(0,-ss.h,ss.R*0.6)}; },
+    info:function(){ return "String "+s.S.toFixed(2)+" m"+(bFly()?(bFlyT()>3?" · circling steadily":" · settling…"):""); },
+    anchors:function(){ var a=[], V=THREE.Vector3;
+      if(B.lastP) a.push({kind:"plane",tap:true,p:B.lastP.clone()});
+      if(B.gate){ var gh=steady().h; a.push({kind:"gate",obj:B.gate,p:new V(0,-gh-0.08,B.gate.r)}); a.push({kind:"gate",obj:B.gate,p:new V(0,-gh-0.45,B.gate.r)}); }
+      return a; },
+    tap:function(kind){ if(kind==="plane") BUILD.test(); },
+    grab:function(d){},
+    move:function(d,ray){ if(d.kind!=="gate") return; var p=rayX0(ray); if(!p) return; d.obj.r=Math.max(0.12,Math.min(1.7,p.z)); var R=steady().R; if(Math.abs(d.obj.r-R)<0.02) d.obj.r=R; },
+    drop:function(type,ray){
+      if(type==="swivel"){ if(B.swivel){ bHint("The swivel is already on the hook."); return; } B.swivel=true; bHint(B.string?"Swivel clipped in between the hook and the string.":"Swivel clipped to the ceiling hook."); return; }
+      if(type==="string"){ if(B.string){ bHint("The string is already tied on."); return; } B.string=true; bHint(B.swivel?"String tied to the swivel.":"String tied straight to the hook. It will twist as the plane circles: clip a swivel in between."); return; }
+      if(type==="plane"){ if(!B.string){ bHint("The plane hangs from the string. Tie the string on first."); return; } B.plane=true; bHint("Plane hooked on. Tap it to switch it on and launch it."); return; }
+      if(type==="gate"){ var r=0.35; if(ray){ var p=rayX0(ray); if(p) r=Math.max(0.12,Math.min(1.7,p.z)); } B.gate={r:r}; bHint("Light gate stand placed. Drag it in or out until its beam is right under the plane's circle."); return; }
+    },
+    items:function(){ var ss=steady(), fly=bFly(), t=bFlyT();
+      return [
+        {ok:B.swivel, t:"Swivel clipped to the ceiling hook", h:"Drag the swivel onto the bench. It lets the plane turn without twisting the string."},
+        {ok:B.string, t:"String tied on", h:"Drag the string onto the bench."},
+        {ok:B.plane, t:"Toy plane hooked to the string", h:"Drag the toy plane onto the bench."},
+        {ok:fly&&t>3&&B.swivel, t:"Plane switched on, circling steadily", h:!B.plane?"Hook the plane on first.":(!fly?"Tap the plane to switch it on and launch it.":(!B.swivel?"Without a swivel the string twists and the plane wobbles. Clip the swivel on.":"Wait about 3 s for the circle to settle."))},
+        {ok:!!B.gate&&Math.abs(B.gate.r-ss.R)<0.05, t:"Light gate under the flight path", h:!B.gate?"Drag the light gate onto the bench.":(fly?"Drag the stand in or out until its beam sits right under the circle.":"Launch the plane to see its circle, then drag the stand in or out until the beam is under it.")}
+      ]; },
+    test:function(){ if(!B.plane){ bHint("Hook the plane on the string first."); return; } if(B.on){ B.on=false; bHint("Plane switched off."); return; } B.on=true; B.t0=performance.now(); bHint(B.swivel?"Plane launched. Watch it settle into a steady circle.":"Plane launched, but without a swivel the string twists and the circle wobbles."); },
+    reset:function(){ B.swivel=B.string=B.plane=B.on=false; B.gate=null; B.lastP=null; },
+    go:function(){ setStatus("Your pendulum is set up. Press Start plane, then measure the lengths you need with the meterstick."); }
+  };
+  window.__b3state=function(){ var ss=steady(); return {R:ss.R,h:ss.h,r:B.gate?B.gate.r:null}; };   // used by the automated tests
+
+  // ---------------- phase 2: 3D bench (framework; the parts come from BUILD) ----------------
+  var BK={drag:null,hintAt:0,cel:false}, B3=null, b3cam={az:BUILD.cam.az,el:BUILD.cam.el,zoom:1,drag:null}, b3T0=performance.now();
+  function bHint(t){ $("bHint").textContent=t; BK.hintAt=performance.now(); }
+  function bCheck(){
+    var it=BUILD.items(), ok=it.every(function(i){return i.ok;});
+    $("bList").innerHTML=it.map(function(i){ return '<li class="'+(i.ok?'done':'')+'"><span class="dot">'+(i.ok?'✓':'')+'</span><span>'+i.t+(i.ok?'':'<br><small>'+i.h+'</small>')+'</span></li>'; }).join("");
+    $("bScore").textContent=it.filter(function(i){return i.ok;}).length+" of "+it.length;
+    var go=ok||B3===false; $("bGo").disabled=!go; $("bGo").classList.toggle("primary",go);
+    if(ok && !BK.cel){ BK.cel=true; bHint("✓ Your apparatus is ready. Try it out, or start the experiment."); }
+    else if(!ok && performance.now()-BK.hintAt>2500){ var nx=it.filter(function(i){return !i.ok;})[0]; $("bHint").textContent="Next: "+nx.t.charAt(0).toLowerCase()+nx.t.slice(1)+". "+nx.h; }
+    if(!ok) BK.cel=false;
+  }
+  function b3Fail(){ B3=false; $("b3wrap").hidden=true; $("b3fallback").hidden=false; bCheck(); }
+  function b3Init(){
+    var cv=$("b3d"), r;
+    try{ r=new THREE.WebGLRenderer({canvas:cv,antialias:!TOUCH,powerPreference:"low-power"}); }catch(e){ b3Fail(); return; }
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,TOUCH?1.5:2)); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; if(r.outputEncoding!==undefined) r.outputEncoding=THREE.sRGBEncoding;
+    cv.addEventListener("webglcontextlost",function(ev){ ev.preventDefault(); b3Fail(); },false);
+    var scene=new THREE.Scene(); scene.background=new THREE.Color(0xeef2f6); var camera=new THREE.PerspectiveCamera(35,1,0.02,40);
+    scene.add(new THREE.HemisphereLight(0xffffff,0xb8c2cf,0.75));
+    var sun=new THREE.DirectionalLight(0xffffff,0.85); sun.position.set(1.2,3,2.2); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+    var shc=sun.shadow.camera; shc.left=-3; shc.right=3; shc.top=3; shc.bottom=-3; shc.near=0.3; shc.far=10; scene.add(sun);
+    var M={
+      floorTex:(function(){ var t=texCanvas(512,512,function(g,w,h){ g.fillStyle="#d9dee5"; g.fillRect(0,0,w,h); g.strokeStyle="#c6ccd5"; g.lineWidth=3; for(var i=0;i<=4;i++){ g.beginPath(); g.moveTo(i*w/4,0); g.lineTo(i*w/4,h); g.stroke(); g.beginPath(); g.moveTo(0,i*h/4); g.lineTo(w,i*h/4); g.stroke(); } }); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(6,6); return t; })(),
+      wood:new THREE.MeshStandardMaterial({color:0xa98256,roughness:0.75}),
+      leg:new THREE.MeshStandardMaterial({color:0x6c7684,roughness:0.5,metalness:0.4}),
+      alu:new THREE.MeshStandardMaterial({color:0xb9c2cc,metalness:0.75,roughness:0.32}),
+      steel:new THREE.MeshStandardMaterial({color:0xd7dde4,metalness:0.95,roughness:0.18}),
+      dark:new THREE.MeshStandardMaterial({color:0x2b3647,roughness:0.6})
+    };
+    var T={renderer:r,scene:scene,camera:camera,M:M,sun:sun,w:0,h:0};
+    // build the very same parts as the "Let's do it" view, without disturbing that view's references
+    var keep={w:SCENE.wallMesh,f:SCENE.floorMesh,c:SCENE.ceilMesh};
+    SCENE.build(T); T.wall=SCENE.wallMesh; T.floor=SCENE.floorMesh; T.ceil=SCENE.ceilMesh;
+    SCENE.wallMesh=keep.w; SCENE.floorMesh=keep.f; SCENE.ceilMesh=keep.c;
+    BUILD.init3(T);
+    B3=T;
+  }
+  function makeLevel3(){ var lv=new THREE.Group(), body=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.022,0.03),new THREE.MeshStandardMaterial({color:0xd8c03a,roughness:0.5}));
+    body.position.y=0.011; body.castShadow=true; var vial=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.012,0.018),new THREE.MeshStandardMaterial({color:0xd9f0b0,transparent:true,opacity:0.85})); vial.position.y=0.026;
+    var bub=new THREE.Mesh(new THREE.SphereGeometry(0.0065,14,10),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x777777})); bub.scale.set(1.6,0.8,1); bub.position.y=0.03;
+    var m1=new THREE.Mesh(new THREE.BoxGeometry(0.0015,0.014,0.02),new THREE.MeshBasicMaterial({color:0x222222})), m2=m1.clone(); m1.position.set(-0.012,0.027,0); m2.position.set(0.012,0.027,0);
+    lv.add(body,vial,bub,m1,m2); lv.userData.bub=bub; return lv; }
+  function makeFoot3(M){ var g=new THREE.Group(), mat=new THREE.MeshStandardMaterial({color:0xe8a93a,metalness:0.6,roughness:0.35,emissive:0x000000}), k=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.018,20),mat); k.position.y=0.03;
+    var sc=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.005,0.03,8),M.leg); sc.position.y=0.012; g.add(k,sc); g.userData.mat=mat; return g; }
+  function b3Draw(){
+    var T=B3, cv=$("b3d"), rc=cv.getBoundingClientRect(); if(!rc.width||!rc.height) return;
+    if(T.w!==rc.width||T.h!==rc.height){ T.renderer.setSize(rc.width,rc.height,false); T.camera.aspect=rc.width/rc.height; T.camera.updateProjectionMatrix(); T.w=rc.width; T.h=rc.height; }
+    var dk=THEME==="dark"; T.scene.background.setHex(dk?0x121b26:0xeef2f6); if(T.wall) T.wall.material.color.setHex(dk?0x1a2330:0xf5f6f2); if(T.floor) T.floor.material.color.setHex(dk?0x3c4552:0xffffff); if(T.ceil) T.ceil.material.color.setHex(dk?0x8a95a3:0xffffff);
+    BUILD.update(T);
+    var f=BUILD.frame(), asp=T.camera.aspect||1.6, tf=Math.tan(T.camera.fov*Math.PI/360), z=b3cam.zoom;
+    var dist=Math.max(f.needW/(2*tf*asp),f.needH/(2*tf))*z, tg=f.target.clone().lerp(f.focus||f.target,Math.max(0,Math.min(1,(1-z)/0.6)));
+    var az=b3cam.az*Math.PI/180, el=b3cam.el*Math.PI/180;
+    T.camera.position.set(tg.x+dist*Math.cos(el)*Math.sin(az), tg.y+dist*Math.sin(el), tg.z+dist*Math.cos(el)*Math.cos(az)); T.camera.lookAt(tg);
+    T.renderer.render(T.scene,T.camera);
+    $("b3info").textContent=BUILD.info();
+  }
+  function b3Frame(){
+    if(B3===false) return;
+    if(!B3){ if(window.THREE){ try{ b3Init(); }catch(e){ console.warn(e); b3Fail(); return; } } else { if(performance.now()-b3T0>9000) b3Fail(); return; } }
+    try{ b3Draw(); }catch(e){ console.warn("3D bench stopped:",e); b3Fail(); }
+  }
+  function b3Px(v){ var q=v.clone().project(B3.camera); return {x:(q.x+1)/2*B3.w, y:(1-q.y)/2*B3.h}; }
+  function b3Ray(cx,cy){ var rc=$("b3d").getBoundingClientRect(), v=new THREE.Vector2((cx-rc.left)/rc.width*2-1, -((cy-rc.top)/rc.height)*2+1), rr=new THREE.Raycaster(); rr.setFromCamera(v,B3.camera); return rr.ray; }
+  function rayPlane(ray,n,c){ var p=new THREE.Vector3(); return ray.intersectPlane(new THREE.Plane(n,c||0),p)?p:null; }
+  function rayZ0(ray){ return rayPlane(ray,new THREE.Vector3(0,0,1),0); }
+  function rayX0(ray){ return rayPlane(ray,new THREE.Vector3(1,0,0),0); }
+  function b3Hit(px){
+    var best=null, R=TOUCH?36:28;
+    BUILD.anchors().forEach(function(a){
+      var d;
+      if(a.seg){ var p=b3Px(a.seg[0]), q=b3Px(a.seg[1]), dx=q.x-p.x, dy=q.y-p.y, L2=dx*dx+dy*dy||1, u=Math.max(0,Math.min(1,((px.x-p.x)*dx+(px.y-p.y)*dy)/L2)); d=Math.hypot(p.x+u*dx-px.x,p.y+u*dy-px.y)+(a.penalty||8); }
+      else { var s=b3Px(a.p); d=Math.hypot(s.x-px.x,s.y-px.y); }
+      if(d<(a.r||R) && (!best||d<best.d)) best={kind:a.kind,obj:a.obj,tap:a.tap,d:d};
+    });
+    return best;
+  }
+  (function(){ var c=$("b3d");
+    c.addEventListener("pointerdown",function(e){ if(!B3) return; var rc=c.getBoundingClientRect(), p={x:e.clientX-rc.left,y:e.clientY-rc.top}, h=b3Hit(p); e.preventDefault(); c.setPointerCapture(e.pointerId);
+      if(!h){ b3cam.drag={x:e.clientX,y:e.clientY,az:b3cam.az,el:b3cam.el}; return; }
+      if(h.tap){ BUILD.tap(h.kind,h.obj); bCheck(); return; }
+      BK.drag={kind:h.kind,obj:h.obj,y0:e.clientY}; BUILD.grab(BK.drag,b3Ray(e.clientX,e.clientY)); });
+    c.addEventListener("pointermove",function(e){ if(!B3) return;
+      if(b3cam.drag){ var d=b3cam.drag; b3cam.az=Math.max(-85,Math.min(85,d.az-(e.clientX-d.x)*0.35)); b3cam.el=Math.max(-10,Math.min(75,d.el+(e.clientY-d.y)*0.25)); return; }
+      if(!BK.drag||BK.drag.fromTray) return; BUILD.move(BK.drag,b3Ray(e.clientX,e.clientY),e.clientY-BK.drag.y0); bCheck(); });
+    function end(){ b3cam.drag=null; if(BK.drag&&!BK.drag.fromTray){ var d=BK.drag; BK.drag=null; if(BUILD.end) BUILD.end(d); bCheck(); } }
+    c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
+    c.addEventListener("wheel",function(e){ e.preventDefault(); b3cam.zoom=Math.max(0.3,Math.min(1.3,b3cam.zoom*(e.deltaY>0?1.1:0.9))); },{passive:false});
+    $("b3in").addEventListener("click",function(){ b3cam.zoom=Math.max(0.3,b3cam.zoom*0.8); });
+    $("b3out").addEventListener("click",function(){ b3cam.zoom=Math.min(1.3,b3cam.zoom/0.8); });
+    $("b3view").addEventListener("click",function(){ b3cam.az=BUILD.cam.az; b3cam.el=BUILD.cam.el; b3cam.zoom=1; });
+  })();
+  window.__b3px=function(x,y,z){ return B3?b3Px(new THREE.Vector3(x,y,z||0)):null; };   // used by the automated tests
+  // tray: drag a part onto the bench, or tap it to drop it in a sensible place
+  $("bTray").innerHTML=BUILD.parts.map(function(t){ return '<button type="button" class="tpart" data-part-type="'+t[0]+'"><span class="ti ti-'+t[0]+'" aria-hidden="true"></span>'+t[1]+'</button>'; }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#bTray .tpart"),function(btn){
+    btn.addEventListener("pointerdown",function(e){ BK.drag={type:btn.dataset.partType,fromTray:true,sx:e.clientX,sy:e.clientY,moved:false}; btn.setPointerCapture(e.pointerId); });
+    btn.addEventListener("pointermove",function(e){ if(!BK.drag||!BK.drag.fromTray) return; if(Math.abs(e.clientX-BK.drag.sx)+Math.abs(e.clientY-BK.drag.sy)>8) BK.drag.moved=true; });
+    btn.addEventListener("pointerup",function(e){ if(!BK.drag||!BK.drag.fromTray) return; var d=BK.drag; BK.drag=null; var c=$("b3d").getBoundingClientRect();
+      if(d.moved && B3 && e.clientX>=c.left&&e.clientX<=c.right&&e.clientY>=c.top&&e.clientY<=c.bottom) BUILD.drop(d.type,b3Ray(e.clientX,e.clientY));
+      else if(!d.moved) BUILD.drop(d.type,null);
+      bCheck(); });
+  });
+  $("bReset").addEventListener("click",function(){ BUILD.reset(); bHint("Bench cleared."); bCheck(); });
+  $("bTest").addEventListener("click",function(){ BUILD.test(); bCheck(); });
+  $("bGo").addEventListener("click",function(){ BUILD.go(); setPhase("do"); });
+  setInterval(function(){ if(PHS.phase==="build") bCheck(); },700);
+  window.addEventListener("resize",function(){ if(PHS.phase==="play") toolsResize(); });
+  setPhase(PHS.phase,true); if(PHS.phase==="play") setTimeout(toolsResize,60);
 
   // =====================================================================
   // LAB REPORT
@@ -1453,6 +1935,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     $("themeIco").setAttribute("d",dk?"M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1":"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z");
     $("themeIco").setAttribute("stroke",dk?"currentColor":"none"); $("themeIco").setAttribute("stroke-width",dk?"2":"0"); $("themeIco").setAttribute("stroke-linecap","round");
     try{ localStorage.setItem("ap1-theme",t); }catch(e){}
+    if(typeof PHS!=="undefined"&&PHS&&PHS.phase==="play"&&typeof toolsResize==="function") toolsResize();
   }
   $("themeBtn").addEventListener("click",function(){ setTheme(THEME==="dark"?"light":"dark"); });
   showMeas(); renderTable(); resize(); setTheme(THEME); requestAnimationFrame(loop);
