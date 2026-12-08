@@ -350,13 +350,21 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 .b3tip{color:#fff !important;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 .actionbar>.btns:not(:first-child){grid-template-columns:1fr !important}
 .actionbar #runBtn,.actionbar #resetBtn{white-space:normal;line-height:1.15}
+.hdleft{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hdleft .eyebrow{margin:0}
+.homebtn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:600;font-size:.88rem;text-decoration:none;white-space:nowrap}
+.homebtn:hover{border-color:var(--brass);color:var(--brass)}
+.homebtn:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+@media print{.homebtn{display:none}}
+@media (max-width:560px){.hdleft{display:contents}.hdleft .eyebrow{order:3;flex-basis:100%}}
 </style>
 </head>
 <body>
 <div class="wrap" id="wrap" data-phase="do">
   <header>
     <div class="hdtop">
-      <p class="eyebrow">AP Physics 1 · Investigation 3 · Circular Motion</p>
+      <div class="hdleft"><a class="homebtn" href="https://negm-physics.github.io/apphysics1labs/" aria-label="Back to all investigations">← All investigations</a>
+      <p class="eyebrow">AP Physics 1 · Investigation 3 · Circular Motion</p></div>
       <button type="button" class="themebtn" id="themeBtn" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="themeIco" fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="themeTxt">Dark mode</span></button>
     </div>
     <h1>How do you determine the period of a conical pendulum?</h1>
