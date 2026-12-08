@@ -315,8 +315,8 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 #b3d{width:100%;height:400px;display:block;touch-action:none;cursor:grab}
 .b3wrap .vtag{position:absolute;left:10px;top:10px;font-size:.82rem;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
 .b3chips{position:absolute;right:8px;top:8px;display:flex;gap:6px}
-.b3chips button{padding:6px 10px;min-height:34px;font-size:.85rem;background:rgba(255,255,255,.9);color:#1b2533}
-.b3tip{position:absolute;left:10px;bottom:8px;font-size:.75rem;color:var(--muted);pointer-events:none}
+.b3chips button{padding:6px 10px;min-height:34px;font-size:.85rem;background:rgba(18,27,38,.82);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.b3tip{position:absolute;left:10px;bottom:8px;font-size:.75rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none}
 @media (max-width:860px){#b3d{height:300px}}
 @media (max-width:560px){.b3chips{top:auto;bottom:8px}.b3tip{top:44px;bottom:auto}}
 .tphoto{margin:0;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
@@ -331,6 +331,8 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 .ti-hanger{width:4px;height:16px;background:#9aa6b4}.ti-piece{height:5px;background:#c4ccd6;outline:1px solid #7d8896}.ti-bar{height:6px;background:#b7862e}
 .ti-swivel{width:12px;height:12px;border-radius:50%;background:none;border:3px solid #9aa6b4}.ti-plane{width:18px;height:6px;background:#e8a93a;border-radius:6px}
 #smCv{height:200px}
+.b3chips button{background:rgba(18,27,38,.82) !important;color:#fff !important;border:1px solid rgba(255,255,255,.25) !important}
+.b3tip{color:#fff !important;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 .actionbar>.btns:not(:first-child){grid-template-columns:1fr !important}
 .actionbar #runBtn,.actionbar #resetBtn{white-space:normal;line-height:1.15}
 </style>
@@ -381,7 +383,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       </article>
       <article class="card tool" data-tool="stick">
         <h3><span class="tick">✓</span>Meterstick</h3>
-        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Meter_Rule.jpg?width=640" alt="A wooden metre rule with centimetre and millimetre marks" onerror="this.parentNode.hidden=true"><figcaption>Photo: author and licence on the file page · <a href="https://commons.wikimedia.org/wiki/File:Meter_Rule.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Reads position to the nearest millimetre (± 0.1 cm). Slide the ball; the magnifier shows the scale under its red index line. You use it to set the distance between the gates.</p>
+        <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Meter_Rule.jpg?width=640" alt="A wooden metre rule with centimetre and millimetre marks" onerror="this.parentNode.hidden=true"><figcaption>Photo: author and licence on the file page · <a href="https://commons.wikimedia.org/wiki/File:Meter_Rule.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Reads position to the nearest millimetre (± 0.1 cm). Slide the cart; the magnifier shows the scale under its red index line. You use it to set the distance between the gates.</p>
         <canvas class="tcv tall" id="msCv"></canvas>
         <div class="axes"><label>Your reading (cm)<input type="text" inputmode="decimal" id="msAns" placeholder="e.g. 6.4"></label><button type="button" id="msCheck">Check</button><button type="button" id="msNew">New target</button></div>
         <p class="out" id="msOut"></p>
@@ -390,7 +392,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
         <h3><span class="tick">✓</span>Photogate</h3>
         <figure class="tphoto"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Vernier_Photogate.jpg?width=640" alt="A photogate: a U-shaped sensor with an infrared beam across the gap" onerror="this.parentNode.hidden=true"><figcaption>Photo: author and licence on the file page · <a href="https://commons.wikimedia.org/wiki/File:Vernier_Photogate.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><p class="what">Times how long something blocks an invisible beam, to 0.001 s. Two gates time the cart from A to B.</p>
         <canvas class="tcv tall" id="pgCv"></canvas>
-        <p class="out" id="pgOut">Swipe the ball through the gate fast, then slowly.</p>
+        <p class="out" id="pgOut">Swipe the cart through the gate fast, then slowly.</p>
       </article>
       <article class="card tool" data-tool="level">
         <h3><span class="tick">✓</span>Bubble level</h3>
@@ -1060,6 +1062,8 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     c.save(); c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.clip(); c.strokeStyle="#ffd23a"; c.lineWidth=Math.max(1.5,r*0.28);
     c.beginPath(); c.moveTo(x-Math.cos(rot)*r,y-Math.sin(rot)*r); c.lineTo(x+Math.cos(rot)*r,y+Math.sin(rot)*r); c.stroke(); c.restore(); }
 
+  // the object the meterstick and the gate measure (each investigation replaces it with its own)
+  var OBJ={name:"ball", len:0.018, hw:1, draw:function(c,x,y,r,rot){ redBall(c,x,y,r,rot); }};
   // ---------------- phase 1: tools ----------------
   var TOOLS=["watch","stick","gate","level","mass"], EXTRA_DRAW=[];
   function markTried(t){ if(PHS.tried[t]) return; PHS.tried[t]=true; phSave(); toolsProgress(); }
@@ -1089,7 +1093,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 
   // meterstick: slide the ball, read the scale in the magnifier under the red index line
   var MS={x:3.0,target:null,drag:null};
-  function msNew(){ MS.target=Math.round((1.5+Math.random()*11)*10)/10; $("msAns").value=""; $("msOut").innerHTML='Slide the ball until its red index line is at <b>'+MS.target.toFixed(1)+' cm</b>. Then read the scale in the magnifier and type what you see.'; msDraw(); }
+  function msNew(){ MS.target=Math.round((1.5+Math.random()*11)*10)/10; $("msAns").value=""; $("msOut").innerHTML='Slide the '+OBJ.name+' until its red index line is at <b>'+MS.target.toFixed(1)+' cm</b>. Then read the scale in the magnifier and type what you see.'; msDraw(); }
   function msGeo(w,h){ var cm=(w-28)/14; return {cm:cm, x0:14, y0:h*0.72, br:Math.max(9,0.9*cm), R:Math.min(50,h*0.24)}; }
   function msDraw(){
     var c=$("msCv"), f=canvasFit(c); if(!f) return; var x=f.x, w=f.w, h=f.h, G2=msGeo(w,h), cm=G2.cm, x0=G2.x0, y0=G2.y0;
@@ -1098,7 +1102,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     x.fillStyle="#3b2a07"; x.strokeStyle="#3b2a07"; x.font="10px 'IBM Plex Sans',sans-serif"; x.textAlign="center";
     for(var i=0;i<=140;i++){ var px=x0+i/10*cm, L=i%10===0?13:(i%5===0?9:5); x.lineWidth=i%10===0?1.2:0.7; x.beginPath(); x.moveTo(px,y0); x.lineTo(px,y0+L); x.stroke(); if(i%10===0 && i<140) x.fillText(String(i/10),px,y0+25); }
     var ox=x0+MS.x*cm, by=y0-G2.br-1;
-    redBall(x,ox,by,G2.br,Math.PI/2);
+    OBJ.draw(x,ox,by,G2.br,Math.PI/2);
     x.strokeStyle="#e0201b"; x.lineWidth=2; x.beginPath(); x.moveTo(ox,by+G2.br-2); x.lineTo(ox,y0+16); x.stroke();
     if(MS.target!==null){ var tx=x0+MS.target*cm; x.fillStyle=cssv("--cyan"); x.beginPath(); x.moveTo(tx,y0+31); x.lineTo(tx-5,y0+39); x.lineTo(tx+5,y0+39); x.fill(); }
     var R=G2.R, mx=Math.max(R+4,Math.min(w-R-4,ox)), my=Math.max(R+4,by-G2.br-R-6), Z=Math.max(70,cm*4);
@@ -1136,16 +1140,16 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     x.fillStyle="#2d3b4f"; x.fillRect(gx-6,h*0.18,12,10); x.fillRect(gx-6,h*0.82,12,10); x.fillRect(gx-30,h*0.18,10,h*0.64+10); x.fillRect(gx-30,h*0.18,30,8); x.fillRect(gx-30,h*0.82+2,30,8);
     x.strokeStyle=PG.blocked?"rgba(214,69,69,.35)":"rgba(214,69,69,.85)"; x.lineWidth=2; x.beginPath(); x.moveTo(gx,h*0.18+10); x.lineTo(gx,h*0.82); x.stroke();
     x.fillStyle=PG.blocked?"#1d8f50":cssv("--muted"); x.beginPath(); x.arc(gx-25,h*0.12,6,0,Math.PI*2); x.fill();
-    redBall(x,PG.bx,PG.by,r,PG.bx/r);
-    x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("drag the ball through the beam",8,h-6);
-    var inb=Math.abs(PG.bx-gx)<r && PG.by>h*0.18 && PG.by<h*0.82;
+    OBJ.draw(x,PG.bx,PG.by,r,PG.bx/r);
+    x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("drag the "+OBJ.name+" through the beam",8,h-6);
+    var inb=Math.abs(PG.bx-gx)<r*OBJ.hw && PG.by>h*0.18 && PG.by<h*0.82;
     if(inb && !PG.prevIn){ PG.blocked=true; PG.tb=performance.now(); }
-    if(!inb && PG.prevIn){ PG.blocked=false; var dt=(performance.now()-PG.tb)/1000; if(dt>0.004){ var v=0.018/dt; PG.res.unshift({dt:dt,v:v}); PG.res=PG.res.slice(0,4); markTried("gate");
-      $("pgOut").innerHTML='Beam blocked for <b>'+dt.toFixed(3)+' s</b> → speed = 1.8 cm ÷ '+dt.toFixed(3)+' s = <b>'+v.toFixed(2)+' m/s</b>'+(PG.res.length>1?'<br><span class="note">Earlier: '+PG.res.slice(1).map(function(q){return q.v.toFixed(2)+' m/s';}).join(", ")+'</span>':''); } }
+    if(!inb && PG.prevIn){ PG.blocked=false; var dt=(performance.now()-PG.tb)/1000; if(dt>0.004){ var v=OBJ.len/dt; PG.res.unshift({dt:dt,v:v}); PG.res=PG.res.slice(0,4); markTried("gate");
+      $("pgOut").innerHTML='Beam blocked for <b>'+dt.toFixed(3)+' s</b> → speed = '+(OBJ.len*100).toFixed(1)+' cm ('+OBJ.name+' length) ÷ '+dt.toFixed(3)+' s = <b>'+v.toFixed(2)+' m/s</b>'+(PG.res.length>1?'<br><span class="note">Earlier: '+PG.res.slice(1).map(function(q){return q.v.toFixed(2)+' m/s';}).join(", ")+'</span>':''); } }
     PG.prevIn=inb;
   }
   (function(){ var c=$("pgCv");
-    c.addEventListener("pointerdown",function(e){ var p=relPt(c,e); if(Math.hypot(p.x-PG.bx,p.y-PG.by)<32){ PG.drag=true; c.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    c.addEventListener("pointerdown",function(e){ var p=relPt(c,e); if(Math.abs(p.x-PG.bx)<18*OBJ.hw+14 && Math.abs(p.y-PG.by)<32){ PG.drag=true; c.setPointerCapture(e.pointerId); e.preventDefault(); } });
     c.addEventListener("pointermove",function(e){ if(!PG.drag) return; var p=relPt(c,e), r=c.getBoundingClientRect(); PG.bx=Math.max(12,Math.min(r.width-12,p.x)); PG.by=Math.max(14,Math.min(r.height-14,p.y)); pgDraw(); });
     c.addEventListener("pointerup",function(){ PG.drag=false; });
   })();
@@ -1173,6 +1177,15 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   })();
   function toolsResize(){ msDraw(); pgDraw(); lvDraw(); EXTRA_DRAW.forEach(function(f){ f(); }); toolsProgress(); }
 
+  // the meterstick and the photogate measure the cart
+  OBJ={name:"cart", len:0.17, hw:1.45, draw:function(c,x,y,r,rot){
+    var w=2.9*r, hb=0.95*r, top=y-0.15*r-hb/2;
+    c.fillStyle="#2f6aa8"; c.beginPath(); if(c.roundRect) c.roundRect(x-w/2,top,w,hb,3); else c.rect(x-w/2,top,w,hb); c.fill();
+    c.fillStyle="#b7862e"; c.fillRect(x-w*0.32,top-0.28*r,w*0.64,0.28*r);
+    c.fillStyle="rgba(255,255,255,.35)"; c.fillRect(x-w/2+3,top+2,w-6,2);
+    [-0.3,0.3].forEach(function(k){ var wx=x+k*w, wy=y+0.62*r; c.fillStyle="#2b3647"; c.beginPath(); c.arc(wx,wy,0.38*r,0,Math.PI*2); c.fill();
+      c.strokeStyle="#9aa6b4"; c.lineWidth=1.2; c.beginPath(); c.moveTo(wx-Math.cos(rot)*0.3*r,wy-Math.sin(rot)*0.3*r); c.lineTo(wx+Math.cos(rot)*0.3*r,wy+Math.sin(rot)*0.3*r); c.stroke(); }); }};
+
   // slotted masses on a balance: build a target hanging mass
   var SM={n:0,target:0};
   function smNew(){ SM.target=(2+Math.floor(Math.random()*7))*10+10; $("smOut").innerHTML='Make a hanging mass of <b>'+SM.target+' g</b>. The hanger alone is 10 g; each slotted piece is 10 g.'; smDraw(); }
@@ -1197,7 +1210,9 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   var TRL=1.26, TRX0=0.02, PX=1.3, HX=1.33, B3TILT=2;
   var B={track:null,pulley:null,cart:null,string:false,hanger:false,ph:0,pc:0,bars:0,gates:[],level:null,tilt:(Math.random()<0.5?-1:1)*(0.6+Math.random()*1.2),test:null};
   function bx0(){ return B.track?B.track.x0:TRX0; }
-  function bTy(x){ if(!B.track) return 0; var tv=B.tilt*Math.PI/180*B3TILT; return (B.track.x0+TRL-x)*Math.sin(tv); }
+  function bLift(){ if(!B.track) return 0; return Math.max(0,-TRL*Math.sin(B.tilt*Math.PI/180*B3TILT)); }   // raise the track so its low end never sinks into the table
+  function bTy(x){ if(!B.track) return 0; var tv=B.tilt*Math.PI/180*B3TILT; return (B.track.x0+TRL-x)*Math.sin(tv)+bLift(); }
+  function footY(){ return bTy(bx0()+0.05); }
   function cartFront(){ return B.cart?B.cart.x+0.17:bx0()+0.27; }
   function gateById(id){ return B.gates.filter(function(g){return g.id===id;})[0]; }
   function bTravel(){ var t=B.test; if(!t) return 0; var tt=Math.min((performance.now()-t.t0)/1000*0.8,t.tEnd); var d=0.5*t.a*tt*tt; if(tt>=t.tEnd && !t.done){ t.done=true; bHint(t.msg); } return d; }
@@ -1207,10 +1222,13 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     parts:[["track","Track"],["pulley","Pulley"],["cart","Cart"],["string","String"],["hanger","Hanger"],["piece","10 g piece"],["bar","250 g bar"],["gate","Photogate"],["level","Bubble level"]],
     init3:function(T){ var o=T.o, tg=new THREE.Group(); T.scene.add(tg); tg.position.set(TRX0+TRL,0,0); [o.track,o.stick].concat(o.rails).forEach(function(m){ tg.attach(m); }); o.tg=tg;
       var pg=new THREE.Group(); T.scene.add(pg); pg.position.set(PX,0,0); [o.clamp,o.arm,o.pul].forEach(function(m){ pg.attach(m); }); o.pg=pg;
-      o.level=makeLevel3(); T.scene.add(o.level); o.foot=makeFoot3(T.M); T.scene.add(o.foot); },
+      o.level=makeLevel3(); T.scene.add(o.level); o.foot=makeFoot3(T.M); T.scene.add(o.foot);
+      o.post=new THREE.Mesh(new THREE.BoxGeometry(0.03,1,0.05),T.M.leg); T.scene.add(o.post); },
     update:function(T){
       var o=T.o, TT=SCENE.TT, WR=SCENE.WR, tv=B.tilt*Math.PI/180*B3TILT, has=!!B.track, x0=bx0();
-      o.tg.visible=o.foot.visible=has; if(has){ o.tg.position.x=x0+TRL; o.tg.rotation.z=-tv; o.foot.position.set(x0+0.05,-0.004,0.08); o.foot.userData.mat.emissive.setHex(B.level&&Math.abs(B.tilt)>=0.1&&performance.now()%1000<500?0x6a4200:0x000000); }
+      var lift=bLift(); o.tg.visible=o.foot.visible=has; o.post.visible=has&&lift>0.001;
+      if(has){ o.tg.position.set(x0+TRL,lift,0); o.tg.rotation.z=-tv; footSet(o.foot,x0+0.05,footY(),0.08,!B.level?"idle":(Math.abs(B.tilt)<0.1?"ok":"bad"));
+        if(lift>0.001){ o.post.scale.y=lift; o.post.position.set(x0+TRL-0.04,lift/2,0); } }
       o.pg.visible=!!B.pulley; if(B.pulley){ o.pg.position.x=B.pulley.x; o.pul.material.color.setHex(B.pulley.on?0x3b5b84:0xc0504d); }
       var trav=bTravel(), cx0=B.cart?B.cart.x+trav:0;
       o.cart.visible=!!B.cart;
@@ -1228,13 +1246,13 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     frame:function(){ return {target:new THREE.Vector3(0.55,-0.22,0),needW:2.0,needH:1.05,focus:new THREE.Vector3(0.75,0.02,0)}; },
     info:function(){ if(!(B.string&&B.hanger)) return "Drag parts from the tray onto the bench"; var mh=HANGER0+PIECE*B.ph, mc=CART0+BAR*B.bars+PIECE*B.pc; return "m = "+Math.round(mh*1000)+" g · M = "+(mh+mc).toFixed(3)+" kg"; },
     anchors:function(){ var a=[], TT=SCENE.TT, V=THREE.Vector3, x0=bx0();
-      if(B.track) a.push({kind:"track",obj:B.track,seg:[new V(x0+0.05,TT,0),new V(x0+TRL-0.05,TT,0)]});
+      if(B.track) a.push({kind:"track",obj:B.track,seg:[new V(x0+0.15,TT+bTy(x0+0.15),0),new V(x0+TRL-0.05,TT+bTy(x0+TRL-0.05),0)]});
       if(B.pulley) a.push({kind:"pulley",obj:B.pulley,p:new V(B.pulley.x,0.06,0)});
       if(B.cart){ a.push({kind:"cart",obj:B.cart,p:new V(B.cart.x+0.085,0.05,0.04)}); if(B.bars||B.pc) a.push({kind:"load",tap:true,p:new V(B.cart.x+0.085,0.1,0)}); }
       if(B.hanger&&B.ph>0) a.push({kind:"hanger",tap:true,p:new V(HX,-0.03,0)});
       B.gates.forEach(function(g){ a.push({kind:"gate",obj:g,p:new V(g.x,0.13,0)}); });
       if(B.level) a.push({kind:"level",obj:B.level,p:new V(B.level.x,0.035,0)});
-      if(B.track) a.push({kind:"foot",p:new V(x0+0.05,0.03,0.08)});
+      if(B.track) a.push({kind:"foot",p:new V(x0+0.05,Math.max(0.009,Math.min(0.05,footY()*0.5+0.009)),0.08)});
       return a; },
     tap:function(kind){
       if(kind==="hanger"){ B.ph--; if(B.cart){ B.pc++; bHint("Moved a 10 g piece from the hanger to the cart: the pull got smaller, the system mass stayed the same."); } else bHint("Took a piece off the hanger."); }
@@ -1339,12 +1357,21 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     var bub=new THREE.Mesh(new THREE.SphereGeometry(0.0065,14,10),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x777777})); bub.scale.set(1.6,0.8,1); bub.position.y=0.03;
     var m1=new THREE.Mesh(new THREE.BoxGeometry(0.0015,0.014,0.02),new THREE.MeshBasicMaterial({color:0x222222})), m2=m1.clone(); m1.position.set(-0.012,0.027,0); m2.position.set(0.012,0.027,0);
     lv.add(body,vial,bub,m1,m2); lv.userData.bub=bub; return lv; }
-  function makeFoot3(M){ var g=new THREE.Group(), mat=new THREE.MeshStandardMaterial({color:0xe8a93a,metalness:0.6,roughness:0.35,emissive:0x000000}), k=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.018,20),mat); k.position.y=0.03;
-    var sc=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.005,0.03,8),M.leg); sc.position.y=0.012; g.add(k,sc); g.userData.mat=mat; return g; }
+  // levelling foot: a screw standing on the table that holds up its end of the track, with a knob to turn
+  function makeFoot3(M){ var g=new THREE.Group(), mat=new THREE.MeshStandardMaterial({color:0xe8a93a,metalness:0.6,roughness:0.35,emissive:0x000000}), k=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.018,24),mat);
+    var sc=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.005,1,8),M.steel), br=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.006,1),M.leg); k.castShadow=true; g.add(k,sc,br); g.userData={mat:mat,knob:k,screw:sc,bracket:br}; return g; }
+  // x, z: where the screw stands; yEnd: height of the track end above the table (never below 0); st: "idle" | "bad" | "ok"
+  function footSet(f,x,yEnd,z,st){ var u=f.userData, y=Math.max(0,yEnd); f.position.set(x,0,z);
+    u.screw.scale.y=y+0.012; u.screw.position.y=(y+0.012)/2; u.knob.position.y=Math.max(0.009,Math.min(0.05,y*0.5+0.009)); u.bracket.scale.z=Math.abs(z); u.bracket.position.set(0,y+0.009,-z/2);
+    var m=u.mat;
+    if(st==="ok"){ m.color.setHex(0x2ecc71); m.emissive.setHex(0x17a34a); m.metalness=0.55; m.roughness=0.12; }
+    else if(st==="bad"){ var on=performance.now()%700<350; m.color.setHex(on?0xff3b30:0x7a1010); m.emissive.setHex(on?0xc0130a:0x000000); m.metalness=0.3; m.roughness=0.35; }
+    else { m.color.setHex(0xe8a93a); m.emissive.setHex(0x000000); m.metalness=0.6; m.roughness=0.35; } }
   function b3Draw(){
     var T=B3, cv=$("b3d"), rc=cv.getBoundingClientRect(); if(!rc.width||!rc.height) return;
     if(T.w!==rc.width||T.h!==rc.height){ T.renderer.setSize(rc.width,rc.height,false); T.camera.aspect=rc.width/rc.height; T.camera.updateProjectionMatrix(); T.w=rc.width; T.h=rc.height; }
-    var dk=THEME==="dark"; T.scene.background.setHex(dk?0x121b26:0xeef2f6); if(T.wall) T.wall.material.color.setHex(dk?0x1a2330:0xf5f6f2); if(T.floor) T.floor.material.color.setHex(dk?0x3c4552:0xffffff); if(T.ceil) T.ceil.material.color.setHex(dk?0x8a95a3:0xffffff);
+    var dk=THEME==="dark", rm=BUILD.room?BUILD.room(dk):{wall:dk?0x1a2330:0xf5f6f2,floor:dk?0x3c4552:0xffffff,ceil:dk?0x8a95a3:0xffffff};
+    T.scene.background.setHex(dk?0x121b26:0xeef2f6); if(T.wall) T.wall.material.color.setHex(rm.wall); if(T.floor) T.floor.material.color.setHex(rm.floor); if(T.ceil) T.ceil.material.color.setHex(rm.ceil);
     BUILD.update(T);
     var f=BUILD.frame(), asp=T.camera.aspect||1.6, tf=Math.tan(T.camera.fov*Math.PI/360), z=b3cam.zoom;
     var dist=Math.max(f.needW/(2*tf*asp),f.needH/(2*tf))*z, tg=f.target.clone().lerp(f.focus||f.target,Math.max(0,Math.min(1,(1-z)/0.6)));

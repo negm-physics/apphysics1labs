@@ -353,8 +353,8 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 #b3d{width:100%;height:400px;display:block;touch-action:none;cursor:grab}
 .b3wrap .vtag{position:absolute;left:10px;top:10px;font-size:.82rem;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
 .b3chips{position:absolute;right:8px;top:8px;display:flex;gap:6px}
-.b3chips button{padding:6px 10px;min-height:34px;font-size:.85rem;background:rgba(255,255,255,.9);color:#1b2533}
-.b3tip{position:absolute;left:10px;bottom:8px;font-size:.75rem;color:var(--muted);pointer-events:none}
+.b3chips button{padding:6px 10px;min-height:34px;font-size:.85rem;background:rgba(18,27,38,.82);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.b3tip{position:absolute;left:10px;bottom:8px;font-size:.75rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none}
 @media (max-width:860px){#b3d{height:300px}}
 @media (max-width:560px){.b3chips{top:auto;bottom:8px}.b3tip{top:44px;bottom:auto}}
 .tphoto{margin:0;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
@@ -2156,7 +2156,10 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     var stopper=new THREE.Mesh(new THREE.BoxGeometry(0.006,0.03,0.03),alu); stopper.position.set(LH-0.003,0.015,0); trk.add(stopper);
     var stk=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.028),new THREE.MeshStandardMaterial({map:rulerTex(1.2,false),roughness:0.8})); stk.rotation.x=-Math.PI/2; stk.position.set(0.6,0.002,0.04); trk.add(stk); sc.add(trk);
     var brass=new THREE.MeshStandardMaterial({color:0xe8a93a,metalness:0.6,roughness:0.35,emissive:0x000000});
-    var foot=new THREE.Group(), knob=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.018,20),brass); knob.position.y=0.03; var screw=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.005,0.03,8),legM); screw.position.y=0.012; foot.add(knob,screw); sc.add(foot);
+    var foot=new THREE.Group(), knob=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.018,24),brass), screw=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.005,1,8),new THREE.MeshStandardMaterial({color:0xd7dde4,metalness:0.9,roughness:0.2})), bracket=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.006,0.045),legM);
+    knob.castShadow=true; foot.add(knob,screw,bracket); sc.add(foot); foot.userData={knob:knob,screw:screw,bracket:bracket};
+    var post=new THREE.Mesh(new THREE.BoxGeometry(0.03,1,0.04),legM); sc.add(post);
+    var riser=new THREE.Mesh(new THREE.BoxGeometry(0.09,1,0.07),new THREE.MeshStandardMaterial({color:0x7d5530,roughness:0.85})); sc.add(riser);
     var rmp=new THREE.Group(), rch=channel(LIN,rampM); rch.position.x=-LIN/2; rmp.add(rch); sc.add(rmp);
     var blockM=new THREE.MeshStandardMaterial({color:0x9a6b3c,roughness:0.85}), blocks=[];
     for(var i=0;i<16;i++){ var bk=new THREE.Mesh(new THREE.BoxGeometry(0.09,BLK*0.96,0.07),blockM); bk.castShadow=true; bk.receiveShadow=true; bk.visible=false; sc.add(bk); blocks.push(bk); }
@@ -2175,25 +2178,35 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     var ball=new THREE.Mesh(new THREE.SphereGeometry(0.014,24,16),new THREE.MeshStandardMaterial({color:0xd32f2f,metalness:0.25,roughness:0.35})); ball.castShadow=true; ball.add(new THREE.Mesh(new THREE.TorusGeometry(0.0141,0.002,8,32),new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0x6a5200}))); sc.add(ball);
     var marks=new THREE.Group(); sc.add(marks);
     var ghost=new THREE.Mesh(new THREE.SphereGeometry(0.035,16,12),new THREE.MeshBasicMaterial({color:0xe8a93a,transparent:true,opacity:0.55})); sc.add(ghost);
-    B3={r:r,sc:sc,cam:cam,wall:wall,floor:floor,trk:trk,foot:foot,knob:knob,rmp:rmp,rampM:rampM,blocks:blocks,gA:gA,gB:gB,lA:lA,lB:lB,lv:lv,bub:bub,flag:flag,plumb:plumb,str:str,bob:bob,paper:paper,ball:ball,marks:marks,nMarks:-1,ghost:ghost,w:0,h:0};
+    B3={r:r,sc:sc,cam:cam,wall:wall,floor:floor,trk:trk,foot:foot,knob:knob,post:post,riser:riser,rmp:rmp,rampM:rampM,blocks:blocks,gA:gA,gB:gB,lA:lA,lB:lB,lv:lv,bub:bub,flag:flag,plumb:plumb,str:str,bob:bob,paper:paper,ball:ball,marks:marks,nMarks:-1,ghost:ghost,w:0,h:0};
   }
-  var B3TILT=2;   // the track's tilt is drawn twice as big so you can see it
+  var B3TILT=2;
+  // the track's low end never sinks into the table: if the right end would go below it, the whole track rises onto a post
+  function b3Lift(){ if(!B.track) return 0; return Math.max(0,LH*Math.sin(B.tilt*Math.PI/180*B3TILT)); }   // the track's tilt is drawn twice as big so you can see it
   function b3Draw(){
     var T=B3, cv=$("b3d"), rc=cv.getBoundingClientRect(); if(!rc.width||!rc.height) return;
     if(T.w!==rc.width||T.h!==rc.height){ T.r.setSize(rc.width,rc.height,false); T.cam.aspect=rc.width/rc.height; T.cam.updateProjectionMatrix(); T.w=rc.width; T.h=rc.height; }
     var dk=THEME==="dark"; T.sc.background.setHex(dk?0x121b26:0xeef2f6); T.wall.material.color.setHex(dk?0x1a2330:0xf5f6f2); T.floor.material.color.setHex(dk?0x3c4552:0xffffff);
     var th=bTheta(), x0=bTrackX0(), tv=B.tilt*Math.PI/180*B3TILT;
-    T.trk.visible=T.foot.visible=!!B.track;
-    if(B.track){ T.trk.position.set(x0,0,0); T.trk.rotation.z=-tv; T.foot.position.set(x0+LH-0.05,-0.004,0.045);
-      var cue=!!B.level && Math.abs(B.tilt)>=0.1; T.knob.material.emissive.setHex(cue && (performance.now()%1000<500)?0x6a4200:0x000000); }
+    var lift=b3Lift(), att=!!(B.ramp&&B.ramp.att);
+    T.trk.visible=T.foot.visible=!!B.track; T.post.visible=!!B.track&&lift>0.001; T.riser.visible=att&&lift>0.001&&B.n>0;
+    if(B.track){ T.trk.position.set(x0,lift,0); T.trk.rotation.z=-tv;
+      var fx=x0+LH-0.05, fy=Math.max(0,lift-(LH-0.05)*Math.sin(tv)), fu=T.foot.userData; T.foot.position.set(fx,0,0.045);
+      fu.screw.scale.y=fy+0.012; fu.screw.position.y=(fy+0.012)/2; fu.knob.position.y=Math.max(0.009,Math.min(0.05,fy*0.5+0.009)); fu.bracket.position.set(0,fy+0.009,-0.0225);
+      var km=T.knob.material, lvOn=!!B.level&&B.level.on&&B.level.s>=0;
+      if(!lvOn){ km.color.setHex(0xe8a93a); km.emissive.setHex(0x000000); km.roughness=0.35; }
+      else if(Math.abs(B.tilt)<0.1){ km.color.setHex(0x2ecc71); km.emissive.setHex(0x17a34a); km.roughness=0.12; }
+      else { var on=performance.now()%700<350; km.color.setHex(on?0xff3b30:0x7a1010); km.emissive.setHex(on?0xc0130a:0x000000); km.roughness=0.35; }
+      if(lift>0.001){ T.post.scale.y=lift; T.post.position.set(x0+0.03,lift/2,0); } }
     function onPath(o){ return o.on?pathPt(o.s):{x:o.x,y:0}; }
-    function trackY(p,o){ return (o&&o.on&&o.s>=0) ? -(p.x-x0)*Math.sin(tv) : p.y; }
+    function trackY(p,o){ return (o&&o.on&&o.s>=0) ? -(p.x-x0)*Math.sin(tv)+lift : (o&&o.on&&att ? p.y+lift : p.y); }
     function rot(o){ return (o&&o.on) ? (o.s<0 ? -th : -tv) : 0; }
     T.rmp.visible=!!B.ramp;
-    if(B.ramp){ if(B.ramp.att){ T.rmp.position.set(x0,0,0); T.rmp.rotation.z=-th; T.rampM.color.setHex(0xb9c2cc); }
+    if(B.ramp){ if(B.ramp.att){ T.rmp.position.set(x0,lift,0); T.rmp.rotation.z=-th; T.rampM.color.setHex(0xb9c2cc); }
       else { T.rmp.position.set(B.ramp.x+LIN/2,0,0.12); T.rmp.rotation.z=0; T.rampM.color.setHex(0xd9827a); } }
     var topP=pathPt(-LIN);
-    T.blocks.forEach(function(bk,i){ var on=!!(B.ramp&&B.ramp.att)&&i<B.n; bk.visible=on; if(on) bk.position.set(topP.x+0.03,BLK*(i+0.5),0); });
+    T.blocks.forEach(function(bk,i){ var on=!!(B.ramp&&B.ramp.att)&&i<B.n; bk.visible=on; if(on) bk.position.set(topP.x+0.03,lift+BLK*(i+0.5),0); });
+    if(T.riser.visible){ T.riser.scale.y=lift; T.riser.position.set(topP.x+0.03,lift/2,0); }
     [[T.gA,T.lA,"A"],[T.gB,T.lB,"B"]].forEach(function(q){ var g=B.gates.filter(function(z){return z.id===q[2];})[0]; q[0].visible=q[1].visible=!!g; if(!g) return;
       var p=onPath(g), y=trackY(p,g); q[0].position.set(p.x,y,0); q[0].rotation.z=rot(g); q[1].position.set(p.x,y+0.17,0);
       var col=g.on?0x0f7f95:0xb3261e; q[0].userData.led.material.color.setHex(col); q[0].userData.led.material.emissive.setHex(col); });
@@ -2203,7 +2216,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     T.flag.visible=!!B.flag; if(B.flag){ var fp=onPath(B.flag); T.flag.position.set(fp.x,trackY(fp,B.flag)+0.01,-0.03); }
     T.plumb.visible=!!B.plumb; if(B.plumb){ var L=HT-0.03; T.plumb.position.set(B.plumb.x,0,0.0); T.str.scale.y=L; T.str.position.y=-L/2; T.bob.position.y=-HT+0.017; }
     T.paper.visible=!!B.paper; if(B.paper) T.paper.position.set(B.paper.x,-HT,0);
-    T.ball.visible=!!B.test; if(B.test){ T.ball.position.set(B.test.x,B.test.y+0.014,0); T.ball.rotation.z=-(B.test.x-x0)/0.014; }
+    T.ball.visible=!!B.test; if(B.test){ var by=B.test.y; if(B.test.x<x0) by+=lift; else if(B.test.x<=x0+LH+0.001&&B.test.y>-0.001) by=-(B.test.x-x0)*Math.sin(tv)+lift; T.ball.position.set(B.test.x,by+0.014,0); T.ball.rotation.z=-(B.test.x-x0)/0.014; }
     var nm=B.test?B.test.marks.length:0; if(nm!==T.nMarks){ T.nMarks=nm; while(T.marks.children.length) T.marks.remove(T.marks.children[0]);
       if(B.test) B.test.marks.forEach(function(m,k){ var d=new THREE.Mesh(new THREE.CircleGeometry(0.008,16),new THREE.MeshBasicMaterial({color:0xf4f6f9})); d.rotation.x=-Math.PI/2; d.position.set(m,-HT+0.003,((k%5)-2)*0.008); T.marks.add(d); }); }
     var gw=B.drag&&B.drag.ghostW; T.ghost.visible=!!gw; if(gw) T.ghost.position.set(gw.x,gw.y+0.03,0);
@@ -2225,14 +2238,15 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   function b3Hit(px){
     var best=null, R=TOUCH?36:28, x0=bTrackX0(), tv=B.tilt*Math.PI/180*B3TILT;
     function test(kind,obj,w,rad){ var q=b3Px(w.x,w.y,w.z), d=Math.hypot(q.x-px.x,q.y-px.y); if(d<(rad||R) && (!best||d<best.d)) best={kind:kind,obj:obj,d:d}; }
-    function P(o){ var p=o.on?pathPt(o.s):{x:o.x,y:0}; if(o.on&&o.s>=0) p.y=-(p.x-x0)*Math.sin(tv); return p; }
+    var lift=b3Lift();
+    function P(o){ var p=o.on?pathPt(o.s):{x:o.x,y:0}; if(o.on&&o.s>=0) p.y=-(p.x-x0)*Math.sin(tv)+lift; else if(o.on&&B.ramp&&B.ramp.att) p.y+=lift; return p; }
     B.gates.forEach(function(g){ var p=P(g); test("gate",g,{x:p.x,y:p.y+0.07}); });
     if(B.flag){ var fp=P(B.flag); test("flag",B.flag,{x:fp.x,y:fp.y+0.06,z:-0.03}); }
     if(B.level){ var lp=P(B.level); test("level",B.level,{x:lp.x,y:lp.y+0.03}); }
-    if(B.track){ test("foot",null,{x:x0+LH-0.05,y:0.03,z:0.045}); }
+    if(B.track){ var fy2=Math.max(0,lift-(LH-0.05)*Math.sin(tv)); test("foot",null,{x:x0+LH-0.05,y:Math.max(0.009,Math.min(0.05,fy2*0.5+0.009)),z:0.045}); }
     if(B.plumb) test("plumb",B.plumb,{x:B.plumb.x,y:-HT/2});
     if(B.paper) test("paper",B.paper,{x:B.paper.x,y:-HT},R+14);
-    if(B.ramp&&B.ramp.att&&B.n>0){ var tp=pathPt(-LIN); test("blocks",null,{x:tp.x+0.03,y:B.n*BLK/2},R); }
+    if(B.ramp&&B.ramp.att&&B.n>0){ var tp=pathPt(-LIN); test("blocks",null,{x:tp.x+0.03,y:lift+B.n*BLK/2},R); }
     function seg(kind,obj,a,b,z){ var p=b3Px(a.x,a.y,z), q=b3Px(b.x,b.y,z), dx=q.x-p.x, dy=q.y-p.y, L2=dx*dx+dy*dy||1, u=Math.max(0,Math.min(1,((px.x-p.x)*dx+(px.y-p.y)*dy)/L2)), d=Math.hypot(p.x+u*dx-px.x,p.y+u*dy-px.y); if(d<18 && !best) best={kind:kind,obj:obj,d:d}; }
     if(B.track) seg("track",B.track,{x:x0,y:0},{x:x0+LH,y:-LH*Math.sin(tv)},0);
     if(B.ramp&&!B.ramp.att) seg("ramp",B.ramp,{x:B.ramp.x-LIN/2,y:0},{x:B.ramp.x+LIN/2,y:0},0.12);
