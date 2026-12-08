@@ -1643,7 +1643,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       if(c.setup.method==="gate") out.push(tag+": the photogate times the period to ±0.001 s, which is "+(0.001/tmin*100).toFixed(2)+"% of your shortest period ("+tmin.toFixed(3)+" s).");
       else out.push(tag+": reaction time adds about ±0.1 s to each stopwatch reading. Over 10 oscillations ("+(10*tmin).toFixed(1)+" s for your shortest period) that is "+(0.1/(10*tmin)*100).toFixed(1)+"%, ten times smaller than timing one swing.");
     });
-    out.push("L is measured to the centre of the bob with a meterstick (±0.1 cm). The hooked masses range from 2.0 to 6.5 cm tall, so measuring to the hook instead of the centre would change L by up to 3.3 cm.");
+    out.push("L is measured to the centre of the bob with a meterstick (±0.1 cm). The hooked masses range from 2.0 to 6.5 cm tall, so measuring to the top of the bob instead of its centre would change L by up to 3.3 cm.");
     out.push("The period at 10° is 0.2% longer than the small-angle value; at 60° it is 7.3% longer.");
     return out;
   }
