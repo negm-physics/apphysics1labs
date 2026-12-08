@@ -318,7 +318,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 .actionbar #slowBtn,.actionbar #pinBtn{font-size:.74rem !important;padding:4px 8px !important;min-height:0;align-self:center;opacity:.9}
 @media (max-width:560px){.dd{flex:1 1 140px}.ddbtn{padding:8px 10px;min-height:46px}.ddbtn b{font-size:.9rem}.ddbtn .ddk{display:none}.actionbar .btns{grid-template-columns:2fr 1.4fr auto auto !important}.actionbar #runBtn,.actionbar #resetBtn{min-height:52px !important;font-size:1rem !important}}
 .b3wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
-#b3d{width:100%;height:400px;display:block;touch-action:none;cursor:grab}
+#b3d{width:100%;height:400px;display:block;touch-action:none;cursor:default}
 .b3wrap .vtag{position:absolute;left:10px;top:10px;font-size:.82rem;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
 .b3chips{position:absolute;right:8px;top:8px;display:flex;gap:6px}
 .b3chips button{padding:6px 10px;min-height:34px;font-size:.85rem;background:rgba(18,27,38,.82);color:#fff;border:1px solid rgba(255,255,255,.25)}
@@ -335,9 +335,11 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 .linkbtn{background:none;border:none;padding:0;min-height:0;color:var(--cyan);text-decoration:underline;font:inherit;cursor:pointer}
 .ti-cart{background:#2f6aa8;height:9px}.ti-pulley{width:14px;height:14px;border-radius:50%;background:#3b5b84}.ti-string{width:18px;height:2px;background:#3a4350}
 .ti-hanger{width:4px;height:16px;background:#9aa6b4}.ti-piece{height:5px;background:#c4ccd6;outline:1px solid #7d8896}.ti-bar{height:6px;background:#b7862e}
+.ti-cartA{background:#2f6aa8;height:9px}.ti-cartB{background:#c0453a;height:9px}.ti-launcher{width:14px;height:8px;background:#9aa6b4}.ti-level{width:18px;height:6px;background:#d8c03a}.ti-gate{width:12px;height:14px;border:3px solid #2b3a4f;border-bottom:none;background:none}.ti-track{width:20px;height:4px;background:#b9c2cc}
 .ti-swivel{width:12px;height:12px;border-radius:50%;background:none;border:3px solid #9aa6b4}.ti-plane{width:18px;height:6px;background:#e8a93a;border-radius:6px}
 #smCv{height:200px}
 #plCv,#blCv{height:190px}
+#fsCv{height:240px}
 #pmCv{height:200px}
 .b3chips button{background:rgba(18,27,38,.82) !important;color:#fff !important;border:1px solid rgba(255,255,255,.25) !important}
 .b3tip{color:#fff !important;text-shadow:0 1px 3px rgba(0,0,0,.85)}
@@ -1436,7 +1438,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   function rayZ0(ray){ return rayPlane(ray,new THREE.Vector3(0,0,1),0); }
   function rayX0(ray){ return rayPlane(ray,new THREE.Vector3(1,0,0),0); }
   function b3Hit(px){
-    var best=null, R=TOUCH?36:28;
+    var best=null, R=TOUCH?44:40;
     BUILD.anchors().forEach(function(a){
       var d;
       if(a.seg){ var p=b3Px(a.seg[0]), q=b3Px(a.seg[1]), dx=q.x-p.x, dy=q.y-p.y, L2=dx*dx+dy*dy||1, u=Math.max(0,Math.min(1,((px.x-p.x)*dx+(px.y-p.y)*dy)/L2)); d=Math.hypot(p.x+u*dx-px.x,p.y+u*dy-px.y)+(a.penalty||8); }
@@ -1447,13 +1449,14 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   }
   (function(){ var c=$("b3d");
     c.addEventListener("pointerdown",function(e){ if(!B3) return; var rc=c.getBoundingClientRect(), p={x:e.clientX-rc.left,y:e.clientY-rc.top}, h=b3Hit(p); e.preventDefault(); c.setPointerCapture(e.pointerId);
-      if(!h){ b3cam.drag={x:e.clientX,y:e.clientY,az:b3cam.az,el:b3cam.el}; return; }
+      if(!h){ b3cam.drag={x:e.clientX,y:e.clientY,az:b3cam.az,el:b3cam.el}; c.style.cursor="move"; return; }
       if(h.tap){ BUILD.tap(h.kind,h.obj); bCheck(); return; }
-      BK.drag={kind:h.kind,obj:h.obj,y0:e.clientY}; BUILD.grab(BK.drag,b3Ray(e.clientX,e.clientY)); });
+      BK.drag={kind:h.kind,obj:h.obj,y0:e.clientY}; c.style.cursor="grabbing"; BUILD.grab(BK.drag,b3Ray(e.clientX,e.clientY)); });
     c.addEventListener("pointermove",function(e){ if(!B3) return;
+      if(!b3cam.drag&&!BK.drag){ var rc=c.getBoundingClientRect(), hv=b3Hit({x:e.clientX-rc.left,y:e.clientY-rc.top}); c.style.cursor=hv?(hv.tap?"pointer":"grab"):"default"; c.title=hv?(hv.tap?"Tap to change it":"Drag to move it"):"Drag to turn the view"; }
       if(b3cam.drag){ var d=b3cam.drag; b3cam.az=Math.max(-85,Math.min(85,d.az-(e.clientX-d.x)*0.35)); b3cam.el=Math.max(-10,Math.min(75,d.el+(e.clientY-d.y)*0.25)); return; }
       if(!BK.drag||BK.drag.fromTray) return; BUILD.move(BK.drag,b3Ray(e.clientX,e.clientY),e.clientY-BK.drag.y0); bCheck(); });
-    function end(){ b3cam.drag=null; if(BK.drag&&!BK.drag.fromTray){ var d=BK.drag; BK.drag=null; if(BUILD.end) BUILD.end(d); bCheck(); } }
+    function end(){ b3cam.drag=null; c.style.cursor="default"; if(BK.drag&&!BK.drag.fromTray){ var d=BK.drag; BK.drag=null; if(BUILD.end) BUILD.end(d); bCheck(); } }
     c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
     c.addEventListener("wheel",function(e){ e.preventDefault(); b3cam.zoom=Math.max(0.3,Math.min(1.3,b3cam.zoom*(e.deltaY>0?1.1:0.9))); },{passive:false});
     $("b3in").addEventListener("click",function(){ b3cam.zoom=Math.max(0.3,b3cam.zoom*0.8); });

@@ -350,7 +350,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 .actionbar #slowBtn,.actionbar #pinBtn{font-size:.74rem !important;padding:4px 8px !important;min-height:0;align-self:center;opacity:.9}
 @media (max-width:560px){.dd{flex:1 1 140px}.ddbtn{padding:8px 10px;min-height:46px}.ddbtn b{font-size:.9rem}.ddbtn .ddk{display:none}.actionbar .btns{grid-template-columns:2fr 1.4fr auto auto !important}.actionbar #runBtn,.actionbar #resetBtn{min-height:52px !important;font-size:1rem !important}}
 .b3wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
-#b3d{width:100%;height:400px;display:block;touch-action:none;cursor:grab}
+#b3d{width:100%;height:400px;display:block;touch-action:none;cursor:default}
 .b3wrap .vtag{position:absolute;left:10px;top:10px;font-size:.82rem;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
 .b3chips{position:absolute;right:8px;top:8px;display:flex;gap:6px}
 .b3chips button{padding:6px 10px;min-height:34px;font-size:.85rem;background:rgba(18,27,38,.82);color:#fff;border:1px solid rgba(255,255,255,.25)}
@@ -2244,7 +2244,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   function b3World(cx,cy){ var rc=$("b3d").getBoundingClientRect(), v=new THREE.Vector2((cx-rc.left)/rc.width*2-1, -((cy-rc.top)/rc.height)*2+1), rc2=new THREE.Raycaster();
     rc2.setFromCamera(v,B3.cam); var pt=new THREE.Vector3(); if(!rc2.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),pt)) return null; return {x:pt.x,y:pt.y}; }
   function b3Hit(px){
-    var best=null, R=TOUCH?36:28, x0=bTrackX0(), tv=B.tilt*Math.PI/180*B3TILT;
+    var best=null, R=TOUCH?44:40, x0=bTrackX0(), tv=B.tilt*Math.PI/180*B3TILT;
     function test(kind,obj,w,rad){ var q=b3Px(w.x,w.y,w.z), d=Math.hypot(q.x-px.x,q.y-px.y); if(d<(rad||R) && (!best||d<best.d)) best={kind:kind,obj:obj,d:d}; }
     var lift=b3Lift();
     function P(o){ var p=o.on?pathPt(o.s):{x:o.x,y:0}; if(o.on&&o.s>=0) p.y=-(p.x-x0)*Math.sin(tv)+lift; else if(o.on&&B.ramp&&B.ramp.att) p.y+=lift; return p; }
@@ -2255,20 +2255,21 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     if(B.plumb) test("plumb",B.plumb,{x:B.plumb.x,y:-HT/2});
     if(B.paper) test("paper",B.paper,{x:B.paper.x,y:-HT},R+14);
     if(B.ramp&&B.ramp.att&&B.n>0){ var tp=pathPt(-LIN); test("blocks",null,{x:tp.x+0.03,y:lift+B.n*BLK/2},R); }
-    function seg(kind,obj,a,b,z){ var p=b3Px(a.x,a.y,z), q=b3Px(b.x,b.y,z), dx=q.x-p.x, dy=q.y-p.y, L2=dx*dx+dy*dy||1, u=Math.max(0,Math.min(1,((px.x-p.x)*dx+(px.y-p.y)*dy)/L2)), d=Math.hypot(p.x+u*dx-px.x,p.y+u*dy-px.y); if(d<18 && !best) best={kind:kind,obj:obj,d:d}; }
+    function seg(kind,obj,a,b,z){ var p=b3Px(a.x,a.y,z), q=b3Px(b.x,b.y,z), dx=q.x-p.x, dy=q.y-p.y, L2=dx*dx+dy*dy||1, u=Math.max(0,Math.min(1,((px.x-p.x)*dx+(px.y-p.y)*dy)/L2)), d=Math.hypot(p.x+u*dx-px.x,p.y+u*dy-px.y); if(d<(TOUCH?34:30) && !best) best={kind:kind,obj:obj,d:d}; }
     if(B.track) seg("track",B.track,{x:x0,y:0},{x:x0+LH,y:-LH*Math.sin(tv)},0);
     if(B.ramp&&!B.ramp.att) seg("ramp",B.ramp,{x:B.ramp.x-LIN/2,y:0},{x:B.ramp.x+LIN/2,y:0},0.12);
     return best;
   }
   (function(){ var c=$("b3d");
     c.addEventListener("pointerdown",function(e){ if(!B3) return; var rc=c.getBoundingClientRect(), p={x:e.clientX-rc.left,y:e.clientY-rc.top}, h=b3Hit(p); e.preventDefault(); c.setPointerCapture(e.pointerId);
-      if(!h){ b3cam.drag={x:e.clientX,y:e.clientY,az:b3cam.az,el:b3cam.el}; return; }
+      if(!h){ b3cam.drag={x:e.clientX,y:e.clientY,az:b3cam.az,el:b3cam.el}; c.style.cursor="move"; return; }
       if(h.kind==="blocks"){ B.n=Math.max(0,B.n-1); bHint("Removed a block. Drag or tap \"Wooden block\" to add one."); bDraw(); bCheck(); return; }
-      var w=b3World(e.clientX,e.clientY)||{x:0,y:0}; B.drag={kind:h.kind,obj:h.obj,y0:p.y,t0:B.tilt,dx:h.kind==="track"?w.x-B.track.x0:0}; });
+      c.style.cursor="grabbing"; var w=b3World(e.clientX,e.clientY)||{x:0,y:0}; B.drag={kind:h.kind,obj:h.obj,y0:p.y,t0:B.tilt,dx:h.kind==="track"?w.x-B.track.x0:0}; });
     c.addEventListener("pointermove",function(e){ if(!B3) return;
+      if(!b3cam.drag&&!B.drag){ var rc0=c.getBoundingClientRect(), hv=b3Hit({x:e.clientX-rc0.left,y:e.clientY-rc0.top}); c.style.cursor=hv?(hv.kind==="blocks"?"pointer":"grab"):"default"; c.title=hv?(hv.kind==="blocks"?"Tap to remove a block":"Drag to move it"):"Drag to turn the view"; }
       if(b3cam.drag){ var d=b3cam.drag; b3cam.az=Math.max(-80,Math.min(80,d.az-(e.clientX-d.x)*0.35)); b3cam.el=Math.max(3,Math.min(75,d.el+(e.clientY-d.y)*0.25)); return; }
       if(!B.drag||B.drag.fromTray) return; var rc=c.getBoundingClientRect(), w=b3World(e.clientX,e.clientY); if(!w) return; bMove(B.drag,w,e.clientY-rc.top); });
-    function end(){ b3cam.drag=null; if(B.drag&&!B.drag.fromTray) bEnd(); }
+    function end(){ b3cam.drag=null; c.style.cursor="default"; if(B.drag&&!B.drag.fromTray) bEnd(); }
     c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
     c.addEventListener("wheel",function(e){ e.preventDefault(); b3cam.zoom=Math.max(0.35,Math.min(1.3,b3cam.zoom*(e.deltaY>0?1.1:0.9))); },{passive:false});
     $("b3in").addEventListener("click",function(){ b3cam.zoom=Math.max(0.35,b3cam.zoom*0.8); });
