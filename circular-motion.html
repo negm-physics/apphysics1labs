@@ -346,6 +346,8 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 .ti-hanger{width:4px;height:16px;background:#9aa6b4}.ti-piece{height:5px;background:#c4ccd6;outline:1px solid #7d8896}.ti-bar{height:6px;background:#b7862e}
 .ti-swivel{width:12px;height:12px;border-radius:50%;background:none;border:3px solid #9aa6b4}.ti-plane{width:18px;height:6px;background:#e8a93a;border-radius:6px}
 #smCv{height:200px}
+#plCv,#blCv{height:190px}
+#pmCv{height:200px}
 .b3chips button{background:rgba(18,27,38,.82) !important;color:#fff !important;border:1px solid rgba(255,255,255,.25) !important}
 .b3tip{color:#fff !important;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 .actionbar>.btns:not(:first-child){grid-template-columns:1fr !important}
@@ -1115,7 +1117,8 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   function partLabelSync(){ var on=document.querySelector("#partMenu button[aria-pressed=true]"); if(on) $("partLbl").textContent=on.firstChild.textContent.trim(); }
   if($("partMenu")){ new MutationObserver(partLabelSync).observe($("partMenu"),{subtree:true,attributes:true,attributeFilter:["aria-pressed"]}); partLabelSync(); }
 
-  function canvasFit(c){ var r=c.getBoundingClientRect(), d=window.devicePixelRatio||1; if(!r.width) return null; c.width=Math.round(r.width*d); c.height=Math.round(r.height*d); var x=c.getContext("2d"); x.setTransform(d,0,0,d,0,0); return {x:x,w:r.width,h:r.height}; }
+  function onEl(id,ev,fn){ var e=$(id); if(e) e.addEventListener(ev,fn); }   // tool cards a lab leaves out are skipped
+  function canvasFit(c){ if(!c) return null; var r=c.getBoundingClientRect(), d=window.devicePixelRatio||1; if(!r.width) return null; c.width=Math.round(r.width*d); c.height=Math.round(r.height*d); var x=c.getContext("2d"); x.setTransform(d,0,0,d,0,0); return {x:x,w:r.width,h:r.height}; }
   function relPt(c,e){ var r=c.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
   // the ball: red with a yellow stripe, so you can see it roll
   function redBall(c,x,y,r,rot){ var g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r); g.addColorStop(0,"#ff8a80"); g.addColorStop(.55,"#d32f2f"); g.addColorStop(1,"#7f1414");
@@ -1135,22 +1138,22 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     $("toBuild").classList.toggle("primary", n>=TOOLS.length-1);
     TOOLS.forEach(function(t){ var c=document.querySelector('.tool[data-tool="'+t+'"]'); if(c) c.classList.toggle("tried",!!PHS.tried[t]); });
   }
-  $("toBuild").addEventListener("click",function(){ setPhase("build"); });
+  onEl("toBuild","click",function(){ setPhase("build"); });
 
   // stopwatch with reaction game
   var SW={on:false,t0:0,val:0,laps:[],game:false,errs:[]};
-  function swShow(){ var v=SW.on?(performance.now()-SW.t0)/1000:SW.val; $("swFace").textContent=v.toFixed(2); }
+  function swShow(){ if(!$("swFace")) return; var v=SW.on?(performance.now()-SW.t0)/1000:SW.val; $("swFace").textContent=v.toFixed(2); }
   (function swLoop(){ if(SW.on) swShow(); requestAnimationFrame(swLoop); })();
-  $("swStart").addEventListener("click",function(){
+  onEl("swStart","click",function(){
     markTried("watch");
     if(!SW.on){ SW.on=true; SW.t0=performance.now()-SW.val*1000; if(SW.game){ SW.t0=performance.now(); SW.val=0; } this.textContent="Stop"; this.classList.add("on"); $("swFace").classList.toggle("hide",SW.game); }
     else { SW.on=false; SW.val=(performance.now()-SW.t0)/1000; this.textContent="Start"; this.classList.remove("on"); $("swFace").classList.remove("hide"); swShow();
       if(SW.game){ var e=SW.val-1; SW.errs.push(e); var m=SW.errs.reduce(function(a,b){return a+Math.abs(b);},0)/SW.errs.length;
         $("swGameOut").innerHTML='You stopped at <b>'+SW.val.toFixed(2)+' s</b> ('+(e>=0?'+':'')+e.toFixed(2)+' s). Average miss over '+SW.errs.length+' tries: <b>±'+m.toFixed(2)+' s</b>. That is your reaction-time uncertainty.'; } }
   });
-  $("swLap").addEventListener("click",function(){ if(!SW.on) return; SW.laps.unshift(((performance.now()-SW.t0)/1000).toFixed(2)); SW.laps=SW.laps.slice(0,4); $("swLaps").textContent="Laps: "+SW.laps.join(" · "); });
-  $("swReset").addEventListener("click",function(){ SW.on=false; SW.val=0; SW.laps=[]; $("swLaps").textContent=""; $("swStart").textContent="Start"; $("swStart").classList.remove("on"); $("swFace").classList.remove("hide"); swShow(); });
-  $("swGame").addEventListener("click",function(){ SW.game=!SW.game; this.setAttribute("aria-pressed",SW.game); $("swGameOut").textContent=SW.game?"Press Start, count one second in your head, then press Stop. The display hides while it runs.":""; markTried("watch"); });
+  onEl("swLap","click",function(){ if(!SW.on) return; SW.laps.unshift(((performance.now()-SW.t0)/1000).toFixed(2)); SW.laps=SW.laps.slice(0,4); $("swLaps").textContent="Laps: "+SW.laps.join(" · "); });
+  onEl("swReset","click",function(){ SW.on=false; SW.val=0; SW.laps=[]; $("swLaps").textContent=""; $("swStart").textContent="Start"; $("swStart").classList.remove("on"); $("swFace").classList.remove("hide"); swShow(); });
+  onEl("swGame","click",function(){ SW.game=!SW.game; this.setAttribute("aria-pressed",SW.game); $("swGameOut").textContent=SW.game?"Press Start, count one second in your head, then press Stop. The display hides while it runs.":""; markTried("watch"); });
 
   // meterstick: slide the ball, read the scale in the magnifier under the red index line
   var MS={x:3.0,target:null,drag:null};
@@ -1179,17 +1182,17 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     x.strokeStyle=cssv("--muted"); x.lineWidth=3; x.beginPath(); x.arc(mx,my,R,0,Math.PI*2); x.stroke();
     x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("cm",w-22,y0+25);
   }
-  (function(){ var c=$("msCv");
+  (function(){ var c=$("msCv"); if(!c) return;
     c.addEventListener("pointerdown",function(e){ var p=relPt(c,e), r=c.getBoundingClientRect(), G2=msGeo(r.width,r.height), ox=G2.x0+MS.x*G2.cm; if(Math.abs(p.x-ox)<Math.max(G2.R,G2.br)+14 && p.y<G2.y0+10){ MS.drag={dx:p.x-ox,G:G2}; c.setPointerCapture(e.pointerId); e.preventDefault(); markTried("stick"); } });
     c.addEventListener("pointermove",function(e){ if(!MS.drag) return; var p=relPt(c,e), G2=MS.drag.G; MS.x=Math.max(0,Math.min(14,(p.x-MS.drag.dx-G2.x0)/G2.cm)); msDraw(); });
     c.addEventListener("pointerup",function(){ MS.drag=null; });
   })();
-  $("msCheck").addEventListener("click",function(){ markTried("stick"); var v=parseFloat(String($("msAns").value).replace(",",".")); if(!isFinite(v)){ $("msOut").textContent="Type the reading in centimetres first."; return; }
+  onEl("msCheck","click",function(){ markTried("stick"); var v=parseFloat(String($("msAns").value).replace(",",".")); if(!isFinite(v)){ $("msOut").textContent="Type the reading in centimetres first."; return; }
     var exact=MS.x, rd=Math.round(exact*10)/10, ok=Math.abs(v-exact)<=0.1, tgt="";
     if(MS.target!==null) tgt = Math.abs(rd-MS.target)<0.05 ? ' You also stopped on the target, '+MS.target.toFixed(1)+' cm. 🎯' : ' The target was '+MS.target.toFixed(1)+' cm: slide a little '+(rd<MS.target?'right':'left')+' and try again.';
     $("msOut").innerHTML= ok ? '<span class="ok">✓ Correct.</span> The index line is at '+exact.toFixed(2)+' cm; a meterstick reads to the nearest millimetre, so write <b>'+rd.toFixed(1)+' ± 0.1 cm</b>.'+tgt
       : '<span class="no">Not quite.</span> You typed '+v.toFixed(1)+' cm, but the index line is at about <b>'+rd.toFixed(1)+' cm</b>. Find the last numbered centimetre to the left of the red line, then count the small millimetre ticks after it.'+tgt; });
-  $("msNew").addEventListener("click",msNew);
+  onEl("msNew","click",msNew);
 
   // photogate / light gate: swipe the ball through the beam
   var PG={bx:40,by:0,drag:false,blocked:false,tb:0,res:[],prevIn:false};
@@ -1209,7 +1212,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
       $("pgOut").innerHTML='Beam blocked for <b>'+dt.toFixed(3)+' s</b> → speed = '+(OBJ.len*100).toFixed(1)+' cm ('+OBJ.name+' length) ÷ '+dt.toFixed(3)+' s = <b>'+v.toFixed(2)+' m/s</b>'+(PG.res.length>1?'<br><span class="note">Earlier: '+PG.res.slice(1).map(function(q){return q.v.toFixed(2)+' m/s';}).join(", ")+'</span>':''); } }
     PG.prevIn=inb;
   }
-  (function(){ var c=$("pgCv");
+  (function(){ var c=$("pgCv"); if(!c) return;
     c.addEventListener("pointerdown",function(e){ var p=relPt(c,e); if(Math.abs(p.x-PG.bx)<18*OBJ.hw+14 && Math.abs(p.y-PG.by)<32){ PG.drag=true; c.setPointerCapture(e.pointerId); e.preventDefault(); } });
     c.addEventListener("pointermove",function(e){ if(!PG.drag) return; var p=relPt(c,e), r=c.getBoundingClientRect(); PG.bx=Math.max(12,Math.min(r.width-12,p.x)); PG.by=Math.max(14,Math.min(r.height-14,p.y)); pgDraw(); });
     c.addEventListener("pointerup",function(){ PG.drag=false; });
@@ -1231,7 +1234,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     x.fillText(ok?"Level ✓":(LV.tilt>0?"Right end high":"Right end low")+" by "+Math.abs(LV.tilt).toFixed(2)+"°",cx0,22);
     x.fillStyle=cssv("--muted"); x.font="11px 'IBM Plex Sans',sans-serif"; x.textAlign="left"; x.fillText("drag the screw foot (⇕) up or down",8,h-6);
   }
-  (function(){ var c=$("lvCv");
+  (function(){ var c=$("lvCv"); if(!c) return;
     c.addEventListener("pointerdown",function(e){ var p=relPt(c,e), r=c.getBoundingClientRect(); if(p.x>r.width*0.55){ LV.drag={y:p.y,t:LV.tilt}; c.setPointerCapture(e.pointerId); e.preventDefault(); markTried("level"); } });
     c.addEventListener("pointermove",function(e){ if(!LV.drag) return; var p=relPt(c,e); LV.tilt=Math.max(-3,Math.min(3,LV.drag.t-(p.y-LV.drag.y)*0.03)); if(Math.abs(LV.tilt)<0.06) LV.tilt=0; lvDraw(); });
     c.addEventListener("pointerup",function(){ LV.drag=null; });
