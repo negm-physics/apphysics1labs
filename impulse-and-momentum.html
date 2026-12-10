@@ -336,10 +336,12 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 .ti-cart{background:#2f6aa8;height:9px}.ti-pulley{width:14px;height:14px;border-radius:50%;background:#3b5b84}.ti-string{width:18px;height:2px;background:#3a4350}
 .ti-hanger{width:4px;height:16px;background:#9aa6b4}.ti-piece{height:5px;background:#c4ccd6;outline:1px solid #7d8896}.ti-bar{height:6px;background:#b7862e}
 .ti-cartA{background:#2f6aa8;height:9px}.ti-cartB{background:#c0453a;height:9px}.ti-launcher{width:14px;height:8px;background:#9aa6b4}.ti-level{width:18px;height:6px;background:#d8c03a}.ti-gate{width:12px;height:14px;border:3px solid #2b3a4f;border-bottom:none;background:none}.ti-track{width:20px;height:4px;background:#b9c2cc}
+.ti-stand{width:6px;height:16px;background:#7c8899}.ti-clamp{width:14px;height:6px;background:#3a4350}.ti-bob{width:9px;height:13px;background:#d4a842}.ti-protractor{width:16px;height:8px;border-radius:0 0 16px 16px;border:2px solid #3a4350;border-top:none;background:none}.ti-stick{width:20px;height:5px;background:#e8c77a}
 .ti-swivel{width:12px;height:12px;border-radius:50%;background:none;border:3px solid #9aa6b4}.ti-plane{width:18px;height:6px;background:#e8a93a;border-radius:6px}
 #smCv{height:200px}
 #plCv,#blCv{height:190px}
 #fsCv{height:240px}
+#prCv{height:220px}
 #pmCv{height:200px}
 .b3chips button{background:rgba(18,27,38,.82) !important;color:#fff !important;border:1px solid rgba(255,255,255,.25) !important}
 .b3tip{color:#fff !important;text-shadow:0 1px 3px rgba(0,0,0,.85)}
@@ -632,7 +634,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 
   // ---------- one run, integrated in small steps and stored every millisecond ----------
   function simulate(cf){
-    var dt=0.0002, keep=5, tMax=7, N=Math.round(tMax/0.001)+2;
+    var dt=0.0002, keep=5, tMax=14, N=Math.round(tMax/0.001)+2;
     var r={cf:cf, cA:new Float32Array(N), cB:new Float32Array(N), vA:new Float32Array(N), vB:new Float32Array(N), F:new Float32Array(N), n:0, ev:[], tc:null, warn:null, plOut:false};
     var a={c:A0,v:0,m:cf.mA}, b={c:(cf.act===2&&cf.mode==="toward")?B0R:(cf.act===2&&cf.mode==="ahead")?BAHEAD:(cf.bStart||BPARK),v:0,m:cf.mB}, onB=cf.act!==1, stuck=false;
     if(cf.act===3){ a.c=MID-CL/2; b.c=MID+CL/2; }
@@ -696,8 +698,8 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     function vAt(k,t){ var i=idx(r,t); return k==="A"?r.vA[i]:r.vB[i]; }
     if(tc===null){ out.ok=false; out.why=cf.act===1?"The cart never reached the force sensor.":"The carts never met."; return out; }
     function aft(k){ var e=after(k); if(e) return {v:readV(e),e:e}; var v=vAt(k,tc+0.06);
-      if(Math.abs(v)<0.06){ out.notes.push((k==="A"?"Cart A":"Cart B")+(Math.abs(v)<0.003?" stopped":" barely moved")+" after the "+(cf.act===3?"release":"collision")+", so it never reached a gate: recorded as 0."); return {v:0,e:null}; }
-      out.ok=false; out.why=(k==="A"?"Cart A":"Cart B")+" moved off without passing a gate after the "+(cf.act===3?"release":"collision")+"."; return {v:null}; }
+      if(Math.abs(v)<0.06){ out.notes.push((k==="A"?"Cart A":"Cart B")+(Math.abs(v)<0.003?" stopped":" barely moved")+" after the "+(cf.act===3?"release":cf.act===1?"bounce":"collision")+", so it never reached a gate: recorded as 0."); return {v:0,e:null}; }
+      out.ok=false; out.why=(k==="A"?"Cart A":"Cart B")+" moved off without passing a gate after the "+(cf.act===3?"release":cf.act===1?"bounce":"collision")+"."; return {v:null}; }
     function bef(k){ if(cf.act===3) return {v:0}; if(k==="B"&&cf.mode==="park") return {v:0}; var e=before(k); if(e) return {v:readV(e),e:e};
       out.ok=false; out.why=(k==="A"?"Cart A":"Cart B")+" was moving but didn't pass a gate before the collision."; return {v:null}; }
     if(cf.act===1){
@@ -1734,7 +1736,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   }
   function barsChosen(){
     return LOCS.map(function(L0){ var sel=(R.bars||{})[L0[0]]||{};
-      return L0[1]+" ("+L0[2].toLowerCase()+"): "+STORES.map(function(st){ var v=sel[st[0]]; return st[2]+" "+(v===undefined?"?":levelName(v)); }).join(", "); });
+      return L0[1]+" ("+(L0[2].charAt(0).toLowerCase()+L0[2].slice(1))+"): "+STORES.map(function(st){ var v=sel[st[0]]; return st[2]+" "+(v===undefined?"?":levelName(v)); }).join(", "); });
   }
   function barsDone(){ return LOCS.every(function(L0){ var sel=(R.bars||{})[L0[0]]||{}; return STORES.every(function(st){ return sel[st[0]]!==undefined; }); }); }
 
