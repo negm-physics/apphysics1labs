@@ -355,6 +355,19 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 @media print{.homebtn{display:none}}
 @media (max-width:560px){.hdleft{display:contents}.hdleft .eyebrow{order:3;flex-basis:100%}}
 </style>
+
+<style id="ownCss">
+.ownbox{margin:10px 0;padding:12px 14px;border:1.5px solid var(--accent,#0e7489);border-radius:12px;background:color-mix(in srgb,var(--accent,#0e7489) 6%,transparent)}
+.ownbox h4{margin:0 0 4px;font-size:1rem}
+.ownfields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px;margin:8px 0}
+.ownf{display:flex;flex-direction:column;gap:3px;font-size:.85rem}
+.ownf em{font-style:normal;opacity:.7}
+.ownf input,.ownf select{font:inherit;font-size:1rem;padding:7px 9px;border:1px solid var(--line,#c9d3dd);border-radius:8px;background:var(--bg,#fff);color:inherit;min-width:0}
+.ownmsg{font-size:.85rem;margin:6px 0 0;opacity:.85}
+.ownmsg.bad{color:#b4321f;opacity:1;font-weight:600}
+tr.own td:first-child::after{content:" ✎";color:var(--accent,#0e7489);font-weight:700}
+tr.own{background:color-mix(in srgb,var(--accent,#0e7489) 7%,transparent)}
+</style><!--ownCss-->
 </head>
 <body>
 <div class="wrap" id="wrap" data-phase="do">
@@ -780,7 +793,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   Array.prototype.forEach.call(document.querySelectorAll("[data-act]"),function(b){ b.addEventListener("click",function(){ setAct(+b.dataset.act); }); });
 
   // ---------- data ----------
-  function matches(r){ if(s.act===1) return r.li===s.li; if(s.act===2) return r.bob===s.bob&&r.th===s.ang; return true; }
+  function matches(r){ if(r&&r.own) return true; if(s.act===1) return r.li===s.li; if(s.act===2) return r.bob===s.bob&&r.th===s.ang; return true; }
   function rows(){ return data[s.act].filter(matches); }
   function renderTable(){
     if(typeof examDataChanged==="function") setTimeout(examDataChanged,0);
@@ -2063,6 +2076,80 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   }
   $("themeBtn").addEventListener("click",function(){ setTheme(THEME==="dark"?"light":"dark"); });
   refreshTiles(); setAct(1); resize(); setTheme(THEME); requestAnimationFrame(loop);
+  // ===== OWN SPEC BEGIN =====
+  var OWN={
+    act:function(){ return s.act; }, partName:function(a){ return ["","Part I: what affects the period?","Part II: period and length","Part III: mass on a spring"][a]; },
+    data:function(){ return data[s.act]; }, push:function(r){ data[s.act].push(r); },
+    keepOwn:function(){ data[s.act]=data[s.act].filter(function(r){return r.own;}); },
+    parts:{
+      1:{note:"At home: a nut, a bottle of water or the phone in a sock on a string. phyphox's Pendulum experiment gives the period directly (type 1 swing and the period), or time 10 swings with any stopwatch. Change the mass, then the release angle, keeping L the same.",
+         fields:[{k:"m",label:"Mass m",unit:"kg",min:0.001,max:20},{k:"th",label:"Release angle θ₀",unit:"°",min:1,max:90,def:10},{k:"L",label:"Length L to the centre",unit:"cm",min:1,max:1000,keep:true},{k:"n",label:"Number of swings timed",min:1,max:200,def:10,keep:true},{k:"t",label:"Time for those swings",unit:"s",min:0.01,max:600}],
+         make:function(v){ var T=v.t/v.n; return {act:1,bob:-1,m:v.m,h:0,li:s.li,Ls:v.L/100,L:v.L/100,th:v.th,T:T,t10:10*T,method:"own"}; }},
+      2:{note:"At home: the same pendulum with different string lengths, from about 0.3 m to 1.5 m. Measure L from where the string is held to the centre of the object.",
+         fields:[{k:"L",label:"Length L to the centre",unit:"cm",min:1,max:1000},{k:"m",label:"Mass m",unit:"kg",min:0.001,max:20,keep:true},{k:"th",label:"Release angle θ₀",unit:"°",min:1,max:90,def:10,keep:true},{k:"n",label:"Number of swings timed",min:1,max:200,def:10,keep:true},{k:"t",label:"Time for those swings",unit:"s",min:0.01,max:600}],
+         make:function(v){ var T=v.t/v.n; return {act:2,bob:-1,m:v.m,h:0,li:s.li,Ls:v.L/100,L:v.L/100,th:v.th,T:T,t10:10*T,method:"own"}; }},
+      3:{note:"At home: a spring, a chain of rubber bands or a bungee cord, with a bag you add coins to (or the phone in the bag: phyphox's Spring experiment gives the period). Measure how far it stretches when the mass is hung, then time the bounces.",
+         fields:[{k:"m",label:"Hanging mass m",unit:"kg",min:0.001,max:20},{k:"dy",label:"Stretch Δy when hung",unit:"cm",min:0,max:500},{k:"n",label:"Number of bounces timed",min:1,max:200,def:10,keep:true},{k:"t",label:"Time for those bounces",unit:"s",min:0.01,max:600}],
+         make:function(v){ var T=v.t/v.n; return {act:3,pcs:0,m:v.m,amp:0,dy:v.dy/100,T:T,t10:10*T,method:"own"}; }}
+    }
+  };
+  // ===== OWN DATA v1: type in measurements from a real experiment =====
+  (function(){
+    var O=OWN, sb=$("sampleBtn"); if(!sb) return;
+    var bar=sb.parentNode, btn=document.createElement("button");
+    btn.type="button"; btn.id="ownBtn"; btn.className="primary"; btn.setAttribute("aria-expanded","false"); btn.textContent="✎ Type in my own data";
+    bar.insertBefore(btn,bar.firstChild);
+    var box=document.createElement("div"); box.id="ownBox"; box.className="ownbox"; box.hidden=true;
+    bar.parentNode.insertBefore(box,bar.nextSibling);
+    function act(){ return O.act(); }
+    function spec(){ return O.parts[act()]; }
+    var kept={};
+    function num(v){ if(v==null) return NaN; v=String(v).trim().replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}).replace("٫",".").replace(",","."); return v===""?NaN:+v; }
+    function field(f){
+      var id="own_"+f.k, val=kept[act()+f.k]!=null?kept[act()+f.k]:(f.def!=null?f.def:"");
+      if(f.opts) return '<label class="ownf"><span>'+f.label+'</span><select id="'+id+'">'+f.opts.map(function(o){ return '<option value="'+o[0]+'"'+(String(o[0])===String(val)?' selected':'')+'>'+o[1]+'</option>'; }).join("")+'</select></label>';
+      return '<label class="ownf"><span>'+f.label+(f.unit?' <em>('+f.unit+')</em>':'')+(f.opt?' <em>optional</em>':'')+'</span><input id="'+id+'" type="text" inputmode="decimal" autocomplete="off" value="'+val+'"'+(f.ph?' placeholder="'+f.ph+'"':'')+'></label>';
+    }
+    function render(){
+      var p=spec(); if(!p){ box.innerHTML='<p class="note">This part has no table to type into.</p>'; return; }
+      var own=O.data().filter(function(r){return r.own;}).length, sim=O.data().length-own;
+      box.innerHTML='<h4>Your own measurements'+(O.partName?' · '+O.partName(act()):'')+'</h4><p class="note">'+p.note+'</p>'+
+        '<div class="ownfields">'+p.fields.map(field).join("")+'</div>'+
+        '<div class="btns"><button type="button" class="primary" id="ownAdd">Add this row</button>'+(sim?'<button type="button" id="ownSim">Remove the simulation\'s '+sim+' row'+(sim>1?'s':'')+'</button>':'')+'<button type="button" id="ownClose">Close</button></div>'+
+        '<p class="ownmsg" id="ownMsg" role="status">'+(own?'You have typed in '+own+' row'+(own>1?'s':'')+' for this part (marked ✎ in the table). They are always on the graph and go into the report like any other row.':'Your rows are marked ✎ in the table, always shown on the graph, and go into the report like any other row.')+'</p>';
+      $("ownAdd").addEventListener("click",add);
+      if($("ownSim")) $("ownSim").addEventListener("click",function(){ O.keepOwn(); refresh(); render(); msg("Removed the simulation's rows. Only your own measurements are left in this part."); });
+      $("ownClose").addEventListener("click",function(){ toggle(false); });
+      Array.prototype.forEach.call(box.querySelectorAll("input"),function(inp){ inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); add(); } }); });
+    }
+    function msg(t,bad){ var m=$("ownMsg"); if(m){ m.textContent=t; m.className="ownmsg"+(bad?" bad":""); } }
+    function add(){
+      var p=spec(), v={}, bad=null;
+      p.fields.forEach(function(f){
+        if(bad) return; var el=$("own_"+f.k);
+        if(f.opts){ v[f.k]=el.value; return; }
+        var x=num(el.value);
+        if(isNaN(x)){ if(f.opt){ v[f.k]=null; return; } bad="Type a number for "+f.label.toLowerCase()+"."; el.focus(); return; }
+        if(f.min!=null&&x<f.min || f.max!=null&&x>f.max){ bad=f.label+" should be between "+f.min+" and "+f.max+(f.unit?" "+f.unit:"")+". Check the unit."; el.focus(); return; }
+        v[f.k]=x;
+      });
+      if(bad){ msg(bad,true); return; }
+      var r=p.make(v); if(typeof r==="string"){ msg(r,true); return; }
+      r.own=true; O.push(r);
+      p.fields.forEach(function(f){ if(f.keep||f.opts) kept[act()+f.k]=$("own_"+f.k).value; });
+      refresh(); render();
+      var first=p.fields.filter(function(f){return !f.keep&&!f.opts;})[0]; if(first&&$("own_"+first.k)) $("own_"+first.k).focus();
+      var nown=O.data().filter(function(x){return x.own;}).length; msg("Row "+nown+" added (✎ in the table). "+(p.after?p.after(r)+" ":"")+(nown<5?"Add "+(5-nown)+" more for a good graph.":"Check the graph: choose axes that give a straight line."));
+    }
+    function refresh(){ renderTable(); drawPlot(); if(typeof refreshTheory==="function") refreshTheory(); if(typeof examDataChanged==="function") setTimeout(examDataChanged,0); }
+    function toggle(on){ box.hidden=!on; btn.setAttribute("aria-expanded",on); if(on){ render(); var i=box.querySelector("input"); if(i) i.focus(); } }
+    btn.addEventListener("click",function(){ toggle(box.hidden); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-act],[data-part]"),function(b){ if(b.closest(".actbar,.acts,#acts,.parts,nav")||b.tagName==="BUTTON") b.addEventListener("click",function(){ setTimeout(function(){ if(!box.hidden) render(); },0); }); });
+    // mark typed-in rows in the table
+    var rt0=renderTable;
+    renderTable=function(){ rt0.apply(this,arguments); var L=O.data(), trs=$("tbody").querySelectorAll("tr"); if(trs.length!==L.length) return; L.forEach(function(r,i){ if(r.own){ trs[i].classList.add("own"); trs[i].classList.remove("off"); } }); };
+  })();
+  // ===== OWN SPEC END =====
 })();
 </script>
 </body>

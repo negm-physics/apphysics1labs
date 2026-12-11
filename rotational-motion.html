@@ -357,6 +357,19 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
 @media print{.homebtn{display:none}}
 @media (max-width:560px){.hdleft{display:contents}.hdleft .eyebrow{order:3;flex-basis:100%}}
 </style>
+
+<style id="ownCss">
+.ownbox{margin:10px 0;padding:12px 14px;border:1.5px solid var(--accent,#0e7489);border-radius:12px;background:color-mix(in srgb,var(--accent,#0e7489) 6%,transparent)}
+.ownbox h4{margin:0 0 4px;font-size:1rem}
+.ownfields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px;margin:8px 0}
+.ownf{display:flex;flex-direction:column;gap:3px;font-size:.85rem}
+.ownf em{font-style:normal;opacity:.7}
+.ownf input,.ownf select{font:inherit;font-size:1rem;padding:7px 9px;border:1px solid var(--line,#c9d3dd);border-radius:8px;background:var(--bg,#fff);color:inherit;min-width:0}
+.ownmsg{font-size:.85rem;margin:6px 0 0;opacity:.85}
+.ownmsg.bad{color:#b4321f;opacity:1;font-weight:600}
+tr.own td:first-child::after{content:" ✎";color:var(--accent,#0e7489);font-weight:700}
+tr.own{background:color-mix(in srgb,var(--accent,#0e7489) 7%,transparent)}
+</style><!--ownCss-->
 </head>
 <body>
 <div class="wrap" id="wrap" data-phase="do">
@@ -775,7 +788,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   Array.prototype.forEach.call(document.querySelectorAll("[data-act]"),function(b){ b.addEventListener("click",function(){ setAct(+b.dataset.act); }); });
 
   // ---------- data ----------
-  function matches(r){ return s.act===3 ? r.oi===s.shape : true; }
+  function matches(r){ if(r&&r.own) return true; return s.act===3 ? r.oi===s.shape : true; }
   function rows(){ return data[s.act].filter(matches); }
   function renderTable(){
     if(typeof examDataChanged==="function") setTimeout(examDataChanged,0);
@@ -783,9 +796,9 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
     if(!list.length){ tb.innerHTML='<tr class="empty"><td colspan="8">No data yet. Choose the object and press Release. Each run is recorded when the object has been timed.</td></tr>'; return; }
     list.forEach(function(r,i){
       var c;
-      if(r.act===1) c=[i+1,(r.oi+1)+". "+r.name.split(" ")[0],r.m.toFixed(3),(r.r*100).toFixed(1),r.method==="gate"?r.t.toFixed(3):r.t.toFixed(2),r.v.toFixed(3)];
-      else if(r.act===2) c=[i+1,SHAPES[r.oi].short,fmtK(r.k),r.method==="gate"?r.t.toFixed(3):r.t.toFixed(2),r.v.toFixed(3),(r.v*r.v).toFixed(3)];
-      else c=[i+1,r.d.toFixed(2),r.h.toFixed(3),r.td!=null?r.td.toFixed(3):"—",r.method==="gate"?r.t.toFixed(3):r.t.toFixed(2),r.v.toFixed(3),(r.v*r.v).toFixed(3)];
+      if(r.act===1) c=[i+1,(r.own?"✎ "+r.name:(r.oi+1)+". "+r.name.split(" ")[0]),r.m.toFixed(3),(r.r*100).toFixed(1),r.t==null?"—":r.method==="gate"?r.t.toFixed(3):r.t.toFixed(2),r.v.toFixed(3)];
+      else if(r.act===2) c=[i+1,SHAPES[r.oi].short,fmtK(r.k),r.t==null?"—":r.method==="gate"?r.t.toFixed(3):r.t.toFixed(2),r.v.toFixed(3),(r.v*r.v).toFixed(3)];
+      else c=[i+1,r.d.toFixed(2),r.h.toFixed(3),r.td!=null?r.td.toFixed(3):"—",r.t==null?"—":r.method==="gate"?r.t.toFixed(3):r.t.toFixed(2),r.v.toFixed(3),(r.v*r.v).toFixed(3)];
       var tr=document.createElement("tr"); if(!matches(r)) tr.className="off";
       tr.innerHTML=c.map(function(x,j){ return '<td'+(j===1&&r.act!==3?'':' class="num"')+'>'+x+'</td>'; }).join("")+'<td><button type="button" class="del" data-i="'+i+'" aria-label="Delete row '+(i+1)+'">Delete</button></td>';
       tb.appendChild(tr);
@@ -1685,7 +1698,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   function tableFor(act,c){
     var head=act===1?["#","Cylinder","m (kg)","r (m)","t (s)","v (m/s)"]:act===2?["#","Object","k","1/(1 + k)","t (s)","v (m/s)","v² (m²/s²)"]:["#","d (m)","h (m)","t down (s)","t (s)","v (m/s)","v² (m²/s²)"];
     return {head:head, body:c.rows.map(function(r,i){
-      var tt=r.method==="gate"?r.t.toFixed(3):r.t.toFixed(2);
+      var tt=r.t==null?"—":r.method==="gate"?r.t.toFixed(3):r.t.toFixed(2);
       if(act===1) return [i+1,(r.oi+1)+". "+r.name,r.m.toFixed(3),r.r.toFixed(3),tt,r.v.toFixed(3)];
       if(act===2) return [i+1,SHAPES[r.oi].short,fmtK(r.k),(1/(1+r.k)).toFixed(3),tt,r.v.toFixed(3),(r.v*r.v).toFixed(3)];
       return [i+1,r.d.toFixed(2),r.h.toFixed(3),r.td!=null?r.td.toFixed(3):"—",tt,r.v.toFixed(3),(r.v*r.v).toFixed(3)]; })};
@@ -1702,7 +1715,7 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   function uncLines(){
     var out=[];
     [1,2,3].forEach(function(a){
-      var c=R.caps[a]; if(!c) return; var tag=ACTNAME[a].split(":")[0], ts=c.rows.map(function(r){return r.t;}), tmin=Math.min.apply(null,ts);
+      var c=R.caps[a]; if(!c) return; var tag=ACTNAME[a].split(":")[0], ts=c.rows.filter(function(r){return r.t!=null;}).map(function(r){return r.t;}), tmin=ts.length?Math.min.apply(null,ts):0; if(!ts.length){ out.push(tag+": your own measurements: list the uncertainty of your own timing and length readings."); return; }
       if(c.setup.method==="gate") out.push(tag+": the photogates time to ±0.001 s, which is "+(0.001/tmin*100).toFixed(2)+"% of your shortest time between the gates ("+tmin.toFixed(3)+" s).");
       else out.push(tag+": reaction time adds about ±0.05 s at each end of a stopwatch reading. Your shortest time over 1.00 m was "+tmin.toFixed(2)+" s, so that is about "+(0.05/tmin*100).toFixed(0)+"% of the time, and of the speed.");
     });
@@ -2127,6 +2140,83 @@ html[data-theme=dark] #exSvg [fill="#0e7489"]{fill:#46b8cf}
   }
   $("themeBtn").addEventListener("click",function(){ setTheme(THEME==="dark"?"light":"dark"); });
   refreshTiles(); setAct(1); resize(); setTheme(THEME); requestAnimationFrame(loop);
+  // ===== OWN SPEC BEGIN =====
+  var OWN={
+    act:function(){ return s.act; }, partName:function(a){ return ["","Part I: mass and radius","Part II: shape","Part III: speed and height"][a]; },
+    data:function(){ return data[s.act]; }, push:function(r){ data[s.act].push(r); },
+    keepOwn:function(){ data[s.act]=data[s.act].filter(function(r){return r.own;}); },
+    parts:{}
+  };
+  (function(){
+    var shapeOpts=SHAPES.map(function(o,i){ return [i,o.short+" (k = "+fmtK(o.k)+")"]; });
+    function row(v,o,name){ var h=v.h/100; return {act:s.act,oi:v.oi==null?-1:+v.oi,name:name,kind:o.kind,m:v.m!=null?v.m:o.m,r:v.r!=null?v.r/100:o.r,k:o.k,d:v.d!=null?v.d:h/SIN,h:h,t:null,v:v.v,td:v.td!=null?v.td:null,method:"own"}; }
+    OWN.parts[1]={note:"At home: food cans or cylinders of different mass and size, rolled from the same height on a board propped on books. Time each over 1.00 m of floor after the ramp (phyphox Acoustic Stopwatch), so v = 1.00 m ÷ t, or use phyphox Roll.",
+      fields:[{k:"m",label:"Mass m",unit:"kg",min:0.001,max:50},{k:"r",label:"Radius r",unit:"cm",min:0.1,max:100},{k:"h",label:"Starting height h",unit:"cm",min:0.1,max:500,keep:true},{k:"v",label:"Speed at the bottom v",unit:"m/s",min:0.01,max:30}],
+      make:function(v){ return row(v,CYLS[2],"Your cylinder"); }};
+    OWN.parts[2]={note:"At home: a roll of tape (hoop), a ping-pong ball (hollow sphere), a full can (solid cylinder), a ball (solid sphere) and a toy car, all from the same height. Choose the shape nearest to your object.",
+      fields:[{k:"oi",label:"Shape",opts:shapeOpts},{k:"m",label:"Mass m",unit:"kg",min:0.001,max:50,opt:true},{k:"h",label:"Starting height h",unit:"cm",min:0.1,max:500,keep:true},{k:"v",label:"Speed at the bottom v",unit:"m/s",min:0.01,max:30}],
+      make:function(v){ var o=SHAPES[+v.oi]; return row(v,o,"Your "+o.short); }};
+    OWN.parts[3]={note:"At home: one object released from different distances d up your ramp. Measure the height h of each release point, the speed at the bottom, and if you like the time t down the ramp (phyphox Acoustic Stopwatch). Note: the lab's k from the time down the ramp uses its own ramp (sin θ = 0.300); for your ramp use k = g·sin θ ÷ a − 1 with your angle.",
+      fields:[{k:"oi",label:"Shape",opts:shapeOpts,keep:true},{k:"d",label:"Distance d up the ramp",unit:"m",min:0.01,max:20},{k:"h",label:"Height h of the release point",unit:"cm",min:0.1,max:500},{k:"v",label:"Speed at the bottom v",unit:"m/s",min:0.01,max:30},{k:"td",label:"Time down the ramp",unit:"s",min:0.01,max:60,opt:true}],
+      make:function(v){ var o=SHAPES[+v.oi]; return row(v,o,"Your "+o.short); }};
+  })();
+  // ===== OWN DATA v1: type in measurements from a real experiment =====
+  (function(){
+    var O=OWN, sb=$("sampleBtn"); if(!sb) return;
+    var bar=sb.parentNode, btn=document.createElement("button");
+    btn.type="button"; btn.id="ownBtn"; btn.className="primary"; btn.setAttribute("aria-expanded","false"); btn.textContent="✎ Type in my own data";
+    bar.insertBefore(btn,bar.firstChild);
+    var box=document.createElement("div"); box.id="ownBox"; box.className="ownbox"; box.hidden=true;
+    bar.parentNode.insertBefore(box,bar.nextSibling);
+    function act(){ return O.act(); }
+    function spec(){ return O.parts[act()]; }
+    var kept={};
+    function num(v){ if(v==null) return NaN; v=String(v).trim().replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}).replace("٫",".").replace(",","."); return v===""?NaN:+v; }
+    function field(f){
+      var id="own_"+f.k, val=kept[act()+f.k]!=null?kept[act()+f.k]:(f.def!=null?f.def:"");
+      if(f.opts) return '<label class="ownf"><span>'+f.label+'</span><select id="'+id+'">'+f.opts.map(function(o){ return '<option value="'+o[0]+'"'+(String(o[0])===String(val)?' selected':'')+'>'+o[1]+'</option>'; }).join("")+'</select></label>';
+      return '<label class="ownf"><span>'+f.label+(f.unit?' <em>('+f.unit+')</em>':'')+(f.opt?' <em>optional</em>':'')+'</span><input id="'+id+'" type="text" inputmode="decimal" autocomplete="off" value="'+val+'"'+(f.ph?' placeholder="'+f.ph+'"':'')+'></label>';
+    }
+    function render(){
+      var p=spec(); if(!p){ box.innerHTML='<p class="note">This part has no table to type into.</p>'; return; }
+      var own=O.data().filter(function(r){return r.own;}).length, sim=O.data().length-own;
+      box.innerHTML='<h4>Your own measurements'+(O.partName?' · '+O.partName(act()):'')+'</h4><p class="note">'+p.note+'</p>'+
+        '<div class="ownfields">'+p.fields.map(field).join("")+'</div>'+
+        '<div class="btns"><button type="button" class="primary" id="ownAdd">Add this row</button>'+(sim?'<button type="button" id="ownSim">Remove the simulation\'s '+sim+' row'+(sim>1?'s':'')+'</button>':'')+'<button type="button" id="ownClose">Close</button></div>'+
+        '<p class="ownmsg" id="ownMsg" role="status">'+(own?'You have typed in '+own+' row'+(own>1?'s':'')+' for this part (marked ✎ in the table). They are always on the graph and go into the report like any other row.':'Your rows are marked ✎ in the table, always shown on the graph, and go into the report like any other row.')+'</p>';
+      $("ownAdd").addEventListener("click",add);
+      if($("ownSim")) $("ownSim").addEventListener("click",function(){ O.keepOwn(); refresh(); render(); msg("Removed the simulation's rows. Only your own measurements are left in this part."); });
+      $("ownClose").addEventListener("click",function(){ toggle(false); });
+      Array.prototype.forEach.call(box.querySelectorAll("input"),function(inp){ inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); add(); } }); });
+    }
+    function msg(t,bad){ var m=$("ownMsg"); if(m){ m.textContent=t; m.className="ownmsg"+(bad?" bad":""); } }
+    function add(){
+      var p=spec(), v={}, bad=null;
+      p.fields.forEach(function(f){
+        if(bad) return; var el=$("own_"+f.k);
+        if(f.opts){ v[f.k]=el.value; return; }
+        var x=num(el.value);
+        if(isNaN(x)){ if(f.opt){ v[f.k]=null; return; } bad="Type a number for "+f.label.toLowerCase()+"."; el.focus(); return; }
+        if(f.min!=null&&x<f.min || f.max!=null&&x>f.max){ bad=f.label+" should be between "+f.min+" and "+f.max+(f.unit?" "+f.unit:"")+". Check the unit."; el.focus(); return; }
+        v[f.k]=x;
+      });
+      if(bad){ msg(bad,true); return; }
+      var r=p.make(v); if(typeof r==="string"){ msg(r,true); return; }
+      r.own=true; O.push(r);
+      p.fields.forEach(function(f){ if(f.keep||f.opts) kept[act()+f.k]=$("own_"+f.k).value; });
+      refresh(); render();
+      var first=p.fields.filter(function(f){return !f.keep&&!f.opts;})[0]; if(first&&$("own_"+first.k)) $("own_"+first.k).focus();
+      var nown=O.data().filter(function(x){return x.own;}).length; msg("Row "+nown+" added (✎ in the table). "+(p.after?p.after(r)+" ":"")+(nown<5?"Add "+(5-nown)+" more for a good graph.":"Check the graph: choose axes that give a straight line."));
+    }
+    function refresh(){ renderTable(); drawPlot(); if(typeof refreshTheory==="function") refreshTheory(); if(typeof examDataChanged==="function") setTimeout(examDataChanged,0); }
+    function toggle(on){ box.hidden=!on; btn.setAttribute("aria-expanded",on); if(on){ render(); var i=box.querySelector("input"); if(i) i.focus(); } }
+    btn.addEventListener("click",function(){ toggle(box.hidden); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-act],[data-part]"),function(b){ if(b.closest(".actbar,.acts,#acts,.parts,nav")||b.tagName==="BUTTON") b.addEventListener("click",function(){ setTimeout(function(){ if(!box.hidden) render(); },0); }); });
+    // mark typed-in rows in the table
+    var rt0=renderTable;
+    renderTable=function(){ rt0.apply(this,arguments); var L=O.data(), trs=$("tbody").querySelectorAll("tr"); if(trs.length!==L.length) return; L.forEach(function(r,i){ if(r.own){ trs[i].classList.add("own"); trs[i].classList.remove("off"); } }); };
+  })();
+  // ===== OWN SPEC END =====
 })();
 </script>
 </body>
