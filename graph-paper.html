@@ -467,14 +467,24 @@ $("intShow").addEventListener("click",function(){ var R=readings(), E=lineEq(); 
 function renderEq(){ var E=lineEq(); if(!E||!/good/.test($("slopeMsg").className)){ $("eqn").textContent=""; return; } var yl=S.yl||"y", xl=S.xl||"x", b=isFinite(num($("yiIn").value))&&/good/.test($("intMsg").className)?num($("yiIn").value):null, m=num($("slopeIn").value);
   $("eqn").textContent="Your line:  "+yl+" = "+sig(m)+" "+xl+(b==null?" + b":(b<0?" − "+sig(-b):" + "+sig(b))); }
 
+// ---------- saving files: Claude's downloads inside the artifact viewer, a normal download elsewhere ----------
+var DL=null;
+function getDL(){ if(DL) return Promise.resolve(DL);
+  try{ if(window.claude&&window.claude.use) return window.claude.use("downloads").then(function(ns){ DL=ns; return ns; }); }catch(e){}
+  DL={save:function(o){ return new Promise(function(res,rej){ try{ var url=URL.createObjectURL(o.data), a=document.createElement("a"); a.href=url; a.download=o.filename; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },4000); res({status:"downloaded"}); }catch(e){ rej(e); } }); }};
+  return Promise.resolve(DL); }
+function saveFile(name,blob){ getDL().then(function(ns){ return ns.save({filename:name,data:blob}); }).catch(function(){ alert("Your browser blocked the download."); }); }
+getDL().catch(function(){});
+function fileBase(d){ return (S.title||d).replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")||d; }
+
 // ---------- export, example, new ----------
 $("pngBtn").addEventListener("click",function(){ var pad=40, t=document.createElement("canvas"), W=G.W, H=G.H+pad+(lineEq()&&$("eqn").textContent?30:0); t.width=W*dpr; t.height=H*dpr; var g=t.getContext("2d");
   var o2=document.createElement("canvas"); o2.width=off.width; o2.height=off.height; drawScene(o2.getContext("2d"),true);
   g.fillStyle="#fff"; g.fillRect(0,0,t.width,t.height); g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle="#18212d"; g.font="600 15px 'IBM Plex Sans',sans-serif"; g.textAlign="center"; g.fillText(S.title||(lab("y")+" against "+lab("x")),W/2,26);
   g.setTransform(1,0,0,1,0,pad*dpr); g.drawImage(o2,0,0); g.setTransform(dpr,0,0,dpr,0,0); if($("eqn").textContent){ g.font="600 13px 'IBM Plex Sans',sans-serif"; g.fillText($("eqn").textContent,W/2,G.H+pad+20); }
-  try{ var a=document.createElement("a"); a.download=(S.title||"graph").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".png"; a.href=t.toDataURL("image/png"); document.body.appendChild(a); a.click(); a.remove(); }catch(e){ alert("Your browser blocked the download."); } });
+  t.toBlob(function(bl){ if(bl) saveFile(fileBase("graph")+".png",bl); },"image/png"); });
 $("csvBtn").addEventListener("click",function(){ var csv=lab("x")+","+lab("y")+"\n"+S.pts.map(function(p){return p.x+","+p.y;}).join("\n")+"\n";
-  try{ var a=document.createElement("a"); a.download=(S.title||"graph-data").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".csv"; a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv); document.body.appendChild(a); a.click(); a.remove(); }catch(e){ alert("Your browser blocked the download."); } });
+  saveFile(fileBase("graph-data")+".csv",new Blob(["\ufeff"+csv],{type:"text/csv"})); });
 $("printBtn").addEventListener("click",function(){ window.print(); });
 $("exampleBtn").addEventListener("click",function(){ snapshot(); S.title="Speed squared against starting height (solid sphere)"; S.xl="h"; S.xu="m"; S.yl="v²"; S.yu="m²/s²"; S.x0="0"; S.xs="1"; S.y0="0"; S.ys="1"; S.line=null; S.sp=[]; S.lsq=false;
   S.pts=[[0.06,0.817],[0.09,1.234],[0.12,1.669],[0.15,2.088],[0.18,2.487],[0.21,2.931],[0.24,3.331],[0.27,3.729],[0.30,4.133],[0.33,4.528]].map(function(q){return {x:q[0],y:q[1]};});
