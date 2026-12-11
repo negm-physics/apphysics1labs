@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Graph Paper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--text:#18212d;--muted:#5b6879;--line:#d6dde4;--accent:#0e7489;--accent2:#e7a531;--good:#1d8f50;--bad:#b4321f;--paper:#fffef9;--minor:#cfe3ea;--major:#8fbccb;--pt:#18212d;--stud:#2563c9;--lsq:#d9822b;--slope:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#10161e;--card:#18212c;--text:#e8edf3;--muted:#9aa8b8;--line:#2c3846;--accent:#3fb3c9;--paper:#fbfaf3}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+header{padding:16px 18px 6px;max-width:1240px;margin:0 auto}
+header h1{margin:0;font-size:1.45rem}
+header p{margin:4px 0 0;color:var(--muted);font-size:.93rem}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:16px;max-width:1240px;margin:0 auto;padding:10px 18px 30px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:1fr;padding:8px 10px 30px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.graphcard{position:sticky;top:8px}
+@media (max-width:860px){.graphcard{position:static}}
+.gtitle{font-weight:600;text-align:center;margin:2px 0 6px;min-height:1.3em}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.modes button{flex:1 1 0;min-width:70px}
+button{font:inherit;font-size:.92rem;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:default}
+#paper{display:block;width:100%;border-radius:8px;border:1px solid var(--line);background:var(--paper)}
+.readout{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:500 .88rem "IBM Plex Mono",monospace;color:var(--muted);margin-top:6px}
+.warn{color:var(--bad);font-weight:600}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{flex:1 1 0;padding:8px 6px;font-size:.86rem;line-height:1.2}
+.tabs button small{display:block;opacity:.8;font-size:.75rem}
+.step[hidden]{display:none}
+h2{font-size:1.05rem;margin:2px 0 8px}
+h3{font-size:.95rem;margin:12px 0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:.84rem;color:var(--muted)}
+label.f span b{color:var(--text)}
+input[type=text],select,textarea{font:inherit;font-size:1rem;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);width:100%;min-width:0}
+textarea{font:500 .88rem "IBM Plex Mono",monospace;min-height:90px}
+.note{font-size:.86rem;color:var(--muted);margin:6px 0}
+.msg{margin:8px 0;padding:9px 11px;border-radius:10px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:.9rem}
+.msg.good{background:color-mix(in srgb,var(--good) 13%,transparent)}
+.msg.bad{background:color-mix(in srgb,var(--bad) 11%,transparent)}
+.msg:empty{display:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:left}
+td input{padding:5px 7px;font-size:.95rem}
+tr.sel td{background:color-mix(in srgb,var(--accent2) 22%,transparent)}
+tr.off td{color:var(--bad)}
+.del{padding:5px 8px;font-size:.8rem}
+.tw{max-height:260px;overflow:auto}
+.chk{display:flex;align-items:center;gap:7px;font-size:.88rem;margin:6px 0}
+.work{font:500 .9rem "IBM Plex Mono",monospace;white-space:pre-wrap;background:color-mix(in srgb,var(--text) 5%,transparent);padding:9px 11px;border-radius:10px;margin:6px 0}
+.work:empty{display:none}
+.eq{font-size:1.05rem;font-weight:600;text-align:center;padding:8px;border:1.5px dashed var(--accent);border-radius:10px;margin:8px 0}
+.eq:empty{display:none}
+details summary{cursor:pointer;font-size:.9rem;color:var(--accent);margin:6px 0}
+footer{max-width:1240px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font-size:.82rem}
+@media print{.layout{display:block}.panel,.modes,header p,footer,.readout{display:none}.graphcard{border:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Smart Graph Paper</h1>
+  <p>Label your axes, choose a scale, plot your points with a finger, a pen or by typing them, draw your own best-fit line, then find its slope and intercepts. Help is there when you ask for it.</p>
+</header>
+<div class="layout">
+  <section class="card graphcard" aria-label="Graph paper">
+    <div class="gtitle" id="gTitle"></div>
+    <div class="modes" role="group" aria-label="What a touch on the paper does">
+      <button type="button" data-mode="look" aria-pressed="false" title="Scroll the page; touching the paper does nothing">✋ Scroll</button>
+      <button type="button" data-mode="points" aria-pressed="true" title="Tap to place a point; drag a point to move it">● Points</button>
+      <button type="button" data-mode="line" aria-pressed="false" title="Drag across the paper to draw your best-fit line">╱ Line</button>
+      <button type="button" data-mode="slope" aria-pressed="false" title="Tap two places on your line to read them">△ Slope</button>
+    </div>
+    <canvas id="paper" aria-label="Graph paper. Use the points table to add points with the keyboard."></canvas>
+    <div class="readout"><span id="readout">Tap the paper to place a point.</span><span id="offWarn" class="warn"></span></div>
+    <div class="btns">
+      <button type="button" id="undoBtn" disabled>↶ Undo</button>
+      <button type="button" id="pngBtn">Download picture</button>
+      <button type="button" id="csvBtn">Download data (CSV)</button>
+      <button type="button" id="printBtn" class="ghost">Print</button>
+    </div>
+  </section>
+
+  <section class="card panel" aria-label="Steps">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-step="1" aria-pressed="true">1. Axes<small>labels, scale</small></button>
+      <button type="button" role="tab" data-step="2" aria-pressed="false">2. Points<small>plot data</small></button>
+      <button type="button" role="tab" data-step="3" aria-pressed="false">3. Line<small>best fit</small></button>
+      <button type="button" role="tab" data-step="4" aria-pressed="false">4. Slope<small>and intercepts</small></button>
+    </div>
+
+    <div class="step" id="step1">
+      <h2>Label the axes and choose a scale</h2>
+      <label class="f"><span>Title of the graph</span><input type="text" id="title" placeholder="e.g. Speed squared against starting height"></label>
+      <h3>Horizontal axis (x): the independent variable</h3>
+      <div class="grid2">
+        <label class="f"><span>Quantity</span><input type="text" id="xl" placeholder="e.g. h"></label>
+        <label class="f"><span>Unit</span><input type="text" id="xu" placeholder="e.g. m"></label>
+      </div>
+      <h3>Vertical axis (y): the dependent variable</h3>
+      <div class="grid2">
+        <label class="f"><span>Quantity</span><input type="text" id="yl" placeholder="e.g. v²"></label>
+        <label class="f"><span>Unit</span><input type="text" id="yu" placeholder="e.g. m²/s²"></label>
+      </div>
+      <h3>Scale</h3>
+      <p class="note">Each big square is 10 small squares. Choose easy steps: each big square worth 1, 2 or 5 (or 10, 0.1, 0.02, 0.5…), so every small square is easy to read.</p>
+      <div class="grid2">
+        <label class="f"><span>x axis starts at</span><input type="text" id="x0" inputmode="decimal"></label>
+        <label class="f"><span>Each big square across =</span><input type="text" id="xs" inputmode="decimal"></label>
+        <label class="f"><span>y axis starts at</span><input type="text" id="y0" inputmode="decimal"></label>
+        <label class="f"><span>Each big square up =</span><input type="text" id="ys" inputmode="decimal"></label>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <label class="f"><span>Paper size (big squares)</span><select id="paperSize"><option value="10x10">10 × 10</option><option value="12x8">12 across × 8 up</option><option value="8x12">8 across × 12 up</option><option value="16x12">16 across × 12 up</option></select></label>
+      </div>
+      <div class="btns"><button type="button" id="scaleCheck">Check my scale</button><button type="button" id="scaleHelp">Help me choose a scale</button></div>
+      <div class="msg" id="scaleMsg"></div>
+      <div class="btns"><button type="button" class="primary" data-go="2">Next: plot the points →</button></div>
+    </div>
+
+    <div class="step" id="step2" hidden>
+      <h2>Plot your points</h2>
+      <p class="note"><b>With a finger or a pen:</b> choose ● Points and tap the paper. Keep your finger down and slide to adjust: a magnifier shows exactly where the point will go. Drag a point to move it; tap it to select it.<br><b>By typing:</b> enter the coordinates below.</p>
+      <label class="chk"><input type="checkbox" id="snap" checked> Snap points to the small squares</label>
+      <div class="grid3">
+        <label class="f"><span id="addXL">x</span><input type="text" id="addX" inputmode="decimal"></label>
+        <label class="f"><span id="addYL">y</span><input type="text" id="addY" inputmode="decimal"></label>
+        <label class="f"><span>&nbsp;</span><button type="button" class="primary" id="addBtn">Add point</button></label>
+      </div>
+      <div class="tw"><table><thead><tr><th>#</th><th id="thX">x</th><th id="thY">y</th><th></th></tr></thead><tbody id="ptBody"></tbody></table></div>
+      <div class="btns"><button type="button" id="delSel" disabled>Delete selected point</button><button type="button" id="clearPts">Delete all points</button></div>
+      <details><summary>Paste data from a spreadsheet or a virtual lab</summary>
+        <p class="note">Paste rows of numbers (from the lab's "Copy table" button, a spreadsheet or a list). Then choose which column is x and which is y.</p>
+        <textarea id="pasteBox" placeholder="0.06	0.817&#10;0.09	1.234"></textarea>
+        <div class="grid3" style="margin-top:6px"><label class="f"><span>x column</span><select id="pxCol"></select></label><label class="f"><span>y column</span><select id="pyCol"></select></label><label class="f"><span>&nbsp;</span><button type="button" id="pasteBtn">Add these points</button></label></div>
+      </details>
+      <div class="msg" id="ptMsg"></div>
+      <div class="btns"><button type="button" data-go="1">← Axes</button><button type="button" class="primary" data-go="3">Next: best-fit line →</button></div>
+    </div>
+
+    <div class="step" id="step3" hidden>
+      <h2>Draw your own best-fit line</h2>
+      <p class="note">Choose ╱ Line, then drag across the paper to draw a straight line. Drag either round handle to adjust it. A best-fit line follows the trend of all the points: it doesn't have to go through any of them, or through the origin.</p>
+      <div class="btns"><button type="button" id="h1">Help 1: tips</button><button type="button" id="h2">Help 2: check my line</button><button type="button" id="h3">Help 3: show the computer's line</button></div>
+      <div class="msg" id="lineMsg"></div>
+      <div class="btns"><button type="button" id="clearLine">Erase my line</button></div>
+      <div class="btns"><button type="button" data-go="2">← Points</button><button type="button" class="primary" data-go="4">Next: slope →</button></div>
+    </div>
+
+    <div class="step" id="step4" hidden>
+      <h2>Find the slope and the intercepts of your line</h2>
+      <h3>a. Choose two points on your line</h3>
+      <p class="note">Choose △ Slope and tap two places on your line, far apart. Use points on the <b>line</b>, not your data points, so the slope comes from the line of best fit.</p>
+      <div class="work" id="readings"></div>
+      <h3>b. Slope = Δy ÷ Δx</h3>
+      <div class="grid2">
+        <label class="f"><span>Your slope</span><input type="text" id="slopeIn" inputmode="decimal"></label>
+        <label class="f"><span>Its unit</span><input type="text" id="slopeU" placeholder="unit of y ÷ unit of x"></label>
+      </div>
+      <div class="btns"><button type="button" class="primary" id="slopeCheck">Check my slope</button><button type="button" id="slopeShow">Show me how</button></div>
+      <div class="msg" id="slopeMsg"></div><div class="work" id="slopeWork"></div>
+      <h3>c. Intercepts</h3>
+      <div class="grid2">
+        <label class="f"><span id="yiL">y-intercept (y when x = 0)</span><input type="text" id="yiIn" inputmode="decimal"></label>
+        <label class="f"><span id="xiL">x-intercept (x when y = 0)</span><input type="text" id="xiIn" inputmode="decimal"></label>
+      </div>
+      <div class="btns"><button type="button" class="primary" id="intCheck">Check my intercepts</button><button type="button" id="intShow">Show me how</button></div>
+      <div class="msg" id="intMsg"></div><div class="work" id="intWork"></div>
+      <div class="eq" id="eqn"></div>
+      <div class="btns"><button type="button" data-go="3">← Line</button></div>
+    </div>
+    <details><summary>More</summary>
+      <div class="btns"><button type="button" id="exampleBtn">Load example data</button><button type="button" id="newBtn">Start a new graph</button></div>
+      <p class="note">Your graph is saved on this device automatically.</p>
+    </details>
+  </section>
+</div>
+<footer>Smart Graph Paper · AP Physics 1 virtual labs. Works offline once loaded.</footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var KEY="smart-graph-paper-v1";
+var S={title:"",xl:"",xu:"",yl:"",yu:"",x0:"0",xs:"1",y0:"0",ys:"1",size:"10x10",pts:[],line:null,sp:[],snap:true,lsq:false};
+var mode="points", sel=-1, drag=null, hover=null, undo=[];
+try{ var saved=JSON.parse(localStorage.getItem(KEY)||"null"); if(saved&&saved.pts) for(var k in saved) S[k]=saved[k]; }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function snapshot(){ undo.push(JSON.stringify({pts:S.pts,line:S.line,sp:S.sp})); if(undo.length>40) undo.shift(); $("undoBtn").disabled=false; }
+$("undoBtn").addEventListener("click",function(){ if(!undo.length) return; var u=JSON.parse(undo.pop()); S.pts=u.pts; S.line=u.line; S.sp=u.sp; sel=-1; $("undoBtn").disabled=!undo.length; changed(); });
+
+// ---------- numbers ----------
+function num(v){ if(v==null) return NaN; v=String(v).trim().replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}).replace("٫",".").replace(/,/g,".").replace("−","-").replace(/\s/g,""); if(v==="") return NaN; return +v; }
+function sc(){ var x0=num(S.x0),xs=num(S.xs),y0=num(S.y0),ys=num(S.ys); var p=S.size.split("x"); return {x0:isFinite(x0)?x0:0,xs:(isFinite(xs)&&xs>0)?xs:1,y0:isFinite(y0)?y0:0,ys:(isFinite(ys)&&ys>0)?ys:1,nx:+p[0],ny:+p[1]}; }
+function decs(step){ return Math.max(0,Math.min(8,-Math.floor(Math.log10(step)+1e-9))); }
+function fmt(v,step){ var d=step?decs(step):3; var t=(+v).toFixed(d); if(/^-0\.?0*$/.test(t)) t=t.replace("-",""); return t; }
+function sig(v){ if(!isFinite(v)) return "—"; if(v===0) return "0"; var t=(+v.toPrecision(3)); return String(t); }
+function isNice(s){ var m=s/Math.pow(10,Math.floor(Math.log10(s)+1e-9)); return [1,2,2.5,5,10].some(function(n){return Math.abs(m-n)<1e-6;}); }
+function niceUp(v){ if(v<=0) return 1; var p=Math.pow(10,Math.floor(Math.log10(v))), f=[1,2,2.5,5,10]; for(var i=0;i<f.length;i++) if(f[i]*p>=v*(1-1e-9)) return f[i]*p; return 10*p; }
+function lab(axis){ var l=S[axis+"l"]||axis, u=S[axis+"u"]; return u?l+" ("+u+")":l; }
+function slopeUnit(){ var yu=S.yu.trim(), xu=S.xu.trim(); if(!yu&&!xu) return ""; if(yu===xu) return "no unit"; if(!xu) return yu; if(!yu) return "1/"+xu; return (/[\/·]/.test(yu)?"("+yu+")":yu)+"/"+(/[\/·]/.test(xu)?"("+xu+")":xu); }
+
+// ---------- geometry ----------
+var cv=$("paper"), cx=cv.getContext("2d"), off=document.createElement("canvas"), ox=off.getContext("2d"), dpr=1, G={};
+function layout(){
+  var c=sc(), w=cv.parentNode.clientWidth-24; if(w<200) w=200;
+  var ml=58, mb=46, mt=12, mr=14, cell=Math.floor(Math.min((w-ml-mr)/c.nx, (window.innerHeight*0.78-mt-mb)/c.ny, 60));
+  if(cell<16) cell=Math.floor((w-ml-mr)/c.nx);
+  var gw=cell*c.nx, gh=cell*c.ny, W=ml+gw+mr, H=mt+gh+mb;
+  dpr=window.devicePixelRatio||1; cv.style.width=W+"px"; cv.style.height=H+"px"; cv.style.maxWidth="100%";
+  [cv,off].forEach(function(k){ k.width=Math.round(W*dpr); k.height=Math.round(H*dpr); });
+  G={c:c,ml:ml,mt:mt,cell:cell,gw:gw,gh:gh,W:W,H:H};
+}
+function X(x){ return G.ml+(x-G.c.x0)/G.c.xs*G.cell; }
+function Y(y){ return G.mt+G.gh-(y-G.c.y0)/G.c.ys*G.cell; }
+function iX(px){ return G.c.x0+(px-G.ml)/G.cell*G.c.xs; }
+function iY(py){ return G.c.y0+(G.mt+G.gh-py)/G.cell*G.c.ys; }
+function snapV(v,v0,step){ return v0+Math.round((v-v0)/step)*step; }
+function inGrid(px,py,pad){ pad=pad||0; return px>=G.ml-pad&&px<=G.ml+G.gw+pad&&py>=G.mt-pad&&py<=G.mt+G.gh+pad; }
+function lineEq(){ var L=S.line; if(!L) return null; var dx=L.b.x-L.a.x; if(Math.abs(dx)<1e-12) return null; var m=(L.b.y-L.a.y)/dx; return {m:m,c:L.a.y-m*L.a.x}; }
+function lsq(){ var P=S.pts, n=P.length; if(n<2) return null; var mx=0,my=0; P.forEach(function(p){mx+=p.x;my+=p.y;}); mx/=n; my/=n; var sxy=0,sxx=0,syy=0; P.forEach(function(p){sxy+=(p.x-mx)*(p.y-my);sxx+=(p.x-mx)*(p.x-mx);syy+=(p.y-my)*(p.y-my);}); if(!sxx) return null; var m=sxy/sxx; return {m:m,c:my-m*mx,mx:mx,my:my,r2:syy?sxy*sxy/(sxx*syy):1}; }
+function clipLine(m,c){ // segment of y=mx+c inside the grid, in pixels
+  var c0=G.c, xa=c0.x0, xb=c0.x0+c0.nx*c0.xs, ya=c0.y0, yb=c0.y0+c0.ny*c0.ys, P=[];
+  [[xa,m*xa+c],[xb,m*xb+c]].forEach(function(q){ if(q[1]>=ya-1e-9&&q[1]<=yb+1e-9) P.push(q); });
+  if(Math.abs(m)>1e-12) [[(ya-c)/m,ya],[(yb-c)/m,yb]].forEach(function(q){ if(q[0]>=xa-1e-9&&q[0]<=xb+1e-9) P.push(q); });
+  if(P.length<2) return null; P.sort(function(a,b){return a[0]-b[0];}); return [P[0],P[P.length-1]];
+}
+
+// ---------- drawing ----------
+function drawScene(g,forExport){
+  var c=G.c, W=G.W, H=G.H;
+  g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  g.fillStyle="#fffef9"; g.fillRect(0,0,W,H);
+  var x1=G.ml, y1=G.mt, x2=G.ml+G.gw, y2=G.mt+G.gh, sm=G.cell/10;
+  if(sm>=3){ g.strokeStyle="#d7e8ee"; g.lineWidth=0.6; g.beginPath(); for(var i=0;i<=c.nx*10;i++){ if(i%10){ var xx=x1+i*sm; g.moveTo(xx,y1); g.lineTo(xx,y2);} } for(var j=0;j<=c.ny*10;j++){ if(j%10){ var yy=y1+j*sm; g.moveTo(x1,yy); g.lineTo(x2,yy);} } g.stroke();
+    g.strokeStyle="#b9d7e1"; g.lineWidth=0.9; g.beginPath(); for(i=5;i<c.nx*10;i+=10){ g.moveTo(x1+i*sm,y1); g.lineTo(x1+i*sm,y2);} for(j=5;j<c.ny*10;j+=10){ g.moveTo(x1,y1+j*sm); g.lineTo(x2,y1+j*sm);} g.stroke(); }
+  g.strokeStyle="#7fb2c4"; g.lineWidth=1.2; g.beginPath(); for(i=0;i<=c.nx;i++){ g.moveTo(x1+i*G.cell,y1); g.lineTo(x1+i*G.cell,y2);} for(j=0;j<=c.ny;j++){ g.moveTo(x1,y1+j*G.cell); g.lineTo(x2,y1+j*G.cell);} g.stroke();
+  // axes at zero when zero is on the paper, otherwise along the edges
+  var ax=(c.x0<=0&&c.x0+c.nx*c.xs>=0)?X(0):x1, ay=(c.y0<=0&&c.y0+c.ny*c.ys>=0)?Y(0):y2;
+  g.strokeStyle="#18212d"; g.lineWidth=2; g.beginPath(); g.moveTo(x1,ay); g.lineTo(x2,ay); g.moveTo(ax,y1); g.lineTo(ax,y2); g.stroke();
+  g.fillStyle="#18212d"; g.font="11px 'IBM Plex Sans',sans-serif"; g.textAlign="center";
+  var every=G.cell<26?2:1;
+  for(i=0;i<=c.nx;i+=every) g.fillText(fmt(c.x0+i*c.xs,c.xs),x1+i*G.cell,y2+14);
+  g.textAlign="right"; for(j=0;j<=c.ny;j+=every) g.fillText(fmt(c.y0+j*c.ys,c.ys),x1-5,y2-j*G.cell+4);
+  g.font="600 12.5px 'IBM Plex Sans',sans-serif"; g.textAlign="center"; g.fillText(lab("x"),(x1+x2)/2,H-8);
+  g.save(); g.translate(13,(y1+y2)/2); g.rotate(-Math.PI/2); g.fillText(lab("y"),0,0); g.restore();
+  // computer's line
+  var F=lsq();
+  if(S.lsq&&F){ var seg=clipLine(F.m,F.c); if(seg){ g.setLineDash([8,6]); g.strokeStyle="#d9822b"; g.lineWidth=2; g.beginPath(); g.moveTo(X(seg[0][0]),Y(seg[0][1])); g.lineTo(X(seg[1][0]),Y(seg[1][1])); g.stroke(); g.setLineDash([]); } }
+  // student's line
+  var E=lineEq();
+  if(S.line){ var L=S.line, seg2=E?clipLine(E.m,E.c):[[L.a.x,G.c.y0],[L.a.x,G.c.y0+G.c.ny*G.c.ys]];
+    if(seg2){ g.strokeStyle="#2563c9"; g.lineWidth=2.4; g.beginPath(); g.moveTo(X(seg2[0][0]),Y(seg2[0][1])); g.lineTo(X(seg2[1][0]),Y(seg2[1][1])); g.stroke(); }
+    if(!forExport&&mode==="line"){ [L.a,L.b].forEach(function(h){ g.fillStyle="rgba(37,99,201,.18)"; g.strokeStyle="#2563c9"; g.lineWidth=2; g.beginPath(); g.arc(X(h.x),Y(h.y),11,0,Math.PI*2); g.fill(); g.stroke(); }); } }
+  // slope triangle
+  if(S.sp.length&&E){ S.sp.forEach(function(p,k){ g.fillStyle="#c0392b"; g.beginPath(); g.arc(X(p.x),Y(p.y),5.5,0,Math.PI*2); g.fill(); g.font="600 11px 'IBM Plex Sans',sans-serif"; g.textAlign="left"; g.fillText("P"+(k+1),X(p.x)+8,Y(p.y)-8); });
+    if(S.sp.length===2){ var a=S.sp[0], b=S.sp[1]; if(a.x>b.x){ var t=a; a=b; b=t; }
+      g.strokeStyle="#c0392b"; g.lineWidth=1.6; g.setLineDash([5,4]); g.beginPath(); g.moveTo(X(a.x),Y(a.y)); g.lineTo(X(b.x),Y(a.y)); g.lineTo(X(b.x),Y(b.y)); g.stroke(); g.setLineDash([]);
+      g.fillStyle="#c0392b"; g.font="600 11px 'IBM Plex Sans',sans-serif"; g.textAlign="center"; g.fillText("Δx",(X(a.x)+X(b.x))/2,Y(a.y)+(b.y>=a.y?15:-7)); g.textAlign="left"; g.fillText("Δy",X(b.x)+6,(Y(a.y)+Y(b.y))/2+4); } }
+  // points
+  S.pts.forEach(function(p,i){ var px=X(p.x), py=Y(p.y); if(!inGrid(px,py,2)) return;
+    g.strokeStyle=i===sel&&!forExport?"#e7a531":"#18212d"; g.lineWidth=i===sel&&!forExport?3:1.6; g.beginPath(); g.arc(px,py,4.5,0,Math.PI*2); g.stroke();
+    g.fillStyle="#18212d"; g.beginPath(); g.arc(px,py,1.8,0,Math.PI*2); g.fill(); });
+  // points off the paper
+  var offN=0; S.pts.forEach(function(p){ var px=X(p.x),py=Y(p.y); if(!inGrid(px,py,2)){ offN++; var qx=Math.max(x1,Math.min(x2,px)), qy=Math.max(y1,Math.min(y2,py)); g.fillStyle="#b4321f"; g.beginPath(); g.moveTo(qx,qy); g.arc(qx,qy,5,0,Math.PI*2); g.fill(); } });
+  return offN;
+}
+function draw(){
+  var offN=drawScene(ox,false);
+  cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height); cx.drawImage(off,0,0);
+  $("offWarn").textContent=offN?offN+" point"+(offN>1?"s are":" is")+" off the paper (red dots on the edge): change the scale.":"";
+  if(drag&&drag.loupe){ var r=58, lx=drag.px-70, ly=drag.py-80; if(lx<r+2) lx=drag.px+70; if(ly<r+2) ly=drag.py+80; var z=3;
+    cx.save(); cx.setTransform(dpr,0,0,dpr,0,0); cx.beginPath(); cx.arc(lx,ly,r,0,Math.PI*2); cx.closePath(); cx.save(); cx.clip();
+    cx.drawImage(off,(drag.tx-r/z)*dpr,(drag.ty-r/z)*dpr,(2*r/z)*dpr,(2*r/z)*dpr,lx-r,ly-r,2*r,2*r);
+    cx.strokeStyle="rgba(192,57,43,.8)"; cx.lineWidth=1; cx.beginPath(); cx.moveTo(lx-r,ly); cx.lineTo(lx+r,ly); cx.moveTo(lx,ly-r); cx.lineTo(lx,ly+r); cx.stroke(); cx.restore();
+    cx.strokeStyle="#18212d"; cx.lineWidth=2; cx.beginPath(); cx.arc(lx,ly,r,0,Math.PI*2); cx.stroke(); cx.restore(); }
+}
+
+// ---------- pointer input ----------
+function evPos(e){ var r=cv.getBoundingClientRect(); return {px:(e.clientX-r.left)*(G.W/r.width), py:(e.clientY-r.top)*(G.H/r.height)}; }
+function placeXY(px,py){ var x=iX(px), y=iY(py); if(S.snap){ x=snapV(x,G.c.x0,G.c.xs/10); y=snapV(y,G.c.y0,G.c.ys/10); } return {x:+x.toPrecision(10),y:+y.toPrecision(10)}; }
+function onLine(px,py){ var E=lineEq(); if(!E) return null; // project onto the line, then snap x to the small squares
+  var L=S.line, ax=X(L.a.x), ay=Y(L.a.y), bx=X(L.b.x), by=Y(L.b.y), dx=bx-ax, dy=by-ay, t=((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy), qx=ax+t*dx;
+  var x=iX(qx); if(S.snap) x=snapV(x,G.c.x0,G.c.xs/10); x=+x.toPrecision(10); return {x:x,y:E.m*x+E.c}; }
+function nearPoint(px,py,R){ var best=-1,bd=R; S.pts.forEach(function(p,i){ var d=Math.hypot(X(p.x)-px,Y(p.y)-py); if(d<bd){bd=d;best=i;} }); return best; }
+cv.addEventListener("pointerdown",function(e){
+  if(mode==="look") return;
+  var q=evPos(e), R=e.pointerType==="mouse"?10:20, loupe=e.pointerType!=="mouse"; cv.setPointerCapture(e.pointerId);
+  if(mode==="points"){
+    var i=nearPoint(q.px,q.py,R);
+    if(i>=0){ snapshot(); drag={kind:"pt",i:i,moved:false,loupe:loupe,px:q.px,py:q.py,tx:X(S.pts[i].x),ty:Y(S.pts[i].y),sx:q.px,sy:q.py}; }
+    else if(inGrid(q.px,q.py,4)){ snapshot(); S.pts.push(placeXY(q.px,q.py)); sel=S.pts.length-1; drag={kind:"pt",i:sel,moved:true,isNew:true,loupe:loupe,px:q.px,py:q.py,tx:q.px,ty:q.py,sx:q.px,sy:q.py}; changed(true); }
+  } else if(mode==="line"){
+    var L=S.line, h=null; if(L){ if(Math.hypot(X(L.a.x)-q.px,Y(L.a.y)-q.py)<R+6) h="a"; else if(Math.hypot(X(L.b.x)-q.px,Y(L.b.y)-q.py)<R+6) h="b"; }
+    snapshot();
+    if(h) drag={kind:"h",h:h,loupe:loupe,px:q.px,py:q.py,tx:q.px,ty:q.py};
+    else if(inGrid(q.px,q.py,4)){ var p0={x:iX(q.px),y:iY(q.py)}; S.line={a:p0,b:{x:p0.x,y:p0.y}}; S.sp=[]; drag={kind:"h",h:"b",fresh:true,loupe:false,px:q.px,py:q.py,tx:q.px,ty:q.py}; }
+  } else if(mode==="slope"){
+    if(!lineEq()){ setMsg("slopeMsg","Draw your best-fit line first (step 3).","bad"); return; }
+    var p=onLine(q.px,q.py); if(!p) return; snapshot();
+    var k=-1; S.sp.forEach(function(s2,j){ if(Math.hypot(X(s2.x)-q.px,Y(s2.y)-q.py)<R+6) k=j; });
+    if(k<0){ if(S.sp.length<2){ S.sp.push(p); k=S.sp.length-1; } else { k=Math.hypot(X(S.sp[0].x)-q.px,Y(S.sp[0].y)-q.py)<Math.hypot(X(S.sp[1].x)-q.px,Y(S.sp[1].y)-q.py)?0:1; S.sp[k]=p; } }
+    drag={kind:"sp",k:k,loupe:loupe,px:q.px,py:q.py,tx:X(p.x),ty:Y(p.y)}; changed(true);
+  }
+  e.preventDefault(); draw();
+});
+cv.addEventListener("pointermove",function(e){
+  var q=evPos(e);
+  if(!drag){ if(inGrid(q.px,q.py)) $("readout").textContent=lab("x").split(" (")[0]+" = "+fmt(iX(q.px),G.c.xs/10)+",  "+lab("y").split(" (")[0]+" = "+fmt(iY(q.py),G.c.ys/10); return; }
+  drag.px=q.px; drag.py=q.py;
+  if(drag.kind==="pt"){ if(Math.hypot(q.px-drag.sx,q.py-drag.sy)>4) drag.moved=true; if(!drag.moved) return; var p=placeXY(Math.max(G.ml,Math.min(G.ml+G.gw,q.px)),Math.max(G.mt,Math.min(G.mt+G.gh,q.py))); S.pts[drag.i]=p; drag.tx=X(p.x); drag.ty=Y(p.y); sel=drag.i; $("readout").textContent="Point "+(drag.i+1)+": ("+fmt(p.x,G.c.xs/10)+", "+fmt(p.y,G.c.ys/10)+")"; }
+  else if(drag.kind==="h"){ var hx=Math.max(G.ml,Math.min(G.ml+G.gw,q.px)), hy=Math.max(G.mt,Math.min(G.mt+G.gh,q.py)); S.line[drag.h]={x:iX(hx),y:iY(hy)}; drag.tx=hx; drag.ty=hy; S.sp=[]; }
+  else if(drag.kind==="sp"){ var p2=onLine(q.px,q.py); if(p2){ S.sp[drag.k]=p2; drag.tx=X(p2.x); drag.ty=Y(p2.y); } }
+  changed(true); e.preventDefault();
+});
+function endDrag(e){
+  if(!drag) return;
+  if(drag.kind==="pt"&&!drag.moved&&!drag.isNew){ undo.pop(); $("undoBtn").disabled=!undo.length; sel=(sel===drag.i)?-1:drag.i; }
+  if(drag.kind==="h"&&drag.fresh){ var L=S.line; if(Math.hypot(X(L.a.x)-X(L.b.x),Y(L.a.y)-Y(L.b.y))<20){ S.line=null; setMsg("lineMsg","Drag farther across the paper to draw a line."); } else setMsg("lineMsg","Line drawn. Drag the round handles to adjust it, then ask for Help 2 to check it."); }
+  drag=null; changed();
+}
+cv.addEventListener("pointerup",endDrag); cv.addEventListener("pointercancel",endDrag);
+cv.addEventListener("pointerleave",function(){ if(!drag) $("readout").textContent=hint(); });
+function hint(){ return mode==="points"?"Tap the paper to place a point.":mode==="line"?"Drag across the paper to draw your line.":mode==="slope"?"Tap two places on your line.":"Scrolling: touching the paper does nothing."; }
+Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"),function(b){ b.addEventListener("click",function(){ setMode(b.dataset.mode); }); });
+function setMode(m){ mode=m; Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"),function(x){ x.setAttribute("aria-pressed",x.dataset.mode===m); }); cv.style.touchAction=m==="look"?"auto":"none"; cv.style.cursor=m==="look"?"default":"crosshair"; $("readout").textContent=hint(); draw(); }
+document.addEventListener("keydown",function(e){ if((e.key==="Delete"||e.key==="Backspace")&&sel>=0&&document.activeElement===document.body){ snapshot(); S.pts.splice(sel,1); sel=-1; changed(); } });
+
+// ---------- steps ----------
+function setStep(n){ [1,2,3,4].forEach(function(i){ $("step"+i).hidden=i!==n; }); Array.prototype.forEach.call(document.querySelectorAll("[data-step]"),function(b){ b.setAttribute("aria-pressed",+b.dataset.step===n); });
+  if(n===2&&mode!=="points"&&mode!=="look") setMode("points"); if(n===3&&mode!=="look") setMode("line"); if(n===4&&mode!=="look") setMode("slope"); }
+Array.prototype.forEach.call(document.querySelectorAll("[data-step]"),function(b){ b.addEventListener("click",function(){ setStep(+b.dataset.step); }); });
+Array.prototype.forEach.call(document.querySelectorAll("[data-go]"),function(b){ b.addEventListener("click",function(){ setStep(+b.dataset.go); var p=document.querySelector(".panel"); if(p.getBoundingClientRect().top<0) p.scrollIntoView({behavior:"smooth"}); }); });
+function setMsg(id,t,kind){ var el=$(id); el.innerHTML=t||""; el.className="msg"+(kind?" "+kind:""); }
+
+// ---------- step 1: axes and scale ----------
+["title","xl","xu","yl","yu","x0","xs","y0","ys"].forEach(function(id){ var el=$(id); el.value=S[id]; el.addEventListener("input",function(){ S[id]=el.value; if(/^[xy][0s]$/.test(id)){ layout(); } changed(); }); });
+$("paperSize").value=S.size; $("paperSize").addEventListener("change",function(){ S.size=this.value; layout(); changed(); });
+function scaleReport(){
+  var c=sc(), out=[], bad=false;
+  ["x","y"].forEach(function(a){ var step=a==="x"?c.xs:c.ys, raw=num(S[a+"s"]); if(!(raw>0)){ out.push("✗ Type a positive number for each big square on the "+a+" axis."); bad=true; return; }
+    if(!isNice(step)){ out.push("✗ "+a+" axis: each big square = "+sig(step)+" makes the small squares hard to read ("+sig(step/10)+" each). Use 1, 2, 2.5 or 5 times a power of ten."); bad=true; } });
+  if(!S.xl.trim()||!S.yl.trim()){ out.push("✗ Give both axes a quantity (for example h and v²)."); bad=true; }
+  if(!S.xu.trim()||!S.yu.trim()) out.push("• Add the units, unless a quantity really has none.");
+  if(S.pts.length){ var xs=S.pts.map(function(p){return p.x;}), ys=S.pts.map(function(p){return p.y;});
+    var xmin=Math.min.apply(null,xs),xmax=Math.max.apply(null,xs),ymin=Math.min.apply(null,ys),ymax=Math.max.apply(null,ys), Xend=c.x0+c.nx*c.xs, Yend=c.y0+c.ny*c.ys;
+    if(xmin<c.x0||xmax>Xend||ymin<c.y0||ymax>Yend){ out.push("✗ Some points don't fit: x goes from "+sig(xmin)+" to "+sig(xmax)+" but your x axis runs "+sig(c.x0)+" to "+sig(Xend)+"; y goes from "+sig(ymin)+" to "+sig(ymax)+" but your y axis runs "+sig(c.y0)+" to "+sig(Yend)+"."); bad=true; }
+    else { var fx=(xmax-c.x0)/(c.nx*c.xs), fy=(ymax-c.y0)/(c.ny*c.ys);
+      if(fx<0.5) { out.push("• Your points use only "+Math.round(fx*100)+"% of the x axis. A smaller step would spread them out and make the graph easier to read."); bad=true; }
+      if(fy<0.5) { out.push("• Your points use only "+Math.round(fy*100)+"% of the y axis. A smaller step would spread them out."); bad=true; } } }
+  else out.push("• Add your points (step 2) and check again to see whether they fit and fill the paper.");
+  if(!bad) out.unshift("✓ Good scale: linear, easy to read, and your points fill most of the paper.");
+  return {html:out.join("<br>"),bad:bad};
+}
+$("scaleCheck").addEventListener("click",function(){ var r=scaleReport(); setMsg("scaleMsg",r.html,r.bad?"bad":"good"); });
+$("scaleHelp").addEventListener("click",function(){
+  if(S.pts.length<2){ setMsg("scaleMsg","Type your points first (step 2, \"By typing\" or \"Paste data\"); then I can suggest a scale that fits them. A good scale: easy steps (1, 2 or 5 per big square), starts at zero unless all the values are far from zero, and makes the points fill more than half of each axis.","bad"); return; }
+  var c=sc(), lines=[];
+  ["x","y"].forEach(function(a){ var v=S.pts.map(function(p){return p[a];}), mn=Math.min.apply(null,v), mx=Math.max.apply(null,v), n=a==="x"?c.nx:c.ny, start=0;
+    if(mn<0) start=null; else if(mn>0&&(mx-mn)/mx<0.3) start="far";
+    var step, s0;
+    if(start===0){ step=niceUp(mx/n); s0=0; lines.push("<b>"+a+" axis:</b> the largest "+a+" is "+sig(mx)+" and there are "+n+" big squares, so each big square must be worth at least "+sig(mx)+" ÷ "+n+" = "+sig(mx/n)+". The next easy step is <b>"+sig(step)+"</b>. Start at 0."); }
+    else { step=niceUp((mx-mn)/(n-1)); s0=Math.floor(mn/step)*step; while(s0+n*step<mx) { step=niceUp(step*1.01); s0=Math.floor(mn/step)*step; }
+      lines.push("<b>"+a+" axis:</b> the values run from "+sig(mn)+" to "+sig(mx)+(start==="far"?", far from zero, so starting at zero would squash them into a small part of the paper. Start at <b>"+sig(s0)+"</b>":", including negative values, so start at <b>"+sig(s0)+"</b>")+" with each big square worth <b>"+sig(step)+"</b>."); }
+    S[a+"0"]=String(+s0.toPrecision(10)); S[a+"s"]=String(+step.toPrecision(10)); $(a+"0").value=S[a+"0"]; $(a+"s").value=S[a+"s"]; });
+  layout(); changed(); setMsg("scaleMsg",lines.join("<br>")+"<br>I've filled these in. You can change them.","good");
+});
+
+// ---------- step 2: points ----------
+function renderPts(){
+  $("thX").textContent=lab("x"); $("thY").textContent=lab("y"); $("addXL").textContent=lab("x"); $("addYL").textContent=lab("y");
+  var tb=$("ptBody"); tb.innerHTML="";
+  if(!S.pts.length){ tb.innerHTML='<tr><td colspan="4" class="note">No points yet.</td></tr>'; }
+  S.pts.forEach(function(p,i){ var tr=document.createElement("tr"); if(i===sel) tr.className="sel"; if(!inGrid(X(p.x),Y(p.y),2)) tr.className+=" off";
+    tr.innerHTML='<td>'+(i+1)+'</td><td><input type="text" inputmode="decimal" data-i="'+i+'" data-a="x" value="'+(+p.x.toPrecision(6))+'" aria-label="x of point '+(i+1)+'"></td><td><input type="text" inputmode="decimal" data-i="'+i+'" data-a="y" value="'+(+p.y.toPrecision(6))+'" aria-label="y of point '+(i+1)+'"></td><td><button type="button" class="del" data-del="'+i+'" aria-label="Delete point '+(i+1)+'">✕</button></td>';
+    tb.appendChild(tr); });
+  $("delSel").disabled=sel<0;
+}
+$("ptBody").addEventListener("change",function(e){ var t=e.target; if(!t.dataset.a) return; var v=num(t.value); if(!isFinite(v)){ t.value=S.pts[+t.dataset.i][t.dataset.a]; return; } snapshot(); S.pts[+t.dataset.i][t.dataset.a]=v; changed(); });
+$("ptBody").addEventListener("click",function(e){ var b=e.target.closest("[data-del]"); if(b){ snapshot(); S.pts.splice(+b.dataset.del,1); sel=-1; changed(); return; } var inp=e.target.closest("input"); if(inp){ sel=+inp.dataset.i; draw(); markSel(); } });
+function markSel(){ Array.prototype.forEach.call($("ptBody").querySelectorAll("tr"),function(tr,i){ tr.classList.toggle("sel",i===sel); }); $("delSel").disabled=sel<0; }
+function addTyped(){ var x=num($("addX").value), y=num($("addY").value); if(!isFinite(x)||!isFinite(y)){ setMsg("ptMsg","Type a number for both "+lab("x")+" and "+lab("y")+".","bad"); return; } snapshot(); S.pts.push({x:x,y:y}); $("addX").value=""; $("addY").value=""; $("addX").focus(); changed(); var p=S.pts[S.pts.length-1]; setMsg("ptMsg",inGrid(X(p.x),Y(p.y),2)?"Point "+S.pts.length+" plotted.":"Point "+S.pts.length+" is off the paper. Change the scale in step 1 (or ask for help there).",inGrid(X(p.x),Y(p.y),2)?"":"bad"); }
+$("addBtn").addEventListener("click",addTyped); $("addY").addEventListener("keydown",function(e){ if(e.key==="Enter") addTyped(); }); $("addX").addEventListener("keydown",function(e){ if(e.key==="Enter") $("addY").focus(); });
+$("delSel").addEventListener("click",function(){ if(sel<0) return; snapshot(); S.pts.splice(sel,1); sel=-1; changed(); });
+$("clearPts").addEventListener("click",function(){ if(!S.pts.length) return; snapshot(); S.pts=[]; sel=-1; changed(); setMsg("ptMsg","All points deleted. Undo brings them back."); });
+$("snap").checked=S.snap; $("snap").addEventListener("change",function(){ S.snap=this.checked; save(); });
+var pasteRows=[];
+function parsePaste(){ pasteRows=$("pasteBox").value.split(/\r?\n/).map(function(l){ return l.trim().split(/[\t;]+|\s{2,}|,(?=\s)|\s+/).map(num).filter(function(v){return isFinite(v);}); }).filter(function(r){return r.length>=2;});
+  var n=pasteRows.reduce(function(m,r){return Math.max(m,r.length);},0), o=""; for(var i=0;i<n;i++) o+='<option value="'+i+'">column '+(i+1)+'</option>'; $("pxCol").innerHTML=o; $("pyCol").innerHTML=o; if(n>1) $("pyCol").value="1"; }
+$("pasteBox").addEventListener("input",parsePaste);
+$("pasteBtn").addEventListener("click",function(){ parsePaste(); var xi=+$("pxCol").value, yi=+$("pyCol").value, add=pasteRows.filter(function(r){return r.length>Math.max(xi,yi);}); if(!add.length){ setMsg("ptMsg","I couldn't find rows with two numbers. Paste one point per line.","bad"); return; } snapshot(); add.forEach(function(r){ S.pts.push({x:r[xi],y:r[yi]}); }); changed(); setMsg("ptMsg","Added "+add.length+" points. If they're off the paper, ask for help with the scale in step 1."); });
+
+// ---------- step 3: best-fit line ----------
+$("h1").addEventListener("click",function(){ setMsg("lineMsg","<b>Tips for a best-fit line</b><br>• Draw one straight line that follows the trend of all the points; don't join the dots.<br>• Try to have about as many points above the line as below it, spread along its length.<br>• It doesn't have to pass through any point, or through the origin, unless the physics says it must.<br>• Make it long: across all your points.<br>• An outlier far from the others can be left out, but say why in your report."); });
+$("h2").addEventListener("click",function(){
+  var F=lsq(), E=lineEq();
+  if(S.pts.length<3){ setMsg("lineMsg","Plot at least three points first.","bad"); return; }
+  if(!S.line){ setMsg("lineMsg","Draw your line first: choose ╱ Line and drag across the paper.","bad"); return; }
+  if(!E){ setMsg("lineMsg","Your line is vertical. Tilt it to follow your points.","bad"); return; }
+  var tol=G.c.ys/20, above=0, below=0, on=0; S.pts.forEach(function(p){ var r=p.y-(E.m*p.x+E.c); if(Math.abs(r)<=tol) on++; else if(r>0) above++; else below++; });
+  var out=["Points above your line: <b>"+above+"</b>, below: <b>"+below+"</b>, on it: <b>"+on+"</b>."], ok=0;
+  if(F.m===0||E.m*F.m<0) out.push("✗ Your line slopes the wrong way. Look at the trend: as x increases, does y go up or down?");
+  else { var rel=(Math.abs(E.m)-Math.abs(F.m))/Math.abs(F.m);
+    if(Math.abs(rel)<=0.05){ out.push("✓ Its steepness is about right."); ok++; }
+    else out.push("✗ It is "+(rel>0?"too steep: make it a little less steep":"not steep enough: make it a little steeper")+" (about "+Math.round(Math.abs(rel)*100)+"% off).");
+    var d=(E.m*F.mx+E.c)-(F.m*F.mx+F.c), sq=d/(G.c.ys/10);
+    if(Math.abs(sq)<=1.5){ out.push("✓ It passes through the middle of the points."); ok++; }
+    else out.push("✗ Move it "+(sq>0?"down":"up")+" by about "+Math.round(Math.abs(sq))+" small squares so it runs through the middle of the points."); }
+  if(ok===2) out.unshift("<b>Great line! It is close to the best fit.</b>");
+  setMsg("lineMsg",out.join("<br>"),ok===2?"good":"");
+});
+$("h3").addEventListener("click",function(){ if(!S.lsq&&S.pts.length<2){ setMsg("lineMsg","Plot at least two points first.","bad"); return; }
+  if(!S.lsq&&!confirm("Show the line the computer calculates (least squares)? Try Help 1 and Help 2 first if you haven't.")) return;
+  S.lsq=!S.lsq; this.textContent=S.lsq?"Hide the computer's line":"Help 3: show the computer's line"; var F=lsq();
+  setMsg("lineMsg",S.lsq&&F?"The dashed orange line is the computer's best fit (least squares, R² = "+F.r2.toFixed(4)+"). Compare it with yours, then adjust your own line: your slope must come from your line.":""); changed(); });
+$("clearLine").addEventListener("click",function(){ if(!S.line) return; snapshot(); S.line=null; S.sp=[]; changed(); });
+
+// ---------- step 4: slope and intercepts ----------
+function readings(){ if(S.sp.length<2) return null; var a=S.sp[0], b=S.sp[1]; if(a.x>b.x){ var t=a; a=b; b=t; } var dy=G.c.ys/10, dx=G.c.xs/10;
+  var r={x1:+fmt(a.x,dx),y1:+fmt(a.y,dy/10),x2:+fmt(b.x,dx),y2:+fmt(b.y,dy/10)}; r.Dx=r.x2-r.x1; r.Dy=r.y2-r.y1; r.m=r.Dx?r.Dy/r.Dx:NaN; return r; }
+function renderReadings(){ var R=readings(), E=lineEq(), el=$("readings");
+  if(!E){ el.textContent="Draw your best-fit line first (step 3)."; return; }
+  if(!R){ el.textContent=S.sp.length?"P1 placed. Tap a second place on your line, far from P1.":"No points chosen yet."; return; }
+  var dx=G.c.xs/10, dy=G.c.ys/100, warn="";
+  var span=Math.abs(X(S.sp[1].x)-X(S.sp[0].x))+Math.abs(Y(S.sp[1].y)-Y(S.sp[0].y)); if(span<Math.min(G.gw,G.gh)*0.4) warn="\nTip: move P1 and P2 farther apart. Far-apart points make the slope more accurate.";
+  var dataPt=S.pts.some(function(p){ return S.sp.some(function(s2){ return Math.hypot(X(p.x)-X(s2.x),Y(p.y)-Y(s2.y))<4; }); }); if(dataPt) warn+="\nOne of your points sits on a data point. That's fine only if the data point is exactly on your line.";
+  el.textContent="P1 = ("+fmt(R.x1,dx)+", "+fmt(R.y1,dy)+")\nP2 = ("+fmt(R.x2,dx)+", "+fmt(R.y2,dy)+")"+warn; }
+function near(a,b,rel){ return Math.abs(a-b)<=Math.max(rel*Math.abs(b),1e-12); }
+$("slopeCheck").addEventListener("click",function(){
+  var R=readings(), E=lineEq(), v=num($("slopeIn").value), u=$("slopeU").value.trim(); $("slopeWork").textContent="";
+  if(!E){ setMsg("slopeMsg","Draw your best-fit line first (step 3).","bad"); return; }
+  if(!R){ setMsg("slopeMsg","Choose two points on your line first (△ Slope).","bad"); return; }
+  if(!isFinite(v)){ setMsg("slopeMsg","Type your slope as a number.","bad"); return; }
+  var m=R.m, sqm=(R.Dy/G.c.ys)/(R.Dx/G.c.xs), msg, kind="bad";
+  if(near(v,m,0.03)||near(v,E.m,0.03)){ msg="✓ Correct: the slope of your line is "+sig(E.m)+"."; kind="good"; }
+  else if(near(v,1/m,0.03)) msg="✗ You divided Δx by Δy. The slope is rise over run: Δy ÷ Δx.";
+  else if(near(v,-m,0.03)) msg="✗ Check the sign. Is your line going up (positive slope) or down (negative)?";
+  else if(near(v,sqm,0.03)||near(v,sqm*1,0.03)) msg="✗ It looks as if you counted squares. Use the values on the axes, not the number of squares.";
+  else msg="✗ Not quite. Work out Δy = y₂ − y₁ and Δx = x₂ − x₁ from your two points, then divide Δy by Δx.";
+  var su=slopeUnit(), norm=function(t){ return t.replace(/\s|·|\*|\^/g,"").replace(/[()]/g,"").toLowerCase(); };
+  if(su&&su!=="no unit"){ if(!u) msg+="<br>• Don't forget the unit: the slope's unit is the y unit ÷ the x unit, "+su+"."; else if(norm(u)!==norm(su)) msg+="<br>• Unit: the slope's unit is "+su+". If yours is the same thing simplified, that's fine."; else msg+="<br>✓ Unit "+u+"."; }
+  setMsg("slopeMsg",msg,kind); renderEq();
+});
+$("slopeShow").addEventListener("click",function(){ var R=readings(); if(!R){ setMsg("slopeMsg","Choose two points on your line first (△ Slope).","bad"); return; } var su=slopeUnit(), dx=G.c.xs/10, dy=G.c.ys/100;
+  $("slopeWork").textContent="slope = Δy ÷ Δx\n      = (y₂ − y₁) ÷ (x₂ − x₁)\n      = ("+fmt(R.y2,dy)+" − "+fmt(R.y1,dy)+") ÷ ("+fmt(R.x2,dx)+" − "+fmt(R.x1,dx)+")\n      = "+sig(R.Dy)+" ÷ "+sig(R.Dx)+"\n      = "+sig(R.m)+(su&&su!=="no unit"?" "+su:""); });
+$("intCheck").addEventListener("click",function(){
+  var E=lineEq(), yi=num($("yiIn").value), xi=num($("xiIn").value), out=[], good=true; $("intWork").textContent="";
+  if(!E){ setMsg("intMsg","Draw your best-fit line first (step 3).","bad"); return; }
+  if(!isFinite(yi)&&!isFinite(xi)){ setMsg("intMsg","Type at least one intercept.","bad"); return; }
+  var tolY=Math.max(G.c.ys/10,Math.abs(E.c)*0.03), xt=E.m?-E.c/E.m:NaN, tolX=Math.max(G.c.xs/10,Math.abs(xt)*0.03);
+  if(isFinite(yi)){ if(Math.abs(yi-E.c)<=tolY) out.push("✓ y-intercept: your line crosses x = 0 at y ≈ "+sig(E.c)+"."); else { good=false; out.push("✗ y-intercept: not quite. "+(G.c.x0>0?"x = 0 is not on your paper, so you can't read it off: use b = y₁ − slope × x₁ with one of your points.":"Find where your line crosses the line x = 0, or use b = y₁ − slope × x₁.")); } }
+  if(isFinite(xi)){ if(!isFinite(xt)) { good=false; out.push("✗ Your line is horizontal, so it never crosses y = 0."); } else if(Math.abs(xi-xt)<=tolX) out.push("✓ x-intercept: your line crosses y = 0 at x ≈ "+sig(xt)+"."); else { good=false; out.push("✗ x-intercept: not quite. Set y = 0 in y = slope × x + b, so x = −b ÷ slope."); } }
+  out.push("<span class='note'>Accepted within one small square or 3%, because an intercept read from a hand-drawn line is never exact.</span>");
+  setMsg("intMsg",out.join("<br>"),good?"good":"bad"); renderEq(); });
+$("intShow").addEventListener("click",function(){ var R=readings(), E=lineEq(); if(!E){ setMsg("intMsg","Draw your best-fit line first (step 3).","bad"); return; }
+  var m=R?R.m:E.m, x1=R?R.x1:S.line.a.x, y1=R?R.y1:S.line.a.y, b=y1-m*x1;
+  $("intWork").textContent="y-intercept: b = y₁ − slope × x₁\n           = "+sig(y1)+" − "+sig(m)+" × "+sig(x1)+"\n           = "+sig(b)+(S.yu?" "+S.yu:"")+"\nx-intercept: x = −b ÷ slope = −("+sig(b)+") ÷ "+sig(m)+" = "+(m?sig(-b/m):"—")+(S.xu?" "+S.xu:"")+"\nCheck on the graph: does your line cross the axes there?"; });
+function renderEq(){ var E=lineEq(); if(!E||!/good/.test($("slopeMsg").className)){ $("eqn").textContent=""; return; } var yl=S.yl||"y", xl=S.xl||"x", b=isFinite(num($("yiIn").value))&&/good/.test($("intMsg").className)?num($("yiIn").value):null, m=num($("slopeIn").value);
+  $("eqn").textContent="Your line:  "+yl+" = "+sig(m)+" "+xl+(b==null?" + b":(b<0?" − "+sig(-b):" + "+sig(b))); }
+
+// ---------- export, example, new ----------
+$("pngBtn").addEventListener("click",function(){ var pad=40, t=document.createElement("canvas"), W=G.W, H=G.H+pad+(lineEq()&&$("eqn").textContent?30:0); t.width=W*dpr; t.height=H*dpr; var g=t.getContext("2d");
+  var o2=document.createElement("canvas"); o2.width=off.width; o2.height=off.height; drawScene(o2.getContext("2d"),true);
+  g.fillStyle="#fff"; g.fillRect(0,0,t.width,t.height); g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle="#18212d"; g.font="600 15px 'IBM Plex Sans',sans-serif"; g.textAlign="center"; g.fillText(S.title||(lab("y")+" against "+lab("x")),W/2,26);
+  g.setTransform(1,0,0,1,0,pad*dpr); g.drawImage(o2,0,0); g.setTransform(dpr,0,0,dpr,0,0); if($("eqn").textContent){ g.font="600 13px 'IBM Plex Sans',sans-serif"; g.fillText($("eqn").textContent,W/2,G.H+pad+20); }
+  try{ var a=document.createElement("a"); a.download=(S.title||"graph").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".png"; a.href=t.toDataURL("image/png"); document.body.appendChild(a); a.click(); a.remove(); }catch(e){ alert("Your browser blocked the download."); } });
+$("csvBtn").addEventListener("click",function(){ var csv=lab("x")+","+lab("y")+"\n"+S.pts.map(function(p){return p.x+","+p.y;}).join("\n")+"\n";
+  try{ var a=document.createElement("a"); a.download=(S.title||"graph-data").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".csv"; a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv); document.body.appendChild(a); a.click(); a.remove(); }catch(e){ alert("Your browser blocked the download."); } });
+$("printBtn").addEventListener("click",function(){ window.print(); });
+$("exampleBtn").addEventListener("click",function(){ snapshot(); S.title="Speed squared against starting height (solid sphere)"; S.xl="h"; S.xu="m"; S.yl="v²"; S.yu="m²/s²"; S.x0="0"; S.xs="1"; S.y0="0"; S.ys="1"; S.line=null; S.sp=[]; S.lsq=false;
+  S.pts=[[0.06,0.817],[0.09,1.234],[0.12,1.669],[0.15,2.088],[0.18,2.487],[0.21,2.931],[0.24,3.331],[0.27,3.729],[0.30,4.133],[0.33,4.528]].map(function(q){return {x:q[0],y:q[1]};});
+  syncInputs(); layout(); changed(); setStep(1); setMsg("scaleMsg","Example loaded from Investigation 7, Part III. The scale is 1 per big square, so all the points are squashed near the origin. Choose a better scale, or ask for help.","bad"); });
+$("newBtn").addEventListener("click",function(){ if(!confirm("Start a new graph? This clears the labels, the scale, the points and the line.")) return; snapshot(); S={title:"",xl:"",xu:"",yl:"",yu:"",x0:"0",xs:"1",y0:"0",ys:"1",size:S.size,pts:[],line:null,sp:[],snap:S.snap,lsq:false}; syncInputs(); layout(); changed(); setStep(1); });
+function syncInputs(){ ["title","xl","xu","yl","yu","x0","xs","y0","ys"].forEach(function(id){ $(id).value=S[id]; }); $("paperSize").value=S.size; $("h3").textContent=S.lsq?"Hide the computer's line":"Help 3: show the computer's line"; ["slopeIn","slopeU","yiIn","xiIn"].forEach(function(id){ $(id).value=""; }); ["slopeMsg","intMsg","lineMsg"].forEach(function(id){ setMsg(id,""); }); $("slopeWork").textContent=""; $("intWork").textContent=""; }
+
+function changed(light){ $("gTitle").textContent=S.title; draw(); if(!light){ renderPts(); renderReadings(); renderEq(); save(); } else { renderReadings(); } }
+window.addEventListener("resize",function(){ layout(); draw(); });
+layout(); syncInputs(); setMode("points"); changed();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ draw(); });
+})();
+</script>
+</body>
+</html>
